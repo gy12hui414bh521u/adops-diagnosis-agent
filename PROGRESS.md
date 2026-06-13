@@ -12,7 +12,7 @@
 项目名称：AdOps Diagnosis Agent
 当前权威规格：SPEC.md（Integrated DevReady）
 当前阶段：M0 — Rules-only Core MVP
-当前任务：待执行 T002 配置 Python 测试环境
+当前任务：待执行 T003 定义 daily_ad_metrics schema
 当前主线：M0 Rules-only Core MVP
 当前原则：先做无 LLM 的、可测试的、可解释的诊断闭环；M1.2+ 不得漏进 M0；Analyst LLM 必须 template-vs-LLM 对照
 ```
@@ -45,6 +45,40 @@ M2：Semi-synthetic + Ablation + Ambiguity Explainer
 ---
 
 ## 2. 已完成任务
+
+### Session 2026-06-13 / T002
+
+任务：配置 Python 测试环境
+状态：完成
+所属阶段：M0-A 项目骨架与基础设施
+对应 SPEC：§8.1 M0 验收；ROADMAP T002 要求（pytest 能运行、有 smoke test、owner 理解测试机制）
+对应 ROADMAP：T002
+
+本轮完成：
+- 检查 pyproject.toml 现有 pytest 配置，确认已满足 T002 要求，无需修改
+- 确认无需新增 pytest.ini（pyproject.toml 已有等效配置）
+- 未修改 tests/test_imports.py（现有 8 个测试全部通过）
+- 运行 python -m pytest 验证自动发现测试功能
+- 更新 GLOSSARY.md，新增 pytest / smoke test / test discovery / import test 四个术语
+- 8/8 tests passed in 0.08s
+
+修改文件：
+- GLOSSARY.md（新增 4 个术语）
+- PROGRESS.md（本次更新）
+
+未修改文件：
+- pyproject.toml（现有配置已满足 T002）
+- tests/test_imports.py（无需改动）
+
+测试命令：python -m pytest
+测试结果：8 passed in 0.08s
+
+教学复盘：已保存到 docs/session_reviews/T002_configure_pytest_review.md
+新术语：pytest、smoke test、test discovery、import test（已写入 GLOSSARY.md）
+新决策：无
+Git commit：T002: configure pytest environment
+
+---
 
 ### Session 2026-06-13 / T001
 
@@ -89,24 +123,25 @@ Git commit：T001: initialize project structure
 ## 3. 当前任务
 
 ```text
-Task ID：T002
-任务名称：配置 Python 测试环境
+Task ID：T003
+任务名称：定义 daily_ad_metrics schema
 所属阶段：M0-A 项目骨架与基础设施
 状态：未开始
 ```
 
-### T002 目标
+### T003 目标
 
 ```text
-配置 pytest，使后续每个模块都能独立测试。
+定义本项目最核心的数据表结构（daily_ad_metrics 的字段），但不生成数据。
 ```
 
-### T002 预计允许修改
+### T003 预计允许修改
 
 ```text
-pyproject.toml（可能需要微调 pytest 配置）
-pytest.ini（可选）
-tests/test_imports.py（可能增强）
+src/adops_agent/data/metrics_schema.py
+src/adops_agent/data/__init__.py（可能需要更新）
+tests/test_metrics_schema.py
+GLOSSARY.md（如有新字段术语）
 ```
 
 ---
@@ -127,55 +162,52 @@ tests/test_imports.py（可能增强）
 
 ## 5. 最近一次任务记录
 
-## Session 2026-06-13 / T001
+## Session 2026-06-13 / T002
 
-任务：初始化项目目录结构
+任务：配置 Python 测试环境
 状态：完成
 所属阶段：M0-A
-对应 SPEC：§17A.3；§21
-对应 ROADMAP：T001
+对应 SPEC：§8.1 M0 验收
+对应 ROADMAP：T002
 
 本轮完成：
-- pyproject.toml（项目配置）
-- 8 个 adops_agent 子包 + 空 __init__.py
-- tests/test_imports.py（8 个 smoke tests）
-- pip install -e ".[dev]" 成功
-- 8/8 tests passed
+- 检查 pyproject.toml，现有配置已满足 T002
+- 不新增 pytest.ini
+- 不修改 tests/test_imports.py
+- 验证 pytest 自动发现测试（python -m pytest → 8 passed）
+- GLOSSARY.md 新增 4 个术语
+- 8/8 tests passed in 0.08s
 
 修改文件：
-- pyproject.toml（新增）
-- src/adops_agent/__init__.py（新增）
-- src/adops_agent/data/__init__.py（新增）
-- src/adops_agent/tools/__init__.py（新增）
-- src/adops_agent/evidence/__init__.py（新增）
-- src/adops_agent/control/__init__.py（新增）
-- src/adops_agent/runbooks/__init__.py（新增）
-- src/adops_agent/agent/__init__.py（新增）
-- src/adops_agent/evaluation/__init__.py（新增）
-- tests/test_imports.py（新增）
+- GLOSSARY.md（新增 pytest / smoke test / test discovery / import test）
+- PROGRESS.md（本次更新）
 
-测试命令：python -m pytest tests/test_imports.py -v
-测试结果：8 passed in 0.10s
+未修改文件：
+- pyproject.toml（无需改）
+- tests/test_imports.py（无需改）
+
+测试命令：python -m pytest
+测试结果：8 passed in 0.08s
 
 教学复盘：
 - [x] 已按 SESSION_REVIEW_TEMPLATE.md 完成
 - [x] owner 已理解
-- [x] 复盘已保存到 docs/session_reviews/T001_init_project_structure_review.md
+- [x] 复盘已保存到 docs/session_reviews/T002_configure_pytest_review.md
 
-新术语：无
+新术语：pytest、smoke test、test discovery、import test（已写入 GLOSSARY.md）
 新决策：无
 
-下一步：T002 配置 Python 测试环境
+下一步：T003 定义 daily_ad_metrics schema
 
-Git commit：T001: initialize project structure
+Git commit：T002: configure pytest environment
 
 ---
 
 ## 6. 最近一次教学复盘状态
 
 ```text
-最近任务：T001 初始化项目目录结构
-复盘状态：已保存到 docs/session_reviews/T001_init_project_structure_review.md
+最近任务：T002 配置 Python 测试环境
+复盘状态：已保存到 docs/session_reviews/T002_configure_pytest_review.md
 ```
 
 复盘检查项：
@@ -184,7 +216,7 @@ Git commit：T001: initialize project structure
 [x] 已按照 SESSION_REVIEW_TEMPLATE.md 完成教学复盘
 [x] owner 已理解本轮改动
 [x] owner 能复述本轮模块的输入/输出/作用
-[x] 新术语已更新到 GLOSSARY.md（本轮无新术语）
+[x] 新术语已更新到 GLOSSARY.md（pytest / smoke test / test discovery / import test）
 [x] 新设计取舍已更新到 DECISIONS.md（本轮无新决策）
 [x] 已运行测试并展示输出
 [ ] 已 git commit（待执行）

@@ -165,6 +165,78 @@ commit 就是给项目打一个可回退的存档点。
 
 ---
 
+## pytest
+
+意思：Python 最常用的测试框架。
+
+本项目里：每个模块写好后，用 pytest 自动运行测试，验证模块功能是否正确。T002 专门配置了它。
+
+为什么重要：pytest 是项目的质量安全网——AI 每改一次代码，pytest 就自动检查有没有搞坏之前的功能。没有它，AI 写代码就没人盯、没法验证。
+
+运行方式：
+
+```bash
+python -m pytest
+```
+
+它会自动去 `tests/` 目录找到所有 `test_` 开头的文件，运行所有 `test_` 开头的函数，然后报告哪些通过、哪些失败。
+
+我需要能复述：
+
+```text
+pytest 是自动验证代码对错的工具。跑一次就能看到所有模块是否正常。
+```
+
+---
+
+## smoke test / 冒烟测试
+
+意思：最基础的一类测试，只检查"能不能加载、能不能跑"，不检查复杂逻辑。
+
+本项目里：`tests/test_imports.py` 就是 smoke test —— 它只验证 8 个子包能不能 import，不验证包里面的业务逻辑对不对。
+
+为什么重要：如果连 import 都失败，那后面的复杂测试也没有意义。smoke test 是最早的防线。
+
+我需要能复述：
+
+```text
+smoke test 就是"能不能通电"，不检查"功能好不好用"。
+```
+
+---
+
+## test discovery / 测试自动发现
+
+意思：pytest 不需要你手动列出所有测试文件——它会自动扫描 `tests/` 目录，找到符合命名规则的测试。
+
+本项目里：pyproject.toml 配置了 `testpaths = ["tests"]` 和 `python_files = ["test_*.py"]`，所以 pytest 会自动跑 `tests/` 下所有 `test_` 开头的文件。
+
+为什么重要：后续每个模块都有自己的测试文件（test_metric_calculator.py、test_anomaly_detector.py 等），不用每次手动指定文件名，pytest 自动全跑。
+
+我需要能复述：
+
+```text
+test discovery 就是 pytest 自己去 tests 文件夹找该测的东西，不用人手把手指定。
+```
+
+---
+
+## import test / 导入测试
+
+意思：最轻量的测试——只检查 Python 能不能找到并加载一个模块（import），不检查它输出的结果对不对。
+
+本项目里：T001 的 8 个测试全是 import test，验证每个子包都有 `__init__.py` 且能被 Python 找到。
+
+为什么重要：它是项目的第一道验证线。如果 import 失败，说明目录结构、包名或安装有问题，后续任何代码都跑不了。
+
+我需要能复述：
+
+```text
+import test 就是"我能找到这个模块吗"，是最低门槛的检查。
+```
+
+---
+
 # B. 广告诊断核心术语
 
 ## AdOps
