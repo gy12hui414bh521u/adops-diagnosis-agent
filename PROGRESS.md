@@ -12,7 +12,7 @@
 项目名称：AdOps Diagnosis Agent
 当前权威规格：SPEC.md（Integrated DevReady）
 当前阶段：M0 — Rules-only Core MVP
-当前任务：T006 已完成，等待 owner 教学验收；未进入 T007
+当前任务：T007 已完成，等待 owner 教学验收；未进入 T008
 当前主线：M0 Rules-only Core MVP
 当前原则：先做无 LLM 的、可测试的、可解释的诊断闭环；M1.2+ 不得漏进 M0；Analyst LLM 必须 template-vs-LLM 对照
 ```
@@ -46,10 +46,50 @@ M2：Semi-synthetic + Ablation + Ambiguity Explainer
 
 ## 2. 已完成任务
 
+### Session 2026-06-13 / T007
+
+任务：实现 metric_calculator
+状态：完成，等待 owner 教学验收
+所属阶段：M0-C Tools 层
+对应 SPEC：§16.3 Tool 设计表；§16.4 metric_calculator；§21.3 Tool Unit Test；§28 M0-Step2
+对应 ROADMAP：T007
+
+本轮完成：
+- 分别聚合 baseline_rows 和 current_rows
+- 计算 CTR、CPC、CVR、CPA、ROAS 五个基础指标
+- 分母为 0 时返回 None，不返回 0 且不抛 ZeroDivisionError
+- 每个指标输出确定性 evidence_id 和 source_tool
+- sample_size 分别记录 baseline/current 的 impressions、clicks、reported_conversions、cost
+- evidence 不包含 change_pct、severity、reliability 或 evidence_status
+- 只读取五个指标原始字段，不读取 hidden scenario metadata
+- 未实现 T008 anomaly_detector 或其他后续工具
+
+修改文件：
+- src/adops_agent/tools/metric_calculator.py
+- tests/test_metric_calculator.py
+- GLOSSARY.md
+- PROGRESS.md
+- docs/session_reviews/T007_metric_calculator_review.md
+
+测试命令：
+- .\my-ad-optimizer\Scripts\python.exe -m pytest tests/test_metric_calculator.py
+- .\my-ad-optimizer\Scripts\python.exe -m pytest
+
+测试结果：
+- 6 passed in 0.04s
+- 40 passed in 0.11s
+
+教学复盘：docs/session_reviews/T007_metric_calculator_review.md
+新术语：CPC、evidence_id、sample_size
+新决策：无，DECISIONS.md 不需要更新
+下一步：T008 实现 anomaly_detector；本轮停止在 T008 之前
+
+---
+
 ### Session 2026-06-13 / T006
 
 任务：实现 blind baseline windowing
-状态：完成，等待 owner 教学验收
+状态：完成，owner 已验收并正式关闭
 所属阶段：M0-B 数据生成与 baseline
 对应 SPEC：§5.1 No leakage / Baseline must be blind；§13.5 Evaluation Leakage Firewall；§13.6 Blind Baseline
 对应 ROADMAP：T006
@@ -331,17 +371,17 @@ Git commit：T001: initialize project structure
 ## 3. 当前任务
 
 ```text
-Task ID：T007
-任务名称：实现 metric_calculator
+Task ID：T008
+任务名称：实现 anomaly_detector
 所属阶段：M0-C Tools 层
 状态：未开始；必须等待 owner 另行批准
 ```
 
-### T007 前置状态
+### T008 前置状态
 
 ```text
-T006 已能仅根据 runtime 日期选择 blind baseline/current windows。
-本轮没有计算任何指标；指标计算属于 T007。
+T007 已输出 baseline/current 的五个基础指标 evidence。
+本轮没有判断变化或异常；变化判断属于 T008。
 ```
 
 ---
@@ -354,7 +394,7 @@ T006 已能仅根据 runtime 日期选择 blind baseline/current windows。
 1. 阅读 SPEC.md、AGENTS.md、ROADMAP.md、PROGRESS.md、DECISIONS.md、GLOSSARY.md、SESSION_REVIEW_TEMPLATE.md。
 2. 不立刻改代码。
 3. 先向 owner 复述当前状态。
-4. 提出 T007 的实施计划。
+4. 提出 T008 的实施计划。
 5. 等 owner 批准后再执行。
 ```
 
@@ -362,56 +402,56 @@ T006 已能仅根据 runtime 日期选择 blind baseline/current windows。
 
 ## 5. 最近一次任务记录
 
-## Session 2026-06-13 / T006
+## Session 2026-06-13 / T007
 
-任务：实现 blind baseline windowing
+任务：实现 metric_calculator
 状态：完成
-所属阶段：M0-B
-对应 SPEC：§5.1、§13.5、§13.6
-对应 ROADMAP：T006
+所属阶段：M0-C
+对应 SPEC：§16.3、§16.4、§21.3、§28 M0-Step2
+对应 ROADMAP：T007
 
 本轮完成：
-- current 选择最近 N 个唯一日期
-- baseline 选择 current 之前 trailing N 个唯一日期
-- 无序输入仍按日期正确切窗
-- 同日多行全部保留
-- 不读取任何 ground truth 或 injection metadata
-- 不计算任何广告指标
+- 分别聚合 baseline/current 窗口
+- 计算 CTR/CPC/CVR/CPA/ROAS
+- 除零返回 None
+- 输出确定性 evidence_id
+- sample_size 记录两侧核心汇总
+- 不输出变化率或诊断状态
 
 修改文件：
-- src/adops_agent/data/baseline.py
-- tests/test_baseline.py
+- src/adops_agent/tools/metric_calculator.py
+- tests/test_metric_calculator.py
 - GLOSSARY.md
 - PROGRESS.md
-- docs/session_reviews/T006_blind_baseline_review.md
+- docs/session_reviews/T007_metric_calculator_review.md
 
 测试命令：
-- .\my-ad-optimizer\Scripts\python.exe -m pytest tests/test_baseline.py
+- .\my-ad-optimizer\Scripts\python.exe -m pytest tests/test_metric_calculator.py
 - .\my-ad-optimizer\Scripts\python.exe -m pytest
 
 测试结果：
-- 10 passed in 0.04s
-- 34 passed in 0.09s
+- 6 passed in 0.04s
+- 40 passed in 0.11s
 
 教学复盘：
 - [x] 已按 SESSION_REVIEW_TEMPLATE.md 完成
 - [ ] owner 待验收理解
-- [x] 复盘已保存到 docs/session_reviews/T006_blind_baseline_review.md
+- [x] 复盘已保存到 docs/session_reviews/T007_metric_calculator_review.md
 
-新术语：current window / baseline window（已补充到 GLOSSARY.md）
+新术语：CPC / evidence_id / sample_size（已补充到 GLOSSARY.md）
 新决策：无，DECISIONS.md 未修改
 
-下一步：T007 实现 metric_calculator；本轮不进入 T007
+下一步：T008 实现 anomaly_detector；本轮不进入 T008
 
-Git commit：`T006: implement blind baseline windowing`
+Git commit：`T007: implement metric calculator`
 
 ---
 
 ## 6. 最近一次教学复盘状态
 
 ```text
-最近任务：T006 实现 blind baseline windowing
-复盘状态：已保存到 docs/session_reviews/T006_blind_baseline_review.md
+最近任务：T007 实现 metric_calculator
+复盘状态：已保存到 docs/session_reviews/T007_metric_calculator_review.md
 ```
 
 复盘检查项：
@@ -420,10 +460,10 @@ Git commit：`T006: implement blind baseline windowing`
 [x] 已按照 SESSION_REVIEW_TEMPLATE.md 完成教学复盘
 [ ] owner 待验收本轮改动
 [ ] owner 待复述本轮模块的输入/输出/作用
-[x] current window / baseline window 已更新到 GLOSSARY.md
+[x] CPC / evidence_id / sample_size 已更新到 GLOSSARY.md
 [x] 新设计取舍已更新到 DECISIONS.md（本轮无新决策）
 [x] 已运行测试并展示输出
-[x] 已 git commit：T006: implement blind baseline windowing
+[x] 已 git commit：T007: implement metric calculator
 ```
 
 建议以后保存复盘到：

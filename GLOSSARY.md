@@ -295,6 +295,26 @@ CTR 是看到广告的人里有多少人点了。
 
 ---
 
+## CPC
+
+意思：Cost Per Click，单次点击成本。
+
+公式：
+
+```text
+CPC = cost / clicks
+```
+
+本项目里：metric_calculator 会分别计算 baseline 和 current 的 CPC；clicks 为 0 时 CPC 为不可计算（`None`），不是 0。
+
+我需要能复述：
+
+```text
+CPC 是平均每次点击花了多少钱。
+```
+
+---
+
 ## CVR
 
 意思：Conversion Rate，转化率。
@@ -437,7 +457,7 @@ Runbook 是排查流程，规定先查什么、后查什么。
 
 意思：系统诊断时用到的结构化证据。
 
-本项目里：Tool 输出 evidence_id、metric、current_value、baseline_value、sample_size、reliability 等。
+本项目里：Tool 输出 evidence_id、metric、current_value、baseline_value、sample_size 等。T007 只生成指标事实，不判断异常、可靠性或 evidence_status。
 
 为什么重要：没有 evidence，就不能生成 claim 或 action。
 
@@ -445,6 +465,34 @@ Runbook 是排查流程，规定先查什么、后查什么。
 
 ```text
 evidence 是诊断依据，不是随口判断。
+```
+
+---
+
+## evidence_id
+
+意思：每条结构化证据的稳定编号。
+
+本项目里：T007 使用 `ev_metric_ctr`、`ev_metric_cpa` 这类确定性编号，让后续 claim 和报告能准确引用某条证据。
+
+我需要能复述：
+
+```text
+evidence_id 是证据的可追踪编号。
+```
+
+---
+
+## sample_size
+
+意思：计算一条指标证据时实际使用的数据量摘要。
+
+本项目里：T007 分别记录 baseline/current 的 impressions、clicks、reported_conversions 和 cost，后续模块可据此判断证据是否样本不足。
+
+我需要能复述：
+
+```text
+sample_size 告诉我们这条指标是用多少曝光、点击、转化和花费算出来的。
 ```
 
 ---
