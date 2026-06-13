@@ -773,7 +773,7 @@ leakage 就是考试时偷看答案。
 
 意思：不知道异常注入位置的基线。
 
-本项目里：baseline 只能用当前窗口之前的历史数据，不能用 injection window。
+本项目里：先只看 runtime 数据的日期，把最近 N 个唯一日期作为 current window，再把它之前 trailing N 个唯一日期作为 baseline window。不能使用 injection window、scenario_id 或 ground truth。
 
 我需要能复述：
 
@@ -781,6 +781,35 @@ leakage 就是考试时偷看答案。
 blind baseline 是不偷看异常设置的历史对照。
 ```
 
+---
+
+## current window / 当前窗口
+
+意思：系统当前要检查的最近一段时间。
+
+本项目里：按 runtime rows 中最近 N 个唯一日期选择；如果同一天有多个 campaign，这一天的所有 rows 都属于 current window。
+
+我需要能复述：
+
+```text
+current window 是数据里最近 N 天，不是最近 N 行。
+```
+
+---
+
+## baseline window / 基线窗口
+
+意思：用来和当前表现比较的历史对照时间段。
+
+本项目里：选择 current window 之前 trailing N 个唯一日期，并保留这些日期下的全部 rows。它不能偷看异常从哪天开始。
+
+我需要能复述：
+
+```text
+baseline window 是当前窗口之前的历史对照段。
+```
+
+---
 
 ## template baseline / 模板基线
 

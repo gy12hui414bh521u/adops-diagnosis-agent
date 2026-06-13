@@ -12,7 +12,7 @@
 项目名称：AdOps Diagnosis Agent
 当前权威规格：SPEC.md（Integrated DevReady）
 当前阶段：M0 — Rules-only Core MVP
-当前任务：T005 已完成，等待 owner 教学验收；未进入 T006
+当前任务：T006 已完成，等待 owner 教学验收；未进入 T007
 当前主线：M0 Rules-only Core MVP
 当前原则：先做无 LLM 的、可测试的、可解释的诊断闭环；M1.2+ 不得漏进 M0；Analyst LLM 必须 template-vs-LLM 对照
 ```
@@ -46,10 +46,51 @@ M2：Semi-synthetic + Ablation + Ambiguity Explainer
 
 ## 2. 已完成任务
 
+### Session 2026-06-13 / T006
+
+任务：实现 blind baseline windowing
+状态：完成，等待 owner 教学验收
+所属阶段：M0-B 数据生成与 baseline
+对应 SPEC：§5.1 No leakage / Baseline must be blind；§13.5 Evaluation Leakage Firewall；§13.6 Blind Baseline
+对应 ROADMAP：T006
+
+本轮完成：
+- 只读取 runtime rows 的 date 字段选择窗口
+- current window 取最近 N 个唯一日期
+- baseline window 取 current 之前 trailing N 个唯一日期
+- 输入无序时先按日期推导并排序输出
+- 同一天有多行时保留该日期的全部 rows
+- 返回 baseline/current rows 和由 runtime 日期推导的日期元数据
+- 日期不足、缺少日期或非法日期时给出明确错误
+- 不读取 scenario_id、ground_truth、injection_window 或 hidden driver
+- 不计算 CPA/CTR/CVR/ROAS，不实现任何 T007 工具
+
+修改文件：
+- src/adops_agent/data/baseline.py
+- tests/test_baseline.py
+- GLOSSARY.md
+- PROGRESS.md
+- docs/session_reviews/T006_blind_baseline_review.md
+
+测试命令：
+- .\my-ad-optimizer\Scripts\python.exe -m pytest tests/test_baseline.py
+- .\my-ad-optimizer\Scripts\python.exe -m pytest
+
+测试结果：
+- 10 passed in 0.04s
+- 34 passed in 0.09s
+
+教学复盘：docs/session_reviews/T006_blind_baseline_review.md
+新术语：补充 current window / baseline window，并强化 blind baseline 定义
+新决策：无，DECISIONS.md 不需要更新
+下一步：T007 实现 metric_calculator；本轮停止在 T007 之前
+
+---
+
 ### Session 2026-06-13 / T005
 
 任务：实现 CPA Spike clean scenario
-状态：完成，等待 owner 教学验收
+状态：完成，owner 已验收并正式关闭
 所属阶段：M0-B 数据生成与 baseline
 对应 SPEC：§12.1 Tier A 纯合成数据；§13.4 Ground truth；§13.5 Evaluation Leakage Firewall；§28 M0-Step1
 对应 ROADMAP：T005
@@ -290,17 +331,17 @@ Git commit：T001: initialize project structure
 ## 3. 当前任务
 
 ```text
-Task ID：T006
-任务名称：实现 blind baseline 计算
-所属阶段：M0-B 数据生成与 baseline
+Task ID：T007
+任务名称：实现 metric_calculator
+所属阶段：M0-C Tools 层
 状态：未开始；必须等待 owner 另行批准
 ```
 
-### T006 前置状态
+### T007 前置状态
 
 ```text
-T005 已生成 baseline/current 窗口和独立 hidden ground truth。
-runtime 仍不能读取 injection window；T006 必须实现 blind baseline。
+T006 已能仅根据 runtime 日期选择 blind baseline/current windows。
+本轮没有计算任何指标；指标计算属于 T007。
 ```
 
 ---
@@ -313,7 +354,7 @@ runtime 仍不能读取 injection window；T006 必须实现 blind baseline。
 1. 阅读 SPEC.md、AGENTS.md、ROADMAP.md、PROGRESS.md、DECISIONS.md、GLOSSARY.md、SESSION_REVIEW_TEMPLATE.md。
 2. 不立刻改代码。
 3. 先向 owner 复述当前状态。
-4. 提出 T006 的实施计划。
+4. 提出 T007 的实施计划。
 5. 等 owner 批准后再执行。
 ```
 
@@ -321,55 +362,56 @@ runtime 仍不能读取 injection window；T006 必须实现 blind baseline。
 
 ## 5. 最近一次任务记录
 
-## Session 2026-06-13 / T005
+## Session 2026-06-13 / T006
 
-任务：实现 CPA Spike clean scenario
+任务：实现 blind baseline windowing
 状态：完成
 所属阶段：M0-B
-对应 SPEC：§12.1、§13.4、§13.5、§28 M0-Step1
-对应 ROADMAP：T005
+对应 SPEC：§5.1、§13.5、§13.6
+对应 ROADMAP：T006
 
 本轮完成：
-- 生成 baseline/current 两个连续窗口
-- current CPA 明显高于 baseline CPA
-- runtime rows 与 hidden ground truth 分离
-- runtime 不含 scenario_id、injection_window、hidden driver 等答案
-- ground truth 记录 scenario family/type 和窗口边界
-- 相同参数和 seed 可复现
+- current 选择最近 N 个唯一日期
+- baseline 选择 current 之前 trailing N 个唯一日期
+- 无序输入仍按日期正确切窗
+- 同日多行全部保留
+- 不读取任何 ground truth 或 injection metadata
+- 不计算任何广告指标
 
 修改文件：
-- src/adops_agent/data/scenario_generator.py
-- tests/test_scenario_generator.py
+- src/adops_agent/data/baseline.py
+- tests/test_baseline.py
+- GLOSSARY.md
 - PROGRESS.md
-- docs/session_reviews/T005_cpa_spike_clean_scenario_review.md
+- docs/session_reviews/T006_blind_baseline_review.md
 
 测试命令：
-- .\my-ad-optimizer\Scripts\python.exe -m pytest tests/test_scenario_generator.py
+- .\my-ad-optimizer\Scripts\python.exe -m pytest tests/test_baseline.py
 - .\my-ad-optimizer\Scripts\python.exe -m pytest
 
 测试结果：
-- 4 passed in 0.04s
-- 24 passed in 0.08s
+- 10 passed in 0.04s
+- 34 passed in 0.09s
 
 教学复盘：
 - [x] 已按 SESSION_REVIEW_TEMPLATE.md 完成
 - [ ] owner 待验收理解
-- [x] 复盘已保存到 docs/session_reviews/T005_cpa_spike_clean_scenario_review.md
+- [x] 复盘已保存到 docs/session_reviews/T006_blind_baseline_review.md
 
-新术语：无，GLOSSARY.md 未修改
+新术语：current window / baseline window（已补充到 GLOSSARY.md）
 新决策：无，DECISIONS.md 未修改
 
-下一步：T006 实现 blind baseline 计算；本轮不进入 T006
+下一步：T007 实现 metric_calculator；本轮不进入 T007
 
-Git commit：`T005: add CPA spike clean scenario`
+Git commit：`T006: implement blind baseline windowing`
 
 ---
 
 ## 6. 最近一次教学复盘状态
 
 ```text
-最近任务：T005 实现 CPA Spike clean scenario
-复盘状态：已保存到 docs/session_reviews/T005_cpa_spike_clean_scenario_review.md
+最近任务：T006 实现 blind baseline windowing
+复盘状态：已保存到 docs/session_reviews/T006_blind_baseline_review.md
 ```
 
 复盘检查项：
@@ -378,10 +420,10 @@ Git commit：`T005: add CPA spike clean scenario`
 [x] 已按照 SESSION_REVIEW_TEMPLATE.md 完成教学复盘
 [ ] owner 待验收本轮改动
 [ ] owner 待复述本轮模块的输入/输出/作用
-[x] 本轮无新术语，GLOSSARY.md 无需更新
+[x] current window / baseline window 已更新到 GLOSSARY.md
 [x] 新设计取舍已更新到 DECISIONS.md（本轮无新决策）
 [x] 已运行测试并展示输出
-[x] 已 git commit：T005: add CPA spike clean scenario
+[x] 已 git commit：T006: implement blind baseline windowing
 ```
 
 建议以后保存复盘到：
