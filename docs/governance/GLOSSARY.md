@@ -1,0 +1,749 @@
+# GLOSSARY.md
+
+> 项目术语表。这里用 owner 能理解的大白话解释开发中遇到的概念。
+>
+> 每次出现新术语，都应该补到这里。目标不是写教科书，而是帮助 owner 能复述项目。
+
+---
+
+## 使用规则
+
+每个术语尽量包含：
+
+```text
+它是什么意思；
+本项目里怎么用；
+为什么重要；
+我需要能怎么复述。
+```
+
+---
+
+# A. 项目管理与开发流程术语
+
+## SPEC
+
+意思：项目唯一权威规格文件。
+
+本项目里：`SPEC.md` 说明这个项目做什么、为什么做、哪些不做、架构是什么、评测怎么做。当前必须使用 Integrated DevReady 版本。
+
+为什么重要：AI 只能按 SPEC 实现，不能自己改项目方向。
+
+我需要能复述：
+
+```text
+SPEC 是项目宪法，不是普通笔记；AI 不能随便改。
+```
+
+---
+
+## CLAUDE.md
+
+意思：AI 开发助手的工作规则文件。
+
+本项目里：规定 AI 每次怎么开始、怎么计划、怎么测试、什么时候必须停下来问 owner。
+
+为什么重要：它防止 AI 自己发挥、扩大范围。
+
+我需要能复述：
+
+```text
+CLAUDE.md 是管住 AI 的文件。
+```
+
+---
+
+## ROADMAP
+
+意思：任务路线图。
+
+本项目里：把 SPEC 里的大设计拆成一个个小任务，例如 T001 初始化项目、T007 实现 metric_calculator、T022 建立 Rule Catalog。
+
+为什么重要：AI 每次只能做一个 ROADMAP 任务，防止大爆炸式开发。
+
+我需要能复述：
+
+```text
+ROADMAP 告诉 AI 下一步具体做什么。
+```
+
+---
+
+## PROGRESS
+
+意思：进度交接记录。
+
+本项目里：记录已经做了什么、当前任务是什么、下一步是什么、最近一次教学复盘是否完成。
+
+为什么重要：换窗口时不会丢上下文。
+
+我需要能复述：
+
+```text
+PROGRESS 是新窗口续上的命脉。
+```
+
+---
+
+## DECISIONS / ADR
+
+意思：设计决策记录。ADR = Architecture Decision Record。
+
+本项目里：记录为什么做某个选择，比如为什么 MVP 不接真实 API、为什么不先做 LLM、为什么 本版后要引入 Rule Governance。
+
+为什么重要：帮助 owner 理解“为什么这么做”，而不是只看到结果。
+
+我需要能复述：
+
+```text
+DECISIONS 记录项目取舍的原因。
+```
+
+---
+
+## SESSION REVIEW / 教学复盘
+
+意思：每个任务结束后，AI 必须用大白话解释本轮所有改动。
+
+本项目里：由 `SESSION_REVIEW_TEMPLATE.md` 规定格式，解释本轮做了什么、为什么做、改了哪些文件、代码怎么跑、测试怎么验证、owner 要掌握什么。
+
+为什么重要：它保证 owner 不是等项目结束后才理解，而是在每一轮同步理解。
+
+我需要能复述：
+
+```text
+教学复盘就是每轮开发后的“讲给我听”，没有复盘不算完成。
+```
+
+---
+
+## owner review / owner 验收
+
+意思：owner 对本轮任务是否完成、是否理解、是否可以进入下一步的确认。
+
+本项目里：即使测试通过，如果 owner 还不能复述本轮模块作用，也不进入下一个任务。
+
+为什么重要：项目不是只要 AI 写完，而是 owner 要能理解和控制。
+
+我需要能复述：
+
+```text
+我点头之前，AI 不应该进入下一个任务。
+```
+
+---
+
+## acceptance / 验收标准
+
+意思：判断一个任务是否完成的条件。
+
+本项目里：每个 ROADMAP 任务都有完成标准，比如测试通过、更新 PROGRESS、完成教学复盘。
+
+为什么重要：先有标准，后有代码，避免 AI 写完才临时解释。
+
+我需要能复述：
+
+```text
+验收标准就是“做到什么才算做完”。
+```
+
+---
+
+## git commit
+
+意思：把当前项目状态保存成一个可回退的版本。
+
+本项目里：每个 ROADMAP 任务完成后应该形成一个 commit，比如 `T003: define daily ad metrics schema`。
+
+为什么重要：出错时可以回滚到上一个稳定点。
+
+我需要能复述：
+
+```text
+commit 就是给项目打一个可回退的存档点。
+```
+
+---
+
+# B. 广告诊断核心术语
+
+## AdOps
+
+意思：广告运营。包括看报表、发现异常、排查问题、提出优化建议。
+
+本项目里：系统模拟广告运营人员发现 CPA、CTR、CVR、ROAS 异常后的诊断流程。
+
+为什么重要：本项目做的是 AdOps 诊断，不是真实自动投放。
+
+我需要能复述：
+
+```text
+AdOps 就是广告投放后的运营和排查工作。
+```
+
+---
+
+## CPA
+
+意思：Cost Per Acquisition，单次转化成本。
+
+公式：
+
+```text
+CPA = cost / reported_conversions
+```
+
+本项目里：CPA 上升是 MVP 的核心异常之一。
+
+我需要能复述：
+
+```text
+CPA 越高，说明拿到一个转化越贵。
+```
+
+---
+
+## CTR
+
+意思：Click Through Rate，点击率。
+
+公式：
+
+```text
+CTR = clicks / impressions
+```
+
+本项目里：CTR 下降可能与素材疲劳、流量变化有关，但不能直接说是因果。
+
+我需要能复述：
+
+```text
+CTR 是看到广告的人里有多少人点了。
+```
+
+---
+
+## CVR
+
+意思：Conversion Rate，转化率。
+
+公式：
+
+```text
+CVR = reported_conversions / clicks
+```
+
+本项目里：CPA 上升常常可以被 CVR 下降解释，但这只是指标层 driver，不等于真实根因。
+
+我需要能复述：
+
+```text
+CVR 是点击广告的人里有多少人转化了。
+```
+
+---
+
+## ROAS
+
+意思：Return On Ad Spend，广告花费回报。
+
+公式：
+
+```text
+ROAS = revenue / cost
+```
+
+本项目里：ROAS 是第二阶段更复杂的结果指标。
+
+我需要能复述：
+
+```text
+ROAS 是花 1 块广告费带来多少收入。
+```
+
+---
+
+## daily_ad_metrics
+
+意思：按天聚合后的广告指标表。
+
+本项目里：一行通常代表某个 campaign / creative / segment 在某一天的广告表现。
+
+为什么重要：所有诊断工具都从这张表取数据。
+
+我需要能复述：
+
+```text
+daily_ad_metrics 是系统看广告表现的主表。
+```
+
+---
+
+## reported_conversions
+
+意思：平台或 tracking 系统记录到的转化数。
+
+本项目里：runtime 默认只能看到 reported_conversions，不能偷看 hidden ground truth。
+
+为什么重要：如果 tracking 坏了，reported_conversions 可能不可信。
+
+我需要能复述：
+
+```text
+reported_conversions 是系统报出来的转化，不一定等于真实发生的转化。
+```
+
+---
+
+## true_conversions
+
+意思：模拟环境里“真实发生”的转化数。
+
+本项目里：只用于 synthetic / semi-synthetic 的 ground truth 和评测，runtime 不允许读取。
+
+为什么重要：它帮助我们评测系统有没有诊断对，但不能泄漏给 Agent。
+
+我需要能复述：
+
+```text
+true_conversions 是考试答案，系统诊断时不能偷看。
+```
+
+---
+
+# C. 系统架构术语
+
+## Tool
+
+意思：一个确定性的分析函数。
+
+本项目里：例如 metric_calculator、anomaly_detector、data_quality_checker。
+
+为什么重要：Tool 只负责算和取证，不负责最终结论。
+
+我需要能复述：
+
+```text
+Tool 就是一个小工具函数，只产证据，不拍板。
+```
+
+---
+
+## Runbook / Skill
+
+意思：某类问题的固定排查流程。
+
+本项目里：CPA Spike Runbook 会按固定顺序调用多个 Tools。
+
+为什么重要：它避免让 LLM 自由决定工具顺序。
+
+我需要能复述：
+
+```text
+Runbook 是排查流程，规定先查什么、后查什么。
+```
+
+---
+
+## Evidence
+
+意思：系统诊断时用到的结构化证据。
+
+本项目里：Tool 输出 evidence_id、metric、current_value、baseline_value、sample_size、reliability 等。
+
+为什么重要：没有 evidence，就不能生成 claim 或 action。
+
+我需要能复述：
+
+```text
+evidence 是诊断依据，不是随口判断。
+```
+
+---
+
+## Claim
+
+意思：基于 evidence 生成的结论句。
+
+本项目里：核心 claim 必须由模板生成，LLM 不能自由写数值方向。
+
+为什么重要：防止 LLM 把数值读反或编造原因。
+
+我需要能复述：
+
+```text
+claim 是有证据支撑的结论句。
+```
+
+---
+
+## Safe Action Allowlist
+
+意思：允许系统建议的安全动作清单。
+
+本项目里：允许 check_tracking_setup、extend_observation_window；禁止 pause_campaign、increase_budget 等真实执行动作。
+
+为什么重要：MVP 只给低风险建议，不执行真实广告操作。
+
+我需要能复述：
+
+```text
+allowlist 是系统能建议的安全动作名单，不在名单里的不能建议。
+```
+
+---
+
+## EvidenceGate
+
+意思：根据证据判断当前能不能下结论的入口。
+
+本项目里：M0 可以先把少量 if-else 集中在 EvidenceGate；M1.2 后逐步由 PolicyEngine 接管。
+
+为什么重要：判断状态不能散落到每个 Tool 或 Prompt。
+
+我需要能复述：
+
+```text
+EvidenceGate 是根据证据决定诊断状态的门口。
+```
+
+---
+
+# D. 本版新增：Rule Governance 术语
+
+## Rule Governance
+
+意思：规则治理。不是不要规则，而是把规则管理起来。
+
+本项目里：M1.2 引入 Rule Catalog、Rule Registry、Rule Linter、PolicyEngine、Rule Diff Report。
+
+为什么重要：避免 Runbooks 和 Checkers 随着复杂度提高变成 if-else 地狱。
+
+我需要能复述：
+
+```text
+Rule Governance 是把规则变成可测试、可追踪、可回滚的工程资产。
+```
+
+---
+
+## Rule Catalog
+
+意思：规则目录。
+
+本项目里：把 evidence_status、reliability、action relevance 等规则放进配置文件。
+
+为什么重要：规则集中管理，方便看和改。
+
+我需要能复述：
+
+```text
+Rule Catalog 就是项目规则清单。
+```
+
+---
+
+## Rule Registry
+
+意思：规则登记表。
+
+本项目里：每条规则要登记 rule_id、owner、version、priority、required_tests。
+
+为什么重要：以后知道每条规则是谁、哪一版、要用什么测试保护。
+
+我需要能复述：
+
+```text
+Rule Registry 是每条规则的身份证登记表。
+```
+
+---
+
+## Rule Linter
+
+意思：规则检查器。
+
+本项目里：检查 action_id 是否存在、evidence_status 是否合法、required_tests 是否缺失、priority 是否冲突。
+
+为什么重要：规则配置错了，系统可能会给危险建议。
+
+我需要能复述：
+
+```text
+Rule Linter 是检查规则有没有写错的工具。
+```
+
+---
+
+## PolicyEngine
+
+意思：策略引擎。
+
+本项目里：统一合并规则命中，输出 evidence_status、confidence、allowed_actions、blocked_actions、matched_rule_ids。
+
+为什么重要：最终诊断状态和动作策略必须有一个统一出口。
+
+我需要能复述：
+
+```text
+PolicyEngine 是最终拍板诊断状态和动作边界的规则系统。
+```
+
+---
+
+## Rule Diff Report
+
+意思：规则变更影响报告。
+
+本项目里：每次改规则后，比较 golden cases，看哪些 case 状态变了、哪些 action 变了、是否新增失败。
+
+为什么重要：防止改一条规则后悄悄搞坏很多 case。
+
+我需要能复述：
+
+```text
+Rule Diff Report 是改规则后的影响面报告。
+```
+
+---
+
+# E. 本版新增：LLM Analyst 术语
+
+## LLM Analyst Layer
+
+意思：受约束的 LLM 交互分析层。
+
+本项目里：负责 Diagnosis Q&A、Investigation Planner、NL Intent Parser、Ambiguity Explainer。
+
+为什么重要：它让项目更像 Copilot，但不破坏诊断内核。
+
+我需要能复述：
+
+```text
+LLM Analyst 只能解释和组织，不能改诊断结论。
+```
+
+---
+
+## Diagnosis Q&A
+
+意思：围绕当前诊断结果追问。
+
+本项目里：用户可以问“为什么不建议调预算？”系统基于 evidence 回答。
+
+为什么重要：让诊断报告变成可追问的 Copilot。
+
+我需要能复述：
+
+```text
+Diagnosis Q&A 是基于证据回答为什么。
+```
+
+---
+
+## Investigation Planner
+
+意思：排查计划生成器。
+
+本项目里：把 safe_actions 转成运营人员能执行的步骤，例如先查 tracking，再暂缓预算调整。
+
+为什么重要：报告不是只告诉你异常，还告诉你下一步安全排查什么。
+
+我需要能复述：
+
+```text
+Investigation Planner 是给人看的排查步骤，不是系统自动执行动作。
+```
+
+---
+
+## NL Intent Parser
+
+意思：自然语言意图解析器。
+
+本项目里：把“最近 mobile 转化不太对，帮我看看”解析成 metric=CVR、segment=device:mobile、candidate_runbook=CVR_DROP。
+
+为什么重要：让用户能用自然语言启动诊断，但 Parser 不能直接下诊断结论。
+
+我需要能复述：
+
+```text
+NL Intent Parser 只翻译用户请求，不负责诊断。
+```
+
+---
+
+## Ambiguity Explainer
+
+意思：冲突证据解释器。
+
+本项目里：当 tracking 可疑、mobile 信号也可疑、样本又不足时，它列出多个 possible cause 和支持/反对证据。
+
+为什么重要：复杂 case 不能硬说一个确定原因，要表达不确定性。
+
+我需要能复述：
+
+```text
+Ambiguity Explainer 是在证据冲突时讲清楚几种可能，而不是硬下结论。
+```
+
+---
+
+## AnalystVerifier
+
+意思：LLM Analyst 输出校验器。
+
+本项目里：检查 Analyst 回答有没有引用合法 evidence_id、action_id，有没有编造事实，有没有越过 allowlist。
+
+为什么重要：LLM 生成的自然语言必须被机器检查。
+
+我需要能复述：
+
+```text
+AnalystVerifier 是防止 LLM Analyst 乱说的检查器。
+```
+
+---
+
+## EvidenceSelector
+
+意思：证据选择器。
+
+本项目里：用户追问时，先从 evidence_store / claims / safe_actions 中选相关上下文，再给 Q&A 或 Planner。
+
+为什么重要：LLM 不应该看到一大堆无关信息，也不能看到 ground truth。
+
+我需要能复述：
+
+```text
+EvidenceSelector 是给 LLM Analyst 挑当前问题相关证据的工具。
+```
+
+---
+
+# F. 评测术语
+
+## golden case
+
+意思：标准测试案例。
+
+本项目里：每个 case 有预期输出或 acceptable outputs，用于检查系统诊断是否符合要求。
+
+我需要能复述：
+
+```text
+golden case 是用来考试的标准题。
+```
+
+---
+
+## acceptable outputs
+
+意思：可接受输出集合。
+
+本项目里：有些异常不是只有一个唯一答案，所以允许多个安全、合理的输出。
+
+我需要能复述：
+
+```text
+acceptable outputs 是允许系统答出的合理答案范围。
+```
+
+---
+
+## ablation
+
+意思：消融实验。
+
+本项目里：比较 M0 rules-only、M0.5 small classifier、M1 LLM control，看 LLM 是否真的有增益。
+
+我需要能复述：
+
+```text
+ablation 就是把不同方案放在同一套题上比较。
+```
+
+---
+
+## leakage
+
+意思：信息泄漏。
+
+本项目里：runtime 偷看了 ground truth、scenario_id、injection window 都算 leakage。
+
+为什么重要：如果系统偷看答案，评测就没有意义。
+
+我需要能复述：
+
+```text
+leakage 就是考试时偷看答案。
+```
+
+---
+
+## blind baseline
+
+意思：不知道异常注入位置的基线。
+
+本项目里：baseline 只能用当前窗口之前的历史数据，不能用 injection window。
+
+我需要能复述：
+
+```text
+blind baseline 是不偷看异常设置的历史对照。
+```
+
+
+## template baseline / 模板基线
+
+意思：不用 LLM，靠固定模板生成回答或排查计划的版本。
+
+本项目里：M1.5 的 Q&A 和 Planner 必须先有 template baseline，作为 LLM 版的对照。
+
+我需要能复述：
+
+```text
+模板基线就是“不用 LLM 也能工作的最低版本”。
+```
+
+---
+
+## analyst ablation / 交互层消融
+
+意思：比较模板版 Analyst 和 LLM 版 Analyst，看 LLM 是否真的更有用。
+
+本项目里：A0 是 template-only，A1 是 LLM-assisted。A1 只有在安全不变差、可用性提升时才进入主线。
+
+我需要能复述：
+
+```text
+控制层 ablation 看谁做诊断决定；Analyst ablation 看 LLM 是否比模板更会解释。
+```
+
+---
+
+## Rule Governance Lite
+
+意思：轻量规则治理，只保留最必要的规则配置、统一决策入口和命中记录。
+
+本项目里：M1.2 默认做 Lite，而不是一开始就做完整企业级规则平台。
+
+我需要能复述：
+
+```text
+Lite 版是先管住规则，不急着造完整框架。
+```
+
+---
+
+## trigger condition / 触发条件
+
+意思：满足某些条件后，才允许进入更复杂的实现。
+
+本项目里：Rule Governance Full 只有在 active rules > 20、频繁改规则、安全冲突、或 owner 明确选择展示型路线时才做。
+
+我需要能复述：
+
+```text
+触发条件是防止过早做复杂功能的门槛。
+```
