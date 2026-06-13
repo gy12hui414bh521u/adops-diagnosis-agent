@@ -12,7 +12,7 @@
 项目名称：AdOps Diagnosis Agent
 当前权威规格：SPEC.md（Integrated DevReady）
 当前阶段：M0 — Rules-only Core MVP
-当前任务：T004 已完成，等待 owner 教学验收；未进入 T005
+当前任务：T005 已完成，等待 owner 教学验收；未进入 T006
 当前主线：M0 Rules-only Core MVP
 当前原则：先做无 LLM 的、可测试的、可解释的诊断闭环；M1.2+ 不得漏进 M0；Analyst LLM 必须 template-vs-LLM 对照
 ```
@@ -46,10 +46,57 @@ M2：Semi-synthetic + Ablation + Ambiguity Explainer
 
 ## 2. 已完成任务
 
+### Session 2026-06-13 / T005
+
+任务：实现 CPA Spike clean scenario
+状态：完成，等待 owner 教学验收
+所属阶段：M0-B 数据生成与 baseline
+对应 SPEC：§12.1 Tier A 纯合成数据；§13.4 Ground truth；§13.5 Evaluation Leakage Firewall；§28 M0-Step1
+对应 ROADMAP：T005
+
+本轮完成：
+- 复用 T004 clean synthetic rows 生成单一 CPA_SPIKE clean scenario
+- 生成连续 baseline window 和 current window
+- current window 通过降低 reported conversions 形成明显 CPA 上升
+- runtime rows 与 hidden ground truth 分开返回
+- ground truth 记录 scenario family/type、窗口边界和 hidden driver
+- runtime rows 严格符合 T003 runtime schema，不包含任何场景答案字段
+- 固定参数和 seed 时整个场景可复现
+- 未实现 T006 blind baseline、anomaly detector 或其他后续模块
+
+修改文件：
+- src/adops_agent/data/scenario_generator.py
+- tests/test_scenario_generator.py
+- PROGRESS.md
+- docs/session_reviews/T005_cpa_spike_clean_scenario_review.md
+
+获准但无需修改：
+- src/adops_agent/data/synthetic_env.py
+- GLOSSARY.md
+
+测试命令：
+- .\my-ad-optimizer\Scripts\python.exe -m pytest tests/test_scenario_generator.py
+- .\my-ad-optimizer\Scripts\python.exe -m pytest
+
+测试结果：
+- 4 passed in 0.04s
+- 24 passed in 0.08s
+
+手动验证：
+- seed=42 时 baseline CPA 约 9.96，current CPA 约 23.40，约为 2.35 倍
+- runtime 禁止字段交集为空
+
+教学复盘：docs/session_reviews/T005_cpa_spike_clean_scenario_review.md
+新术语：无，GLOSSARY.md 不需要更新
+新决策：无，DECISIONS.md 不需要更新
+下一步：T006 实现 blind baseline 计算；本轮停止在 T006 之前
+
+---
+
 ### Session 2026-06-13 / T004
 
 任务：实现最小 Synthetic Env 数据生成
-状态：完成，等待 owner 教学验收
+状态：完成，owner 已验收并正式关闭
 所属阶段：M0-B 数据生成与 baseline
 对应 SPEC：§12.1 Tier A 纯合成数据；§13.1 daily_ad_metrics；§13.5 Evaluation Leakage Firewall；§28 M0-Step1
 对应 ROADMAP：T004
@@ -243,17 +290,17 @@ Git commit：T001: initialize project structure
 ## 3. 当前任务
 
 ```text
-Task ID：T005
-任务名称：实现 CPA Spike clean scenario
+Task ID：T006
+任务名称：实现 blind baseline 计算
 所属阶段：M0-B 数据生成与 baseline
 状态：未开始；必须等待 owner 另行批准
 ```
 
-### T005 前置状态
+### T006 前置状态
 
 ```text
-T004 已生成可复现的 clean runtime daily_ad_metrics。
-本轮未实现任何 T005 scenario 或异常注入。
+T005 已生成 baseline/current 窗口和独立 hidden ground truth。
+runtime 仍不能读取 injection window；T006 必须实现 blind baseline。
 ```
 
 ---
@@ -266,7 +313,7 @@ T004 已生成可复现的 clean runtime daily_ad_metrics。
 1. 阅读 SPEC.md、AGENTS.md、ROADMAP.md、PROGRESS.md、DECISIONS.md、GLOSSARY.md、SESSION_REVIEW_TEMPLATE.md。
 2. 不立刻改代码。
 3. 先向 owner 复述当前状态。
-4. 提出 T005 的实施计划。
+4. 提出 T006 的实施计划。
 5. 等 owner 批准后再执行。
 ```
 
@@ -274,56 +321,55 @@ T004 已生成可复现的 clean runtime daily_ad_metrics。
 
 ## 5. 最近一次任务记录
 
-## Session 2026-06-13 / T004
+## Session 2026-06-13 / T005
 
-任务：实现最小 Synthetic Env 数据生成
+任务：实现 CPA Spike clean scenario
 状态：完成
 所属阶段：M0-B
-对应 SPEC：§12.1、§13.1、§13.5、§28 M0-Step1
-对应 ROADMAP：T004
+对应 SPEC：§12.1、§13.4、§13.5、§28 M0-Step1
+对应 ROADMAP：T005
 
 本轮完成：
-- 生成 campaign × days 的 clean runtime metrics
-- 严格使用 T003 runtime schema 校验
-- 不输出 true_conversions
-- 核心数值非负且满足 conversions <= clicks <= impressions
+- 生成 baseline/current 两个连续窗口
+- current CPA 明显高于 baseline CPA
+- runtime rows 与 hidden ground truth 分离
+- runtime 不含 scenario_id、injection_window、hidden driver 等答案
+- ground truth 记录 scenario family/type 和窗口边界
 - 相同参数和 seed 可复现
-- 专项 6 个测试、全量 20 个测试通过
 
 修改文件：
-- src/adops_agent/data/synthetic_env.py
-- src/adops_agent/data/metrics_table.py
-- tests/test_synthetic_env.py
+- src/adops_agent/data/scenario_generator.py
+- tests/test_scenario_generator.py
 - PROGRESS.md
-- docs/session_reviews/T004_minimal_synthetic_env_review.md
+- docs/session_reviews/T005_cpa_spike_clean_scenario_review.md
 
 测试命令：
-- .\my-ad-optimizer\Scripts\python.exe -m pytest tests/test_synthetic_env.py
+- .\my-ad-optimizer\Scripts\python.exe -m pytest tests/test_scenario_generator.py
 - .\my-ad-optimizer\Scripts\python.exe -m pytest
 
 测试结果：
-- 6 passed in 0.04s
-- 20 passed in 0.06s
+- 4 passed in 0.04s
+- 24 passed in 0.08s
 
 教学复盘：
 - [x] 已按 SESSION_REVIEW_TEMPLATE.md 完成
 - [ ] owner 待验收理解
-- [x] 复盘已保存到 docs/session_reviews/T004_minimal_synthetic_env_review.md
+- [x] 复盘已保存到 docs/session_reviews/T005_cpa_spike_clean_scenario_review.md
 
 新术语：无，GLOSSARY.md 未修改
 新决策：无，DECISIONS.md 未修改
 
-下一步：T005 实现 CPA Spike clean scenario；本轮不进入 T005
+下一步：T006 实现 blind baseline 计算；本轮不进入 T006
 
-Git commit：待提交 `T004: implement minimal synthetic env`
+Git commit：`T005: add CPA spike clean scenario`
 
 ---
 
 ## 6. 最近一次教学复盘状态
 
 ```text
-最近任务：T004 实现最小 Synthetic Env 数据生成
-复盘状态：已保存到 docs/session_reviews/T004_minimal_synthetic_env_review.md
+最近任务：T005 实现 CPA Spike clean scenario
+复盘状态：已保存到 docs/session_reviews/T005_cpa_spike_clean_scenario_review.md
 ```
 
 复盘检查项：
@@ -335,7 +381,7 @@ Git commit：待提交 `T004: implement minimal synthetic env`
 [x] 本轮无新术语，GLOSSARY.md 无需更新
 [x] 新设计取舍已更新到 DECISIONS.md（本轮无新决策）
 [x] 已运行测试并展示输出
-[ ] 已 git commit（待执行）
+[x] 已 git commit：T005: add CPA spike clean scenario
 ```
 
 建议以后保存复盘到：
