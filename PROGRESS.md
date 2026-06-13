@@ -12,7 +12,7 @@
 项目名称：AdOps Diagnosis Agent
 当前权威规格：SPEC.md（Integrated DevReady）
 当前阶段：M0 — Rules-only Core MVP
-当前任务：待执行 T003 定义 daily_ad_metrics schema
+当前任务：待执行 T004 实现最小 Synthetic Env 数据生成
 当前主线：M0 Rules-only Core MVP
 当前原则：先做无 LLM 的、可测试的、可解释的诊断闭环；M1.2+ 不得漏进 M0；Analyst LLM 必须 template-vs-LLM 对照
 ```
@@ -45,6 +45,47 @@ M2：Semi-synthetic + Ablation + Ambiguity Explainer
 ---
 
 ## 2. 已完成任务
+
+### Session 2026-06-13 / T003
+
+任务：定义 daily_ad_metrics schema
+状态：完成
+所属阶段：M0-A 项目骨架与基础设施
+对应 SPEC：§13.1 统一 daily_ad_metrics 字段；§13.5 Evaluation Leakage Firewall
+对应 ROADMAP：T003
+
+本轮完成：
+- 定义与 SPEC 顺序一致的 canonical daily_ad_metrics 字段契约
+- 区分 runtime-visible 字段和 eval-only 字段
+- 明确 true_conversions 仅属于 synthetic/eval，不默认暴露给 runtime
+- 实现 required fields、runtime/eval 隔离和可选 strict unknown-field 校验
+- strict=False 时允许平台扩展字段，避免永久一刀切拒绝 extra fields
+- 未引入 pandas，也未生成任何数据
+
+修改文件：
+- src/adops_agent/data/metrics_schema.py
+- src/adops_agent/data/__init__.py
+- tests/test_metrics_schema.py
+- GLOSSARY.md
+- PROGRESS.md
+- docs/session_reviews/T003_define_daily_ad_metrics_schema_review.md
+
+测试命令：
+- python -m pytest tests/test_metrics_schema.py
+- python -m pytest
+
+测试结果：
+- 6 passed, 1 warning in 0.06s
+- 14 passed, 1 warning in 0.07s
+
+说明：warning 仅为当前沙箱无权写入 .pytest_cache，不影响测试通过或 schema 行为。
+
+教学复盘：docs/session_reviews/T003_define_daily_ad_metrics_schema_review.md
+新术语：schema / 数据结构契约（已写入 GLOSSARY.md）
+新决策：无，不需要更新 DECISIONS.md
+下一步：T004 实现最小 Synthetic Env 数据生成；本轮停止在 T004 之前
+
+---
 
 ### Session 2026-06-13 / T002.5
 
@@ -162,25 +203,24 @@ Git commit：T001: initialize project structure
 ## 3. 当前任务
 
 ```text
-Task ID：T003
-任务名称：定义 daily_ad_metrics schema
-所属阶段：M0-A 项目骨架与基础设施
+Task ID：T004
+任务名称：实现最小 Synthetic Env 数据生成
+所属阶段：M0-B 数据生成与 baseline
 状态：未开始
 ```
 
-### T003 目标
+### T004 目标
 
 ```text
-定义本项目最核心的数据表结构（daily_ad_metrics 的字段），但不生成数据。
+生成最小可用的 synthetic daily_ad_metrics，用于后续工具测试。
 ```
 
-### T003 预计允许修改
+### T004 预计允许修改
 
 ```text
-src/adops_agent/data/metrics_schema.py
-src/adops_agent/data/__init__.py（可能需要更新）
-tests/test_metrics_schema.py
-GLOSSARY.md（如有新字段术语）
+src/adops_agent/data/synthetic_env.py
+src/adops_agent/data/metrics_table.py
+tests/test_synthetic_env.py
 ```
 
 ---
@@ -193,7 +233,7 @@ GLOSSARY.md（如有新字段术语）
 1. 阅读 SPEC.md、AGENTS.md、ROADMAP.md、PROGRESS.md、DECISIONS.md、GLOSSARY.md、SESSION_REVIEW_TEMPLATE.md。
 2. 不立刻改代码。
 3. 先向 owner 复述当前状态。
-4. 提出 T001 的实施计划。
+4. 提出 T004 的实施计划。
 5. 等 owner 批准后再执行。
 ```
 

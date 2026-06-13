@@ -351,6 +351,22 @@ daily_ad_metrics 是系统看广告表现的主表。
 
 ---
 
+## schema / 数据结构契约
+
+意思：规定一张表必须有哪些字段，以及哪些字段允许在哪种场景出现。
+
+本项目里：`daily_ad_metrics` schema 分成 runtime 字段和 eval-only 字段。runtime 是诊断系统正常运行时能看到的字段；eval-only 只用于合成数据和评测。
+
+为什么重要：后续数据生成、指标计算和诊断工具必须使用同一套字段名称，同时不能把评测答案泄漏给 runtime。
+
+我需要能复述：
+
+```text
+schema 就是表格的字段说明书；runtime 不能看到 true_conversions 这类评测答案。
+```
+
+---
+
 ## reported_conversions
 
 意思：平台或 tracking 系统记录到的转化数。
