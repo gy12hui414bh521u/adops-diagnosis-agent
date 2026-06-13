@@ -37,9 +37,9 @@ SPEC 是项目宪法，不是普通笔记；AI 不能随便改。
 
 ---
 
-## CLAUDE.md
+## AGENTS.md
 
-意思：AI 开发助手的工作规则文件。
+意思：Codex 和其他 AI coding agent 的工作规则文件。
 
 本项目里：规定 AI 每次怎么开始、怎么计划、怎么测试、什么时候必须停下来问 owner。
 
@@ -48,7 +48,7 @@ SPEC 是项目宪法，不是普通笔记；AI 不能随便改。
 我需要能复述：
 
 ```text
-CLAUDE.md 是管住 AI 的文件。
+AGENTS.md 是项目唯一的 AI 工作规则入口，用来管住 Codex 和其他 coding agent。
 ```
 
 ---

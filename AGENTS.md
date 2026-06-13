@@ -1,6 +1,6 @@
-# CLAUDE.md
+# AGENTS.md
 
-> AI 开发工作宪法。Claude Code / Codex / 其他 coding agent 在每个新窗口开始前都必须先读本文件。
+> AI 开发工作宪法。Codex / 其他 AI coding agent 在每个新窗口开始前都必须先读本文件。
 >
 > 本文件不解释完整项目设计；完整设计以 `SPEC.md` 为准。本文件只约束 AI 如何开发，防止范围失控，并保证 owner 能理解每一轮开发。
 
@@ -56,7 +56,7 @@ SPEC.md 是本项目唯一权威规格。
 
 ```text
 SPEC.md
-CLAUDE.md
+AGENTS.md
 ROADMAP.md
 PROGRESS.md
 DECISIONS.md
@@ -68,7 +68,7 @@ SESSION_REVIEW_TEMPLATE.md
 
 ```text
 SPEC.md                    项目唯一权威规格：做什么、为什么做、边界是什么
-CLAUDE.md                  AI 工作宪法：怎么开发、什么不能做
+AGENTS.md                  AI 工作宪法：怎么开发、什么不能做
 ROADMAP.md                 小任务路线图：每次只做一个任务
 PROGRESS.md                当前进度和跨窗口交接记录
 DECISIONS.md               设计决策记录：为什么这么做
@@ -85,7 +85,7 @@ SESSION_REVIEW_TEMPLATE.md 每轮教学复盘模板：任务结束必须填写/�
 必须先完成以下步骤：
 
 ```text
-1. 阅读 SPEC.md、CLAUDE.md、ROADMAP.md、PROGRESS.md、DECISIONS.md、GLOSSARY.md、SESSION_REVIEW_TEMPLATE.md。
+1. 阅读 SPEC.md、AGENTS.md、ROADMAP.md、PROGRESS.md、DECISIONS.md、GLOSSARY.md、SESSION_REVIEW_TEMPLATE.md。
 2. 用大白话向 owner 复述当前状态。
 3. 指出下一个 ROADMAP 任务。
 4. 给出本轮计划。
@@ -398,7 +398,7 @@ owner 应该能自己手写哪一小段。
 ## 11. 新窗口启动固定回复模板
 
 ```text
-我已阅读 SPEC / CLAUDE / ROADMAP / PROGRESS / DECISIONS / GLOSSARY / SESSION_REVIEW_TEMPLATE。
+我已阅读 SPEC / AGENTS / ROADMAP / PROGRESS / DECISIONS / GLOSSARY / SESSION_REVIEW_TEMPLATE。
 
 当前阶段：
 已完成任务：

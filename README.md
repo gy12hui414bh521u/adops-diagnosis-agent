@@ -50,7 +50,7 @@ Evaluation / Ablation 判断 LLM 是否真的有价值
 
 ```text
 SPEC.md                    项目唯一权威规格
-CLAUDE.md                  AI 开发工作宪法
+AGENTS.md                  AI / Codex 开发工作宪法
 ROADMAP.md                 小任务路线图
 PROGRESS.md                跨窗口进度交接
 DECISIONS.md               设计决策记录

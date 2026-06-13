@@ -32,7 +32,7 @@ M2：Semi-synthetic + Ablation + Ambiguity Explainer
 
 ```text
 [ ] SPEC.md 已放入项目根目录，并且内容为 Integrated DevReady
-[ ] CLAUDE.md 已放入项目根目录
+[x] AGENTS.md 已放入项目根目录，并作为唯一 AI / Codex 工作规则文件
 [ ] ROADMAP.md 已放入项目根目录
 [ ] PROGRESS.md 已放入项目根目录
 [ ] DECISIONS.md 已放入项目根目录
@@ -45,6 +45,45 @@ M2：Semi-synthetic + Ablation + Ambiguity Explainer
 ---
 
 ## 2. 已完成任务
+
+### Session 2026-06-13 / T002.5
+
+任务：将 AI 工作宪法从 CLAUDE.md 迁移到 AGENTS.md
+状态：完成
+所属阶段：流程治理迁移，不进入 T003
+对应 SPEC：不修改；SPEC.md 仍是唯一产品规格
+对应 ROADMAP：T002 与 T003 之间的治理任务
+
+本轮完成：
+- 以 AGENTS.md 作为唯一 AI / Codex 工作规则入口
+- 删除重复的 CLAUDE.md，避免两套规则漂移
+- 更新当前权威流程文件中的入口引用
+- 新增迁移 ADR 和 AGENTS.md 术语说明
+- 保存 T002.5 教学复盘
+- 未修改 SPEC.md、ROADMAP.md 或业务代码
+
+修改文件：
+- AGENTS.md
+- README.md
+- PROGRESS.md
+- GLOSSARY.md
+- DECISIONS.md
+- docs/session_reviews/T002_5_migrate_to_agents_review.md
+
+删除文件：
+- CLAUDE.md
+
+测试命令：python -m pytest
+测试结果：8 passed in 0.18s
+引用检查：git grep -n "CLAUDE.md" .
+引用检查结果：仅剩迁移 ADR、T002.5 记录和 T002 历史复盘中的事实记录；当前启动流程不再引用旧入口
+
+教学复盘：docs/session_reviews/T002_5_migrate_to_agents_review.md
+新术语：AGENTS.md（已写入 GLOSSARY.md）
+新决策：AI 工作宪法迁移到 AGENTS.md（已写入 DECISIONS.md）
+下一步：T003 定义 daily_ad_metrics schema；本轮停止在 T003 之前
+
+---
 
 ### Session 2026-06-13 / T002
 
@@ -151,7 +190,7 @@ GLOSSARY.md（如有新字段术语）
 下一次 AI coding 会话应执行：
 
 ```text
-1. 阅读 SPEC.md、CLAUDE.md、ROADMAP.md、PROGRESS.md、DECISIONS.md、GLOSSARY.md、SESSION_REVIEW_TEMPLATE.md。
+1. 阅读 SPEC.md、AGENTS.md、ROADMAP.md、PROGRESS.md、DECISIONS.md、GLOSSARY.md、SESSION_REVIEW_TEMPLATE.md。
 2. 不立刻改代码。
 3. 先向 owner 复述当前状态。
 4. 提出 T001 的实施计划。
@@ -237,7 +276,7 @@ docs/session_reviews/TXXX_task_name_review.md
 ```text
 adops-diagnosis-agent/
   SPEC.md
-  CLAUDE.md
+  AGENTS.md
   ROADMAP.md
   PROGRESS.md
   DECISIONS.md
@@ -250,7 +289,7 @@ T001 完成后实际结构：
 ```text
 E:\project4-ad-optimizer\
   SPEC.md
-  CLAUDE.md
+  AGENTS.md
   ROADMAP.md
   PROGRESS.md
   DECISIONS.md
@@ -328,7 +367,7 @@ src/adops_agent/analyst/
 
 ```text
 1. SPEC.md 是唯一权威规格，并且现在应该使用 本版。
-2. CLAUDE.md 约束 AI 行为。
+2. AGENTS.md 约束 Codex 和其他 AI coding agent 的开发行为。
 3. ROADMAP.md 决定每轮做什么。
 4. PROGRESS.md 用于换窗口续上下文。
 5. DECISIONS.md 记录为什么这样做。
