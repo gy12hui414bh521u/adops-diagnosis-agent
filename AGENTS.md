@@ -409,3 +409,44 @@ owner 应该能自己手写哪一小段。
 本轮不允许做：
 需要你确认：
 ```
+
+## Fast Review Mode
+
+For routine ROADMAP tasks, optimize for concise review.
+
+Before implementation, output a Plan Packet:
+
+```text
+Plan Packet
+Task:
+Stage:
+Why next:
+Allowed files:
+Planned changes:
+Tests to run:
+Explicit non-goals:
+Needs owner approval: yes
+```
+
+After implementation, output a Review Packet:
+
+```text
+Review Packet
+Task:
+Commit:
+Changed files:
+Out-of-scope files:
+Tests run:
+Test result:
+PROGRESS updated:
+GLOSSARY updated:
+DECISIONS updated:
+Session review path:
+Explicitly not done:
+Risks / notes:
+Next task:
+Stopped before next task:
+```
+
+Do not paste long logs unless there is a failure. Summarize passing test output in one line, but keep the exact command and final result.
+
