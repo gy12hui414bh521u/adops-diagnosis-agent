@@ -1,0 +1,4 @@
+my-ad-optimizer/
+__pycache__/
+*.egg-info/
+.pytest_cache/
