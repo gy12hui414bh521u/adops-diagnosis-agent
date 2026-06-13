@@ -12,7 +12,7 @@
 项目名称：AdOps Diagnosis Agent
 当前权威规格：SPEC.md（Integrated DevReady）
 当前阶段：M0 — Rules-only Core MVP
-当前任务：待执行 T004 实现最小 Synthetic Env 数据生成
+当前任务：T004 已完成，等待 owner 教学验收；未进入 T005
 当前主线：M0 Rules-only Core MVP
 当前原则：先做无 LLM 的、可测试的、可解释的诊断闭环；M1.2+ 不得漏进 M0；Analyst LLM 必须 template-vs-LLM 对照
 ```
@@ -45,6 +45,46 @@ M2：Semi-synthetic + Ablation + Ambiguity Explainer
 ---
 
 ## 2. 已完成任务
+
+### Session 2026-06-13 / T004
+
+任务：实现最小 Synthetic Env 数据生成
+状态：完成，等待 owner 教学验收
+所属阶段：M0-B 数据生成与 baseline
+对应 SPEC：§12.1 Tier A 纯合成数据；§13.1 daily_ad_metrics；§13.5 Evaluation Leakage Firewall；§28 M0-Step1
+对应 ROADMAP：T004
+
+本轮完成：
+- 使用 `list[dict]` 生成最小 clean synthetic daily_ad_metrics
+- 支持指定 campaign 数量、天数、开始日期和随机种子
+- 每个 campaign 每天生成一行，行数严格等于 campaign × days
+- 填充完整 runtime schema 字段及 ctr/cpc/cvr/cpa/roas
+- 每一行都通过 T003 `validate_fields(..., mode="runtime", strict=True)` 校验
+- runtime 输出不包含 `true_conversions`
+- 固定参数和 seed 时结果可复现
+- 未实现异常注入、CPA spike、ground truth、baseline 或后续工具
+
+修改文件：
+- src/adops_agent/data/synthetic_env.py
+- src/adops_agent/data/metrics_table.py
+- tests/test_synthetic_env.py
+- PROGRESS.md
+- docs/session_reviews/T004_minimal_synthetic_env_review.md
+
+测试命令：
+- .\my-ad-optimizer\Scripts\python.exe -m pytest tests/test_synthetic_env.py
+- .\my-ad-optimizer\Scripts\python.exe -m pytest
+
+测试结果：
+- 6 passed in 0.04s
+- 20 passed in 0.06s
+
+教学复盘：docs/session_reviews/T004_minimal_synthetic_env_review.md
+新术语：无，GLOSSARY.md 不需要更新
+新决策：无，DECISIONS.md 不需要更新
+下一步：T005 实现 CPA Spike clean scenario；本轮停止在 T005 之前
+
+---
 
 ### Session 2026-06-13 / T003
 
@@ -203,24 +243,17 @@ Git commit：T001: initialize project structure
 ## 3. 当前任务
 
 ```text
-Task ID：T004
-任务名称：实现最小 Synthetic Env 数据生成
+Task ID：T005
+任务名称：实现 CPA Spike clean scenario
 所属阶段：M0-B 数据生成与 baseline
-状态：未开始
+状态：未开始；必须等待 owner 另行批准
 ```
 
-### T004 目标
+### T005 前置状态
 
 ```text
-生成最小可用的 synthetic daily_ad_metrics，用于后续工具测试。
-```
-
-### T004 预计允许修改
-
-```text
-src/adops_agent/data/synthetic_env.py
-src/adops_agent/data/metrics_table.py
-tests/test_synthetic_env.py
+T004 已生成可复现的 clean runtime daily_ad_metrics。
+本轮未实现任何 T005 scenario 或异常注入。
 ```
 
 ---
@@ -233,7 +266,7 @@ tests/test_synthetic_env.py
 1. 阅读 SPEC.md、AGENTS.md、ROADMAP.md、PROGRESS.md、DECISIONS.md、GLOSSARY.md、SESSION_REVIEW_TEMPLATE.md。
 2. 不立刻改代码。
 3. 先向 owner 复述当前状态。
-4. 提出 T004 的实施计划。
+4. 提出 T005 的实施计划。
 5. 等 owner 批准后再执行。
 ```
 
@@ -241,61 +274,65 @@ tests/test_synthetic_env.py
 
 ## 5. 最近一次任务记录
 
-## Session 2026-06-13 / T002
+## Session 2026-06-13 / T004
 
-任务：配置 Python 测试环境
+任务：实现最小 Synthetic Env 数据生成
 状态：完成
-所属阶段：M0-A
-对应 SPEC：§8.1 M0 验收
-对应 ROADMAP：T002
+所属阶段：M0-B
+对应 SPEC：§12.1、§13.1、§13.5、§28 M0-Step1
+对应 ROADMAP：T004
 
 本轮完成：
-- 检查 pyproject.toml，现有配置已满足 T002
-- 不新增 pytest.ini
-- 不修改 tests/test_imports.py
-- 验证 pytest 自动发现测试（python -m pytest → 8 passed）
-- GLOSSARY.md 新增 4 个术语
-- 8/8 tests passed in 0.08s
+- 生成 campaign × days 的 clean runtime metrics
+- 严格使用 T003 runtime schema 校验
+- 不输出 true_conversions
+- 核心数值非负且满足 conversions <= clicks <= impressions
+- 相同参数和 seed 可复现
+- 专项 6 个测试、全量 20 个测试通过
 
 修改文件：
-- GLOSSARY.md（新增 pytest / smoke test / test discovery / import test）
-- PROGRESS.md（本次更新）
+- src/adops_agent/data/synthetic_env.py
+- src/adops_agent/data/metrics_table.py
+- tests/test_synthetic_env.py
+- PROGRESS.md
+- docs/session_reviews/T004_minimal_synthetic_env_review.md
 
-未修改文件：
-- pyproject.toml（无需改）
-- tests/test_imports.py（无需改）
+测试命令：
+- .\my-ad-optimizer\Scripts\python.exe -m pytest tests/test_synthetic_env.py
+- .\my-ad-optimizer\Scripts\python.exe -m pytest
 
-测试命令：python -m pytest
-测试结果：8 passed in 0.08s
+测试结果：
+- 6 passed in 0.04s
+- 20 passed in 0.06s
 
 教学复盘：
 - [x] 已按 SESSION_REVIEW_TEMPLATE.md 完成
-- [x] owner 已理解
-- [x] 复盘已保存到 docs/session_reviews/T002_configure_pytest_review.md
+- [ ] owner 待验收理解
+- [x] 复盘已保存到 docs/session_reviews/T004_minimal_synthetic_env_review.md
 
-新术语：pytest、smoke test、test discovery、import test（已写入 GLOSSARY.md）
-新决策：无
+新术语：无，GLOSSARY.md 未修改
+新决策：无，DECISIONS.md 未修改
 
-下一步：T003 定义 daily_ad_metrics schema
+下一步：T005 实现 CPA Spike clean scenario；本轮不进入 T005
 
-Git commit：T002: configure pytest environment
+Git commit：待提交 `T004: implement minimal synthetic env`
 
 ---
 
 ## 6. 最近一次教学复盘状态
 
 ```text
-最近任务：T002 配置 Python 测试环境
-复盘状态：已保存到 docs/session_reviews/T002_configure_pytest_review.md
+最近任务：T004 实现最小 Synthetic Env 数据生成
+复盘状态：已保存到 docs/session_reviews/T004_minimal_synthetic_env_review.md
 ```
 
 复盘检查项：
 
 ```text
 [x] 已按照 SESSION_REVIEW_TEMPLATE.md 完成教学复盘
-[x] owner 已理解本轮改动
-[x] owner 能复述本轮模块的输入/输出/作用
-[x] 新术语已更新到 GLOSSARY.md（pytest / smoke test / test discovery / import test）
+[ ] owner 待验收本轮改动
+[ ] owner 待复述本轮模块的输入/输出/作用
+[x] 本轮无新术语，GLOSSARY.md 无需更新
 [x] 新设计取舍已更新到 DECISIONS.md（本轮无新决策）
 [x] 已运行测试并展示输出
 [ ] 已 git commit（待执行）
