@@ -12,7 +12,7 @@
 项目名称：AdOps Diagnosis Agent
 当前权威规格：SPEC.md（Integrated DevReady）
 当前阶段：M0 — Rules-only Core MVP
-当前任务：T012 已完成，等待 owner 教学验收；未进入 T013
+当前任务：T013 已完成，等待 owner 教学验收；未进入 T014
 当前主线：M0 Rules-only Core MVP
 当前原则：先做无 LLM 的、可测试的、可解释的诊断闭环；M1.2+ 不得漏进 M0；Analyst LLM 必须 template-vs-LLM 对照
 ```
@@ -46,10 +46,52 @@ M2：Semi-synthetic + Ablation + Ambiguity Explainer
 
 ## 2. 已完成任务
 
+### Session 2026-06-14 / T013
+
+任务：实现 Evidence Store
+状态：完成，等待 owner 教学验收
+所属阶段：M0-D Evidence / Claim / Action
+对应 SPEC：§19.1 Evidence Store；§19.2 Grounding；§28 M0-Step5
+对应 ROADMAP：T013
+
+本轮完成：
+- 实现普通类实例的 in-memory EvidenceStore
+- 支持 add、原子 add_many、get、list_all 和 len
+- 要求 evidence 是 dict，且 evidence_id/source_tool 为非空字符串
+- duplicate evidence_id 一律拒绝，即使内容相同
+- 保持 evidence 插入顺序
+- 写入和返回都使用 defensive deep copy
+- 递归拒绝 11 个 eval-only/hidden metadata 字段
+- 接受 metric/alert/data_quality/segment/reliability 不同 evidence shape
+- 不判断 evidence 推理正确性，不合并或重写 ID
+- 不生成 evidence_status、confidence、claim 或 action
+
+修改文件：
+- src/adops_agent/evidence/evidence_store.py
+- tests/test_evidence_store.py
+- GLOSSARY.md
+- PROGRESS.md
+- docs/session_reviews/T013_evidence_store_review.md
+
+测试命令：
+- .\my-ad-optimizer\Scripts\python.exe -m pytest tests/test_evidence_store.py
+- .\my-ad-optimizer\Scripts\python.exe -m pytest
+
+测试结果：
+- 24 passed in 0.05s
+- 118 passed in 0.24s
+
+教学复盘：docs/session_reviews/T013_evidence_store_review.md
+新术语：Evidence Store、citation hygiene、runtime-visible evidence
+新决策：无，DECISIONS.md 不需要更新
+下一步：T014 实现 Claim Templates 与 Claim Builder；本轮停止在 T014 之前
+
+---
+
 ### Session 2026-06-14 / T012
 
 任务：实现 reliability_scorer
-状态：完成，等待 owner 教学验收
+状态：完成，owner 已验收并正式关闭
 所属阶段：M0-C Tools 层
 对应 SPEC：§13.8 reliability rules；§16.9 reliability_scorer；§28 M0-Step4
 对应 ROADMAP：T012
@@ -581,17 +623,17 @@ Git commit：T001: initialize project structure
 ## 3. 当前任务
 
 ```text
-Task ID：T013
-任务名称：实现 Evidence Store
+Task ID：T014
+任务名称：实现 Claim Templates 与 Claim Builder
 所属阶段：M0-D Evidence / Claim / Action
 状态：未开始；必须等待 owner 另行批准
 ```
 
-### T013 前置状态
+### T014 前置状态
 
 ```text
-T012 已能输出证据链 global reliability 和 reason_codes。
-本轮没有持久化、查找或防重复 evidence；该职责属于 T013。
+T013 已能保存和按 evidence_id 查找 runtime-visible evidence。
+本轮没有从 evidence 生成模板化 claim；该职责属于 T014。
 ```
 
 ---
@@ -604,7 +646,7 @@ T012 已能输出证据链 global reliability 和 reason_codes。
 1. 阅读 SPEC.md、AGENTS.md、ROADMAP.md、PROGRESS.md、DECISIONS.md、GLOSSARY.md、SESSION_REVIEW_TEMPLATE.md。
 2. 不立刻改代码。
 3. 先向 owner 复述当前状态。
-4. 提出 T013 的实施计划。
+4. 提出 T014 的实施计划。
 5. 等 owner 批准后再执行。
 ```
 
@@ -612,53 +654,52 @@ T012 已能输出证据链 global reliability 和 reason_codes。
 
 ## 5. 最近一次任务记录
 
-## Session 2026-06-14 / T012
+## Session 2026-06-14 / T013
 
-任务：实现 reliability_scorer
+任务：实现 Evidence Store
 状态：完成
-所属阶段：M0-C
-对应 SPEC：§13.8、§16.9、§28 M0-Step4
-对应 ROADMAP：T012
+所属阶段：M0-D
+对应 SPEC：§19.1、§19.2、§28 M0-Step5
+对应 ROADMAP：T013
 
 本轮完成：
-- 使用 configs/evidence_rules.yaml 保存简单 reliability 配置
-- 按 metric-specific sample thresholds 检查 baseline/current 样本
-- 使用 data quality normal/insufficient_signal/suspicious 降级
-- segment LOCALIZED 与 suspicious data quality 同时出现时记录 tool conflict
-- 输出 high/medium/low 和确定性 reason_codes
-- malformed/missing evidence 安全降级为 low
-- 不读取或继承 T011 local reliability
+- 实现普通类实例的 in-memory EvidenceStore
+- 支持 add、原子 add_many、get、list_all 和 len
+- 最小校验 evidence_id 和 source_tool
+- duplicate evidence_id 一律拒绝
+- 保持插入顺序
+- 写入和返回都使用 defensive deep copy
+- 递归拒绝 eval-only/hidden metadata
+- 接受多种 runtime evidence shape
+- 不判断推理正确性，不合并或重写 evidence
 - 不输出 evidence_status、confidence、claim 或 action
-- 不创建 configs/rules/ 或 M1.2 governance 模块
-- 不读取 hidden/eval metadata
 
 修改文件：
-- src/adops_agent/tools/reliability_scorer.py
-- configs/evidence_rules.yaml
-- tests/test_reliability_scorer.py
+- src/adops_agent/evidence/evidence_store.py
+- tests/test_evidence_store.py
 - GLOSSARY.md
 - PROGRESS.md
-- docs/session_reviews/T012_reliability_scorer_review.md
+- docs/session_reviews/T013_evidence_store_review.md
 
 测试命令：
-- .\my-ad-optimizer\Scripts\python.exe -m pytest tests/test_reliability_scorer.py
+- .\my-ad-optimizer\Scripts\python.exe -m pytest tests/test_evidence_store.py
 - .\my-ad-optimizer\Scripts\python.exe -m pytest
 
 测试结果：
-- 10 passed in 0.09s
-- 94 passed in 0.24s
+- 24 passed in 0.05s
+- 118 passed in 0.24s
 
 教学复盘：
 - [x] 已按 SESSION_REVIEW_TEMPLATE.md 完成
 - [ ] owner 待验收理解
-- [x] 复盘已保存到 docs/session_reviews/T012_reliability_scorer_review.md
+- [x] 复盘已保存到 docs/session_reviews/T013_evidence_store_review.md
 
-新术语：global reliability / reason code / tool conflict
+新术语：Evidence Store / citation hygiene / runtime-visible evidence
 新决策：无，DECISIONS.md 未修改
 
-下一步：T013 实现 Evidence Store；本轮不进入 T013
+下一步：T014 实现 Claim Templates 与 Claim Builder；本轮不进入 T014
 
-Git commit：`T012: implement reliability scorer`
+Git commit：`T013: implement evidence store`
 
 ---
 

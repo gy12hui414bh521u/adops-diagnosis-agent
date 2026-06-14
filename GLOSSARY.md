@@ -483,6 +483,48 @@ evidence_id 是证据的可追踪编号。
 
 ---
 
+## Evidence Store
+
+意思：按 evidence_id 保存和查找结构化证据的内存容器。
+
+本项目里：T013 只负责添加、批量添加、查找和按插入顺序列出 evidence。它不判断证据是否正确，不合并证据，也不生成新的 evidence_id。
+
+我需要能复述：
+
+```text
+Evidence Store 是证据档案柜，不是诊断裁判。
+```
+
+---
+
+## citation hygiene / 引用卫生
+
+意思：后续 claim 或报告引用的 evidence_id 必须真实存在于当前 Evidence Store。
+
+本项目里：Evidence Store 能防止引用一个不存在的证据编号，但不能证明引用后的推理或结论正确。
+
+我需要能复述：
+
+```text
+citation hygiene 保证引用存在，不保证推理正确。
+```
+
+---
+
+## runtime-visible evidence / 运行时可见证据
+
+意思：诊断流程可以合法读取和保存、不包含评测答案或隐藏场景信息的 evidence。
+
+本项目里：Evidence Store 会递归拒绝 true_conversions、ground_truth、scenario_id、injection_window、hidden driver 等字段。
+
+我需要能复述：
+
+```text
+runtime-visible evidence 是诊断时能看到的证据，不能夹带考试答案。
+```
+
+---
+
 ## metric_driver / 指标层驱动
 
 意思：用指标之间的数学关系，说明一个指标变化可以由哪些下层指标变化解释。
