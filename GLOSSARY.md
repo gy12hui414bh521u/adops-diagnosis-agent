@@ -453,6 +453,48 @@ Runbook 是排查流程，规定先查什么、后查什么。
 
 ---
 
+## Runbook State / 运行状态
+
+意思：一次 Runbook 执行过程中保存输入、中间证据和输出的临时容器。
+
+本项目里：T016 的 state 保存 baseline/current runtime rows、EvidenceStore、claims、safe actions 和 runbook trace。它只是普通实例，不是数据库或全局单例。
+
+我需要能复述：
+
+```text
+Runbook State 是一次排查流程的工作台，保存这一次运行产生的材料。
+```
+
+---
+
+## runbook_trace / 流程轨迹
+
+意思：按顺序记录 Runbook 调用了哪些组件，以及某一步是完成还是被安全跳过。
+
+本项目里：T016 用 trace 证明顺序固定，不由 LLM 动态规划。没有 CPA_SPIKE alert 时，trace 会明确标记后续诊断步骤被跳过。
+
+我需要能复述：
+
+```text
+runbook_trace 是排查流程的调用清单，可以检查实际先后顺序。
+```
+
+---
+
+## evidence_status_candidate / 证据状态候选
+
+意思：Runbook 根据当前输出给下游的状态建议，不是最终状态。
+
+本项目里：T016 可以建议 `sufficient`、`insufficient_data`、`data_quality_blocked`、`needs_human_review` 或 `no_relevant_alert`。后续 EvidenceGate / workflow 仍需决定最终 `evidence_status`。
+
+我需要能复述：
+
+```text
+evidence_status_candidate 是 Runbook 的建议标签，不是最终拍板结果。
+```
+
+---
+
 ## Evidence
 
 意思：系统诊断时用到的结构化证据。

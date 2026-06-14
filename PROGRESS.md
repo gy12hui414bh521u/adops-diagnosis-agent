@@ -12,7 +12,7 @@
 项目名称：AdOps Diagnosis Agent
 当前权威规格：SPEC.md（Integrated DevReady）
 当前阶段：M0 — Rules-only Core MVP
-当前任务：T015 已完成，等待 owner 教学验收；未进入 T016
+当前任务：T016 已完成，等待 owner 教学验收；未进入 T017
 当前主线：M0 Rules-only Core MVP
 当前原则：先做无 LLM 的、可测试的、可解释的诊断闭环；M1.2+ 不得漏进 M0；Analyst LLM 必须 template-vs-LLM 对照
 ```
@@ -46,10 +46,54 @@ M2：Semi-synthetic + Ablation + Ambiguity Explainer
 
 ## 2. 已完成任务
 
+### Session 2026-06-14 / T016
+
+任务：实现 CPA Spike Runbook
+状态：完成，等待 owner 教学验收
+所属阶段：M0-E Runbooks / Workflow / Evaluation
+对应 SPEC：§17 Runbooks；§19 Evidence / Claim；§20 Safe Action；§28 M0-Step6
+对应 ROADMAP：T016
+
+本轮完成：
+- 新增最小 RunbookState，保存 runtime rows、EvidenceStore、claims、safe actions 和 trace
+- CPA_SPIKE alert 可由输入提供，或由现有 metric_calculator + anomaly_detector 生成
+- 固定编排 metric → alert → driver → data quality → device segment → reliability
+- 所有工具结果统一写入独立 EvidenceStore
+- 使用已有 Claim Builder 和 Action Selector，未在 Runbook 复制规则
+- data-quality risk 返回 tracking 检查、conversion mapping 和预算保护建议
+- unsupported driver 返回 observation-window 建议
+- 无 CPA_SPIKE alert 或低样本时安全退出，不强行运行后续诊断
+- 输出 runbook_trace 和 evidence_status_candidate，但不输出 final evidence_status
+- 递归拒绝 hidden/eval metadata
+- 不执行 action，不调用 API，不实现 EvidenceGate、PolicyEngine、T017 或 T019
+
+修改文件：
+- src/adops_agent/runbooks/cpa_spike.py
+- src/adops_agent/control/state.py
+- tests/test_cpa_spike_runbook.py
+- GLOSSARY.md
+- PROGRESS.md
+- docs/session_reviews/T016_cpa_spike_runbook_review.md
+
+测试命令：
+- .\my-ad-optimizer\Scripts\python.exe -m pytest tests/test_cpa_spike_runbook.py
+- .\my-ad-optimizer\Scripts\python.exe -m pytest
+
+测试结果：
+- 21 passed in 0.17s
+- 189 passed in 0.53s
+
+教学复盘：docs/session_reviews/T016_cpa_spike_runbook_review.md
+新术语：Runbook State、runbook_trace、evidence_status_candidate
+新决策：无，DECISIONS.md 不需要更新
+下一步：T017 实现 Tracking Health / Fallback Runbook；本轮停止在 T017 之前
+
+---
+
 ### Session 2026-06-14 / T015
 
 任务：实现 Safe Action Catalog 与 Action Selector
-状态：完成，等待 owner 教学验收
+状态：完成，owner 已验收并正式关闭
 所属阶段：M0-D Evidence / Claim / Action
 对应 SPEC：§20.1 Allowlist 为主；§20.2 MVP Safe Action Catalog；§28 M0-Step5
 对应 ROADMAP：T015
@@ -712,17 +756,17 @@ Git commit：T001: initialize project structure
 ## 3. 当前任务
 
 ```text
-Task ID：T016
-任务名称：实现 CPA Spike Runbook
+Task ID：T017
+任务名称：实现 Tracking Health / Fallback Runbook
 所属阶段：M0-E Runbooks / Workflow / Evaluation
 状态：未开始；必须等待 owner 另行批准
 ```
 
-### T016 前置状态
+### T017 前置状态
 
 ```text
-T015 已能从 runtime claims/evidence 中选择 allowlisted safe actions。
-本轮没有编排 tools、claims 或 actions；该职责属于 T016 Runbook。
+T016 已把 CPA_SPIKE 的已有组件串成固定 rules-only Runbook。
+本轮没有实现 tracking/fallback 路由；该职责属于 T017。
 ```
 
 ---
@@ -735,7 +779,7 @@ T015 已能从 runtime claims/evidence 中选择 allowlisted safe actions。
 1. 阅读 SPEC.md、AGENTS.md、ROADMAP.md、PROGRESS.md、DECISIONS.md、GLOSSARY.md、SESSION_REVIEW_TEMPLATE.md。
 2. 不立刻改代码。
 3. 先向 owner 复述当前状态。
-4. 提出 T016 的实施计划。
+4. 提出 T017 的实施计划。
 5. 等 owner 批准后再执行。
 ```
 
@@ -743,60 +787,59 @@ T015 已能从 runtime claims/evidence 中选择 allowlisted safe actions。
 
 ## 5. 最近一次任务记录
 
-## Session 2026-06-14 / T015
+## Session 2026-06-14 / T016
 
-任务：实现 Safe Action Catalog 与 Action Selector
+任务：实现 CPA Spike Runbook
 状态：完成
-所属阶段：M0-D
-对应 SPEC：§20.1、§20.2、§28 M0-Step5
-对应 ROADMAP：T015
+所属阶段：M0-E
+对应 SPEC：§17、§19、§20、§28 M0-Step6
+对应 ROADMAP：T016
 
 本轮完成：
-- YAML 中只声明 5 个 allowlisted safe actions
-- loader 拒绝未知、执行型和 forbidden action
-- data-quality risk 选择 tracking 检查与预算保护
-- unsupported/insufficient signal 选择延长观察窗口
-- action_id、supporting_claim_ids、supporting_evidence_ids 可追踪
-- 递归拒绝 eval-only/hidden metadata
-- 不输出 final evidence_status 或 policy decision
-- 不执行动作，不调用 API，不进入 T016
+- 支持生成或接收 CPA_SPIKE alert
+- 固定调用已有 metric、alert、driver、data quality、segment、reliability 组件
+- EvidenceStore 收集全部 runtime-visible evidence
+- Claim Builder 和 Action Selector 生成受控 claims/safe actions
+- data-quality risk、unsupported、无相关 alert 和低样本均安全降级
+- runbook_trace 可检查固定执行顺序
+- 只输出 evidence_status_candidate，不输出 final evidence_status
+- 不执行 action，不调用 API，不进入 T017
 
 修改文件：
-- configs/action_catalog.yaml
-- src/adops_agent/evidence/action_catalog.py
-- src/adops_agent/evidence/action_selector.py
-- tests/test_action_selector.py
+- src/adops_agent/runbooks/cpa_spike.py
+- src/adops_agent/control/state.py
+- tests/test_cpa_spike_runbook.py
 - GLOSSARY.md
 - PROGRESS.md
-- docs/session_reviews/T015_action_selector_review.md
+- docs/session_reviews/T016_cpa_spike_runbook_review.md
 
 测试命令：
-- .\my-ad-optimizer\Scripts\python.exe -m pytest tests/test_action_selector.py
+- .\my-ad-optimizer\Scripts\python.exe -m pytest tests/test_cpa_spike_runbook.py
 - .\my-ad-optimizer\Scripts\python.exe -m pytest
 
 测试结果：
-- 28 passed in 0.14s
-- 168 passed in 0.41s
+- 21 passed in 0.17s
+- 189 passed in 0.53s
 
 教学复盘：
 - [x] 已按 SESSION_REVIEW_TEMPLATE.md 完成
 - [ ] owner 待验收理解
-- [x] 复盘已保存到 docs/session_reviews/T015_action_selector_review.md
+- [x] 复盘已保存到 docs/session_reviews/T016_cpa_spike_runbook_review.md
 
-新术语：Safe Action / Action Selector / forbidden action
+新术语：Runbook State / runbook_trace / evidence_status_candidate
 新决策：无，DECISIONS.md 未修改
 
-下一步：T016 实现 CPA Spike Runbook；本轮不进入 T016
+下一步：T017 实现 Tracking Health / Fallback Runbook；本轮不进入 T017
 
-Git commit：`T015: implement safe action selector`
+Git commit：`T016: implement CPA spike runbook`
 
 ---
 
 ## 6. 最近一次教学复盘状态
 
 ```text
-最近任务：T015 实现 Safe Action Catalog 与 Action Selector
-复盘状态：已保存到 docs/session_reviews/T015_action_selector_review.md
+最近任务：T016 实现 CPA Spike Runbook
+复盘状态：已保存到 docs/session_reviews/T016_cpa_spike_runbook_review.md
 ```
 
 复盘检查项：
@@ -805,10 +848,10 @@ Git commit：`T015: implement safe action selector`
 [x] 已按照 SESSION_REVIEW_TEMPLATE.md 完成教学复盘
 [ ] owner 待验收本轮改动
 [ ] owner 待复述本轮模块的输入/输出/作用
-[x] alert / severity / recommended_runbook / sample_size_status 已更新到 GLOSSARY.md
+[x] Runbook State / runbook_trace / evidence_status_candidate 已更新到 GLOSSARY.md
 [x] 新设计取舍已更新到 DECISIONS.md（本轮无新决策）
 [x] 已运行测试并展示输出
-[x] 已 git commit：T008: implement anomaly detector
+[ ] 待 git commit：T016: implement CPA spike runbook
 ```
 
 建议以后保存复盘到：
