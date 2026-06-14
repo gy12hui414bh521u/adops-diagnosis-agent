@@ -12,7 +12,7 @@
 项目名称：AdOps Diagnosis Agent
 当前权威规格：SPEC.md（Integrated DevReady）
 当前阶段：M0 — Rules-only Core MVP
-当前任务：T011 已完成，等待 owner 教学验收；未进入 T012
+当前任务：T012 已完成，等待 owner 教学验收；未进入 T013
 当前主线：M0 Rules-only Core MVP
 当前原则：先做无 LLM 的、可测试的、可解释的诊断闭环；M1.2+ 不得漏进 M0；Analyst LLM 必须 template-vs-LLM 对照
 ```
@@ -46,10 +46,53 @@ M2：Semi-synthetic + Ablation + Ambiguity Explainer
 
 ## 2. 已完成任务
 
+### Session 2026-06-14 / T012
+
+任务：实现 reliability_scorer
+状态：完成，等待 owner 教学验收
+所属阶段：M0-C Tools 层
+对应 SPEC：§13.8 reliability rules；§16.9 reliability_scorer；§28 M0-Step4
+对应 ROADMAP：T012
+
+本轮完成：
+- 使用 configs/evidence_rules.yaml 保存简单 reliability 配置
+- 按 metric-specific baseline/current sample thresholds 检查样本
+- data quality normal/insufficient_signal/suspicious 分别约束 reliability
+- segment LOCALIZED 与 data quality suspicious 同时出现时记录 tool conflict
+- 输出 high/medium/low、确定性 reason_codes 和 supporting_evidence_ids
+- malformed/missing evidence 安全降级为 low
+- 不读取或继承 T011 local reliability
+- 不输出 evidence_status、confidence、claim 或 action
+- 不创建 configs/rules/ 或任何 M1.2 Rule Governance 模块
+- 不读取 hidden/eval metadata
+
+修改文件：
+- src/adops_agent/tools/reliability_scorer.py
+- configs/evidence_rules.yaml
+- tests/test_reliability_scorer.py
+- GLOSSARY.md
+- PROGRESS.md
+- docs/session_reviews/T012_reliability_scorer_review.md
+
+测试命令：
+- .\my-ad-optimizer\Scripts\python.exe -m pytest tests/test_reliability_scorer.py
+- .\my-ad-optimizer\Scripts\python.exe -m pytest
+
+测试结果：
+- 10 passed in 0.09s
+- 94 passed in 0.24s
+
+教学复盘：docs/session_reviews/T012_reliability_scorer_review.md
+新术语：global reliability、reason code、tool conflict
+新决策：无，DECISIONS.md 不需要更新
+下一步：T013 实现 Evidence Store；本轮停止在 T013 之前
+
+---
+
 ### Session 2026-06-14 / T011
 
 任务：实现 basic segment_analyzer
-状态：完成，等待 owner 教学验收
+状态：完成，owner 已验收并正式关闭
 所属阶段：M0-C Tools 层
 对应 SPEC：§16.7 segment_analyzer；§28 M0-Step4
 对应 ROADMAP：T011
@@ -538,17 +581,17 @@ Git commit：T001: initialize project structure
 ## 3. 当前任务
 
 ```text
-Task ID：T012
-任务名称：实现 reliability_scorer
-所属阶段：M0-C Tools 层
+Task ID：T013
+任务名称：实现 Evidence Store
+所属阶段：M0-D Evidence / Claim / Action
 状态：未开始；必须等待 owner 另行批准
 ```
 
-### T012 前置状态
+### T013 前置状态
 
 ```text
-T011 已能按 device 定位 conversion shortfall contribution。
-本轮只有 segment tool 的本地 medium/low 标签；完整 reliability 规则属于 T012。
+T012 已能输出证据链 global reliability 和 reason_codes。
+本轮没有持久化、查找或防重复 evidence；该职责属于 T013。
 ```
 
 ---
@@ -561,7 +604,7 @@ T011 已能按 device 定位 conversion shortfall contribution。
 1. 阅读 SPEC.md、AGENTS.md、ROADMAP.md、PROGRESS.md、DECISIONS.md、GLOSSARY.md、SESSION_REVIEW_TEMPLATE.md。
 2. 不立刻改代码。
 3. 先向 owner 复述当前状态。
-4. 提出 T012 的实施计划。
+4. 提出 T013 的实施计划。
 5. 等 owner 批准后再执行。
 ```
 
@@ -569,51 +612,53 @@ T011 已能按 device 定位 conversion shortfall contribution。
 
 ## 5. 最近一次任务记录
 
-## Session 2026-06-14 / T011
+## Session 2026-06-14 / T012
 
-任务：实现 basic segment_analyzer
+任务：实现 reliability_scorer
 状态：完成
 所属阶段：M0-C
-对应 SPEC：§16.7、§28 M0-Step4
-对应 ROADMAP：T011
+对应 SPEC：§13.8、§16.9、§28 M0-Step4
+对应 ROADMAP：T012
 
 本轮完成：
-- 只使用 runtime-visible baseline/current rows
-- 只按 device 聚合 clicks 和 reported_conversions
-- 使用 baseline CVR 估算 current expected conversions
-- 计算 conversion shortfall 和 contribution
-- dominant 且样本充分时输出 top_contributor
-- low sample、零分母、缺字段或贡献接近时返回 INCONCLUSIVE
-- 输出本地 medium/low reliability，不实现 T012
-- 不输出 root cause、final evidence_status、claim 或 action
-- 不读取 eval-only metadata 或其他 segment 维度
+- 使用 configs/evidence_rules.yaml 保存简单 reliability 配置
+- 按 metric-specific sample thresholds 检查 baseline/current 样本
+- 使用 data quality normal/insufficient_signal/suspicious 降级
+- segment LOCALIZED 与 suspicious data quality 同时出现时记录 tool conflict
+- 输出 high/medium/low 和确定性 reason_codes
+- malformed/missing evidence 安全降级为 low
+- 不读取或继承 T011 local reliability
+- 不输出 evidence_status、confidence、claim 或 action
+- 不创建 configs/rules/ 或 M1.2 governance 模块
+- 不读取 hidden/eval metadata
 
 修改文件：
-- src/adops_agent/tools/segment_analyzer.py
-- tests/test_segment_analyzer.py
+- src/adops_agent/tools/reliability_scorer.py
+- configs/evidence_rules.yaml
+- tests/test_reliability_scorer.py
 - GLOSSARY.md
 - PROGRESS.md
-- docs/session_reviews/T011_segment_analyzer_review.md
+- docs/session_reviews/T012_reliability_scorer_review.md
 
 测试命令：
-- .\my-ad-optimizer\Scripts\python.exe -m pytest tests/test_segment_analyzer.py
+- .\my-ad-optimizer\Scripts\python.exe -m pytest tests/test_reliability_scorer.py
 - .\my-ad-optimizer\Scripts\python.exe -m pytest
 
 测试结果：
-- 9 passed in 0.03s
-- 84 passed in 0.16s
+- 10 passed in 0.09s
+- 94 passed in 0.24s
 
 教学复盘：
 - [x] 已按 SESSION_REVIEW_TEMPLATE.md 完成
 - [ ] owner 待验收理解
-- [x] 复盘已保存到 docs/session_reviews/T011_segment_analyzer_review.md
+- [x] 复盘已保存到 docs/session_reviews/T012_reliability_scorer_review.md
 
-新术语：segment contribution / localization / top_contributor
+新术语：global reliability / reason code / tool conflict
 新决策：无，DECISIONS.md 未修改
 
-下一步：T012 实现 reliability_scorer；本轮不进入 T012
+下一步：T013 实现 Evidence Store；本轮不进入 T013
 
-Git commit：`T011: implement basic segment analyzer`
+Git commit：`T012: implement reliability scorer`
 
 ---
 

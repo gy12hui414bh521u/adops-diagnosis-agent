@@ -1,0 +1,27 @@
+version: 1
+
+metric_sample_thresholds:
+  ctr:
+    impressions: 1000
+  cvr:
+    clicks: 300
+    reported_conversions: 20
+  cpa:
+    reported_conversions: 20
+  roas:
+    cost: 100
+    reported_conversions: 20
+
+data_quality_reliability:
+  normal: high
+  insufficient_signal: medium
+  suspicious: low
+
+reason_codes:
+  sample_sufficient: sample_sufficient
+  sample_insufficient: sample_insufficient
+  data_quality_normal: data_quality_normal
+  data_quality_insufficient: data_quality_insufficient
+  data_quality_suspicious: data_quality_suspicious
+  tool_conflict: tool_conflict_segment_vs_data_quality
+  malformed_evidence: malformed_evidence

@@ -597,6 +597,48 @@ top_contributor 是最大指标贡献者，不是 confirmed cause。
 
 ---
 
+## global reliability / 全局可靠性
+
+意思：综合样本量、数据质量和工具信号后，对当前证据链可依赖程度的规则评分。
+
+本项目里：T012 输出 `high`、`medium` 或 `low`。它不同于 T011 只描述单个 device 定位强度的 local reliability，也不是 confidence 或最终 evidence_status。
+
+我需要能复述：
+
+```text
+global reliability 评价整条证据链是否可靠，不直接决定最终诊断状态。
+```
+
+---
+
+## reason code / 原因代码
+
+意思：解释可靠性为什么被评为某一档的稳定机器可读标签。
+
+本项目里：例如 `sample_insufficient`、`data_quality_suspicious`、`tool_conflict_segment_vs_data_quality`。相同输入必须得到相同顺序的 reason codes。
+
+我需要能复述：
+
+```text
+reason code 让 reliability 的升降有可检查的理由，而不是拍脑袋。
+```
+
+---
+
+## tool conflict / 工具冲突
+
+意思：不同工具的信号不能被安全地同时当成强结论。
+
+本项目里：segment_analyzer 强定位 mobile，但 data_quality_checker 同时认为 conversion 回传可疑，这时定位可能建立在不可靠数据上，global reliability 必须降级。
+
+我需要能复述：
+
+```text
+tool conflict 表示证据之间有拉扯，需要降级，不表示某一个工具一定错了。
+```
+
+---
+
 ## sample_size
 
 意思：计算一条指标证据时实际使用的数据量摘要。
