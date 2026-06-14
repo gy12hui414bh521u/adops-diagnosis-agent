@@ -12,7 +12,7 @@
 项目名称：AdOps Diagnosis Agent
 当前权威规格：SPEC.md（Integrated DevReady）
 当前阶段：M0 — Rules-only Core MVP
-当前任务：T016 已完成，等待 owner 教学验收；未进入 T017
+当前任务：T017 已完成，等待 owner 教学验收；未进入 T018
 当前主线：M0 Rules-only Core MVP
 当前原则：先做无 LLM 的、可测试的、可解释的诊断闭环；M1.2+ 不得漏进 M0；Analyst LLM 必须 template-vs-LLM 对照
 ```
@@ -46,10 +46,56 @@ M2：Semi-synthetic + Ablation + Ambiguity Explainer
 
 ## 2. 已完成任务
 
+### Session 2026-06-14 / T017
+
+任务：实现 Tracking Health Runbook 与 Fallback Runbook
+状态：完成，等待 owner 教学验收
+所属阶段：M0-E Runbooks / Workflow / Evaluation
+对应 SPEC：§17 Runbooks；§19 Evidence / Claim；§20 Safe Action；§28 M0-Step6
+对应 ROADMAP：T017
+
+本轮完成：
+- Tracking Health 固定编排 metric_calculator → data_quality_checker → EvidenceStore → Claim Builder → Action Selector
+- reported_conversions=0 且仍有流量/花费时输出 data_quality_blocked 候选状态
+- Tracking Health 只表达 reported-conversion data-quality risk，不声明 tracking confirmed broken
+- Tracking Health 安全建议来自现有 allowlist，包括 tracking setup、conversion mapping 和预算保护
+- Fallback 接收 runtime-visible evidence/claims，处理 unknown、unsupported、low-sample 和 insufficient evidence
+- low sample 返回 insufficient_data 候选；其他 unsupported/unknown 返回 needs_human_review 候选
+- 无模板支持时保留 unsupported_pattern，不硬生成可报告 claim
+- 两个 Runbook 都输出 runbook_trace 和 evidence_status_candidate，但不输出 final evidence_status
+- 两个 Runbook 都递归拒绝 hidden/eval metadata
+- 不执行 action，不调用 API，不实现 EvidenceGate、PolicyEngine、T018 或 T019
+
+修改文件：
+- src/adops_agent/runbooks/tracking_health.py
+- src/adops_agent/runbooks/fallback.py
+- tests/test_tracking_health_runbook.py
+- tests/test_fallback_runbook.py
+- GLOSSARY.md
+- PROGRESS.md
+- docs/session_reviews/T017_tracking_fallback_runbook_review.md
+
+测试命令：
+- .\my-ad-optimizer\Scripts\python.exe -m pytest tests/test_tracking_health_runbook.py
+- .\my-ad-optimizer\Scripts\python.exe -m pytest tests/test_fallback_runbook.py
+- .\my-ad-optimizer\Scripts\python.exe -m pytest
+
+测试结果：
+- 16 passed in 0.12s
+- 18 passed in 0.12s
+- 223 passed in 0.54s
+
+教学复盘：docs/session_reviews/T017_tracking_fallback_runbook_review.md
+新术语：Tracking Health Runbook、Fallback Runbook、safe degradation
+新决策：无，DECISIONS.md 不需要更新
+下一步：T018；本轮停止在 T018 之前
+
+---
+
 ### Session 2026-06-14 / T016
 
 任务：实现 CPA Spike Runbook
-状态：完成，等待 owner 教学验收
+状态：完成，owner 已验收并正式关闭
 所属阶段：M0-E Runbooks / Workflow / Evaluation
 对应 SPEC：§17 Runbooks；§19 Evidence / Claim；§20 Safe Action；§28 M0-Step6
 对应 ROADMAP：T016
@@ -756,17 +802,17 @@ Git commit：T001: initialize project structure
 ## 3. 当前任务
 
 ```text
-Task ID：T017
-任务名称：实现 Tracking Health / Fallback Runbook
+Task ID：T018
+任务名称：实现 Report Template 与 Report Verifier 基础版
 所属阶段：M0-E Runbooks / Workflow / Evaluation
 状态：未开始；必须等待 owner 另行批准
 ```
 
-### T017 前置状态
+### T018 前置状态
 
 ```text
-T016 已把 CPA_SPIKE 的已有组件串成固定 rules-only Runbook。
-本轮没有实现 tracking/fallback 路由；该职责属于 T017。
+T017 已完成 Tracking Health 与 Fallback 两条固定、安全降级 Runbook。
+本轮没有实现 report、workflow/router、EvidenceGate 或 PolicyEngine。
 ```
 
 ---
@@ -779,7 +825,7 @@ T016 已把 CPA_SPIKE 的已有组件串成固定 rules-only Runbook。
 1. 阅读 SPEC.md、AGENTS.md、ROADMAP.md、PROGRESS.md、DECISIONS.md、GLOSSARY.md、SESSION_REVIEW_TEMPLATE.md。
 2. 不立刻改代码。
 3. 先向 owner 复述当前状态。
-4. 提出 T017 的实施计划。
+4. 提出 T018 Report Template 与 Report Verifier 基础版的实施计划。
 5. 等 owner 批准后再执行。
 ```
 
@@ -787,59 +833,62 @@ T016 已把 CPA_SPIKE 的已有组件串成固定 rules-only Runbook。
 
 ## 5. 最近一次任务记录
 
-## Session 2026-06-14 / T016
+## Session 2026-06-14 / T017
 
-任务：实现 CPA Spike Runbook
+任务：实现 Tracking Health Runbook 与 Fallback Runbook
 状态：完成
 所属阶段：M0-E
 对应 SPEC：§17、§19、§20、§28 M0-Step6
-对应 ROADMAP：T016
+对应 ROADMAP：T017
 
 本轮完成：
-- 支持生成或接收 CPA_SPIKE alert
-- 固定调用已有 metric、alert、driver、data quality、segment、reliability 组件
-- EvidenceStore 收集全部 runtime-visible evidence
-- Claim Builder 和 Action Selector 生成受控 claims/safe actions
-- data-quality risk、unsupported、无相关 alert 和低样本均安全降级
-- runbook_trace 可检查固定执行顺序
+- Tracking Health 编排 metric、data quality、store、claim 和 safe action
+- hard failure 风险返回 data_quality_blocked candidate
+- Fallback 对 unknown、unsupported、low sample 和 insufficient evidence 安全降级
+- 无模板支持时保留 unsupported_pattern
+- safe actions 只来自现有 allowlist
 - 只输出 evidence_status_candidate，不输出 final evidence_status
-- 不执行 action，不调用 API，不进入 T017
+- 不声明 confirmed tracking failure
+- 不执行 action，不调用 API，不进入 T018
 
 修改文件：
-- src/adops_agent/runbooks/cpa_spike.py
-- src/adops_agent/control/state.py
-- tests/test_cpa_spike_runbook.py
+- src/adops_agent/runbooks/tracking_health.py
+- src/adops_agent/runbooks/fallback.py
+- tests/test_tracking_health_runbook.py
+- tests/test_fallback_runbook.py
 - GLOSSARY.md
 - PROGRESS.md
-- docs/session_reviews/T016_cpa_spike_runbook_review.md
+- docs/session_reviews/T017_tracking_fallback_runbook_review.md
 
 测试命令：
-- .\my-ad-optimizer\Scripts\python.exe -m pytest tests/test_cpa_spike_runbook.py
+- .\my-ad-optimizer\Scripts\python.exe -m pytest tests/test_tracking_health_runbook.py
+- .\my-ad-optimizer\Scripts\python.exe -m pytest tests/test_fallback_runbook.py
 - .\my-ad-optimizer\Scripts\python.exe -m pytest
 
 测试结果：
-- 21 passed in 0.17s
-- 189 passed in 0.53s
+- 16 passed in 0.12s
+- 18 passed in 0.12s
+- 223 passed in 0.54s
 
 教学复盘：
 - [x] 已按 SESSION_REVIEW_TEMPLATE.md 完成
 - [ ] owner 待验收理解
-- [x] 复盘已保存到 docs/session_reviews/T016_cpa_spike_runbook_review.md
+- [x] 复盘已保存到 docs/session_reviews/T017_tracking_fallback_runbook_review.md
 
-新术语：Runbook State / runbook_trace / evidence_status_candidate
+新术语：Tracking Health Runbook / Fallback Runbook / safe degradation
 新决策：无，DECISIONS.md 未修改
 
-下一步：T017 实现 Tracking Health / Fallback Runbook；本轮不进入 T017
+下一步：T018；本轮不进入 T018
 
-Git commit：`T016: implement CPA spike runbook`
+Git commit：`T017: implement tracking and fallback runbooks`
 
 ---
 
 ## 6. 最近一次教学复盘状态
 
 ```text
-最近任务：T016 实现 CPA Spike Runbook
-复盘状态：已保存到 docs/session_reviews/T016_cpa_spike_runbook_review.md
+最近任务：T017 实现 Tracking Health Runbook 与 Fallback Runbook
+复盘状态：已保存到 docs/session_reviews/T017_tracking_fallback_runbook_review.md
 ```
 
 复盘检查项：
@@ -848,10 +897,10 @@ Git commit：`T016: implement CPA spike runbook`
 [x] 已按照 SESSION_REVIEW_TEMPLATE.md 完成教学复盘
 [ ] owner 待验收本轮改动
 [ ] owner 待复述本轮模块的输入/输出/作用
-[x] Runbook State / runbook_trace / evidence_status_candidate 已更新到 GLOSSARY.md
+[x] Tracking Health Runbook / Fallback Runbook / safe degradation 已更新到 GLOSSARY.md
 [x] 新设计取舍已更新到 DECISIONS.md（本轮无新决策）
 [x] 已运行测试并展示输出
-[ ] 待 git commit：T016: implement CPA spike runbook
+[ ] 待 git commit：T017: implement tracking and fallback runbooks
 ```
 
 建议以后保存复盘到：

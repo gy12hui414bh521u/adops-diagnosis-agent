@@ -1292,3 +1292,45 @@ Lite 版是先管住规则，不急着造完整框架。
 ```text
 触发条件是防止过早做复杂功能的门槛。
 ```
+
+---
+
+## Tracking Health Runbook / 追踪健康排查流程
+
+意思：专门检查 reported conversion 信号是否可用于后续诊断的固定流程。
+
+本项目里：它编排已有 metric、data-quality、evidence、claim 和 safe-action 组件。它可以指出数据质量可疑，但不能宣称 tracking 已确认损坏。
+
+我需要能复述：
+
+```text
+Tracking Health Runbook 检查转化信号是否可信，不确认真实故障原因。
+```
+
+---
+
+## Fallback Runbook / 兜底流程
+
+意思：当场景未知、证据不足、样本太低或没有受支持模板时使用的保守流程。
+
+本项目里：它不硬生成结论，而是保留 unsupported 信息，建议延长观察或人工复核，并输出候选状态供后续层判断。
+
+我需要能复述：
+
+```text
+Fallback Runbook 在无法可靠诊断时安全收缩输出。
+```
+
+---
+
+## safe degradation / 安全降级
+
+意思：系统无法可靠完成原目标时，减少结论和动作强度，而不是猜测。
+
+本项目里：典型结果是 `insufficient_data`、`needs_human_review`、延长观察窗口或预算保护建议；这些都不是最终 evidence status，也不会自动执行。
+
+我需要能复述：
+
+```text
+safe degradation 是证据不够时少说、少动，并把问题交给观察或人工复核。
+```
