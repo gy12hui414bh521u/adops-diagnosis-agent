@@ -555,6 +555,48 @@ partial degradation 是保守的数据质量风险信号，不是已确认的 tr
 
 ---
 
+## segment contribution / 分群贡献
+
+意思：某个 segment 对当前测得指标缺口所占的比例。
+
+本项目里：T011 先用每个 device 的 baseline CVR 估算当前应有转化，再计算实际转化缺口。某 device 的缺口除以全部 device 缺口，就是它的 contribution。
+
+我需要能复述：
+
+```text
+segment contribution 表示异常数字主要集中在哪里，不表示该 segment 导致了异常。
+```
+
+---
+
+## localization / 异常定位
+
+意思：找出指标异常主要集中在哪个可见维度值。
+
+本项目里：T011 只做 device localization。低样本、零分母或多个 device 贡献接近时返回 `INCONCLUSIVE`，不强行定位。
+
+我需要能复述：
+
+```text
+localization 是定位异常集中位置，不是确认业务根因。
+```
+
+---
+
+## top_contributor
+
+意思：在当前计算中，对指标缺口贡献比例最高且满足基本样本要求的 segment。
+
+本项目里：`top_contributor="mobile"` 只表示 mobile 的 conversion shortfall 份额最大，不等于 mobile 本身或 mobile landing page 是 root cause。
+
+我需要能复述：
+
+```text
+top_contributor 是最大指标贡献者，不是 confirmed cause。
+```
+
+---
+
 ## sample_size
 
 意思：计算一条指标证据时实际使用的数据量摘要。
