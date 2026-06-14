@@ -12,7 +12,7 @@
 项目名称：AdOps Diagnosis Agent
 当前权威规格：SPEC.md（Integrated DevReady）
 当前阶段：M0 — Rules-only Core MVP
-当前任务：T017 已完成，等待 owner 教学验收；未进入 T018
+当前任务：T018 已完成，等待 owner 教学验收；未进入 T019
 当前主线：M0 Rules-only Core MVP
 当前原则：先做无 LLM 的、可测试的、可解释的诊断闭环；M1.2+ 不得漏进 M0；Analyst LLM 必须 template-vs-LLM 对照
 ```
@@ -46,10 +46,56 @@ M2：Semi-synthetic + Ablation + Ambiguity Explainer
 
 ## 2. 已完成任务
 
+### Session 2026-06-14 / T018
+
+任务：实现 Report Template 与 Report Verifier 基础版
+状态：完成，等待 owner 教学验收
+所属阶段：M0-E Runbooks / Workflow / Evaluation
+对应 SPEC：§5.1 Report 约束；§19.5 Report Writer / Verifier；§28 M0-Step7
+对应 ROADMAP：T018
+
+本轮完成：
+- 实现 deterministic template Report Writer，不使用 LLM 或 prompt
+- 只消费已有 evidence、claims、safe_actions、runbook_trace 和 evidence_status_candidate
+- 报告保留输入中的 evidence_id、claim_id、supporting IDs 和 action_id
+- supported claim 只原样渲染已有 statement，不新增指标、数值、方向、原因或结论
+- unsupported/fallback 场景使用固定保守摘要，并保留 unsupported_pattern
+- 实现机械 Report Verifier，检查 evidence/claim/action 引用是否存在
+- 拒绝 confirmed root cause、tracking broken、device caused decline 等强因果措辞
+- 拒绝危险 action ID/措辞、final evidence_status、hidden/eval metadata
+- Writer 返回前必须通过 Verifier；输入和输出均使用 defensive copy
+- 不执行 action，不调用 API，不实现 EvidenceGate、PolicyEngine、T019 或 Rule Governance
+
+修改文件：
+- src/adops_agent/agent/report_writer.py
+- src/adops_agent/agent/report_verifier.py
+- tests/test_report_writer.py
+- tests/test_report_verifier.py
+- GLOSSARY.md
+- PROGRESS.md
+- docs/session_reviews/T018_report_writer_verifier_review.md
+
+测试命令：
+- .\my-ad-optimizer\Scripts\python.exe -m pytest tests/test_report_writer.py
+- .\my-ad-optimizer\Scripts\python.exe -m pytest tests/test_report_verifier.py
+- .\my-ad-optimizer\Scripts\python.exe -m pytest
+
+测试结果：
+- 17 passed in 0.07s
+- 27 passed in 0.09s
+- 267 passed in 0.73s
+
+教学复盘：docs/session_reviews/T018_report_writer_verifier_review.md
+新术语：deterministic report、Report Verifier、unsupported reference、forbidden claim
+新决策：无，DECISIONS.md 不需要更新
+下一步：T019 实现 M0 Workflow Runner；本轮停止在 T019 之前
+
+---
+
 ### Session 2026-06-14 / T017
 
 任务：实现 Tracking Health Runbook 与 Fallback Runbook
-状态：完成，等待 owner 教学验收
+状态：完成，owner 已验收并正式关闭
 所属阶段：M0-E Runbooks / Workflow / Evaluation
 对应 SPEC：§17 Runbooks；§19 Evidence / Claim；§20 Safe Action；§28 M0-Step6
 对应 ROADMAP：T017
@@ -802,17 +848,17 @@ Git commit：T001: initialize project structure
 ## 3. 当前任务
 
 ```text
-Task ID：T018
-任务名称：实现 Report Template 与 Report Verifier 基础版
+Task ID：T019
+任务名称：实现 M0 Workflow Runner
 所属阶段：M0-E Runbooks / Workflow / Evaluation
 状态：未开始；必须等待 owner 另行批准
 ```
 
-### T018 前置状态
+### T019 前置状态
 
 ```text
-T017 已完成 Tracking Health 与 Fallback 两条固定、安全降级 Runbook。
-本轮没有实现 report、workflow/router、EvidenceGate 或 PolicyEngine。
+T018 已完成 deterministic Report Template 与机械 Report Verifier。
+本轮没有实现 workflow/router、EvidenceGate 或 PolicyEngine。
 ```
 
 ---
@@ -825,7 +871,7 @@ T017 已完成 Tracking Health 与 Fallback 两条固定、安全降级 Runbook�
 1. 阅读 SPEC.md、AGENTS.md、ROADMAP.md、PROGRESS.md、DECISIONS.md、GLOSSARY.md、SESSION_REVIEW_TEMPLATE.md。
 2. 不立刻改代码。
 3. 先向 owner 复述当前状态。
-4. 提出 T018 Report Template 与 Report Verifier 基础版的实施计划。
+4. 提出 T019 M0 Workflow Runner 的实施计划。
 5. 等 owner 批准后再执行。
 ```
 
@@ -833,62 +879,61 @@ T017 已完成 Tracking Health 与 Fallback 两条固定、安全降级 Runbook�
 
 ## 5. 最近一次任务记录
 
-## Session 2026-06-14 / T017
+## Session 2026-06-14 / T018
 
-任务：实现 Tracking Health Runbook 与 Fallback Runbook
+任务：实现 Report Template 与 Report Verifier 基础版
 状态：完成
 所属阶段：M0-E
-对应 SPEC：§17、§19、§20、§28 M0-Step6
-对应 ROADMAP：T017
+对应 SPEC：§5.1、§19.5、§28 M0-Step7
+对应 ROADMAP：T018
 
 本轮完成：
-- Tracking Health 编排 metric、data quality、store、claim 和 safe action
-- hard failure 风险返回 data_quality_blocked candidate
-- Fallback 对 unknown、unsupported、low sample 和 insufficient evidence 安全降级
-- 无模板支持时保留 unsupported_pattern
-- safe actions 只来自现有 allowlist
-- 只输出 evidence_status_candidate，不输出 final evidence_status
-- 不声明 confirmed tracking failure
-- 不执行 action，不调用 API，不进入 T018
+- deterministic template 渲染已有 claims、safe actions、evidence IDs 和 trace
+- supported claim statement 原样进入摘要，不新增指标或诊断
+- fallback/unsupported 使用固定保守摘要
+- Verifier 检查 evidence、claim、action 引用
+- Verifier 拒绝强因果措辞、危险动作、final evidence_status 和 hidden metadata
+- Writer 返回前必须通过 Verifier
+- 不使用 LLM/prompt，不执行 action，不进入 T019
 
 修改文件：
-- src/adops_agent/runbooks/tracking_health.py
-- src/adops_agent/runbooks/fallback.py
-- tests/test_tracking_health_runbook.py
-- tests/test_fallback_runbook.py
+- src/adops_agent/agent/report_writer.py
+- src/adops_agent/agent/report_verifier.py
+- tests/test_report_writer.py
+- tests/test_report_verifier.py
 - GLOSSARY.md
 - PROGRESS.md
-- docs/session_reviews/T017_tracking_fallback_runbook_review.md
+- docs/session_reviews/T018_report_writer_verifier_review.md
 
 测试命令：
-- .\my-ad-optimizer\Scripts\python.exe -m pytest tests/test_tracking_health_runbook.py
-- .\my-ad-optimizer\Scripts\python.exe -m pytest tests/test_fallback_runbook.py
+- .\my-ad-optimizer\Scripts\python.exe -m pytest tests/test_report_writer.py
+- .\my-ad-optimizer\Scripts\python.exe -m pytest tests/test_report_verifier.py
 - .\my-ad-optimizer\Scripts\python.exe -m pytest
 
 测试结果：
-- 16 passed in 0.12s
-- 18 passed in 0.12s
-- 223 passed in 0.54s
+- 17 passed in 0.07s
+- 27 passed in 0.09s
+- 267 passed in 0.73s
 
 教学复盘：
 - [x] 已按 SESSION_REVIEW_TEMPLATE.md 完成
 - [ ] owner 待验收理解
-- [x] 复盘已保存到 docs/session_reviews/T017_tracking_fallback_runbook_review.md
+- [x] 复盘已保存到 docs/session_reviews/T018_report_writer_verifier_review.md
 
-新术语：Tracking Health Runbook / Fallback Runbook / safe degradation
+新术语：deterministic report / Report Verifier / unsupported reference / forbidden claim
 新决策：无，DECISIONS.md 未修改
 
-下一步：T018；本轮不进入 T018
+下一步：T019 实现 M0 Workflow Runner；本轮不进入 T019
 
-Git commit：`T017: implement tracking and fallback runbooks`
+Git commit：`T018: implement report writer and verifier`
 
 ---
 
 ## 6. 最近一次教学复盘状态
 
 ```text
-最近任务：T017 实现 Tracking Health Runbook 与 Fallback Runbook
-复盘状态：已保存到 docs/session_reviews/T017_tracking_fallback_runbook_review.md
+最近任务：T018 实现 Report Template 与 Report Verifier 基础版
+复盘状态：已保存到 docs/session_reviews/T018_report_writer_verifier_review.md
 ```
 
 复盘检查项：
@@ -897,10 +942,10 @@ Git commit：`T017: implement tracking and fallback runbooks`
 [x] 已按照 SESSION_REVIEW_TEMPLATE.md 完成教学复盘
 [ ] owner 待验收本轮改动
 [ ] owner 待复述本轮模块的输入/输出/作用
-[x] Tracking Health Runbook / Fallback Runbook / safe degradation 已更新到 GLOSSARY.md
+[x] deterministic report / Report Verifier / unsupported reference / forbidden claim 已更新到 GLOSSARY.md
 [x] 新设计取舍已更新到 DECISIONS.md（本轮无新决策）
 [x] 已运行测试并展示输出
-[ ] 待 git commit：T017: implement tracking and fallback runbooks
+[ ] 待 git commit：T018: implement report writer and verifier
 ```
 
 建议以后保存复盘到：

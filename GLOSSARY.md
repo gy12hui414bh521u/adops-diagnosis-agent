@@ -1334,3 +1334,59 @@ Fallback Runbook 在无法可靠诊断时安全收缩输出。
 ```text
 safe degradation 是证据不够时少说、少动，并把问题交给观察或人工复核。
 ```
+
+---
+
+## deterministic report / 确定性报告
+
+意思：相同结构化输入永远生成相同报告，不依赖 LLM、随机数或自由发挥。
+
+本项目里：T018 只把已有 claim statement、safe action、引用 ID、runbook trace 和候选状态放进固定模板，不新增指标、原因或诊断。
+
+我需要能复述：
+
+```text
+deterministic report 是把已有结论按固定格式排版，不重新分析。
+```
+
+---
+
+## Report Verifier / 报告校验器
+
+意思：报告输出后的机械安全检查器。
+
+本项目里：它检查 evidence/claim/action 引用是否存在，是否出现强因果措辞、危险动作、最终 evidence status 或隐藏评测字段。它不判断诊断本身是否正确。
+
+我需要能复述：
+
+```text
+Report Verifier 检查报告有没有越界，不替系统重新做诊断。
+```
+
+---
+
+## unsupported reference / 无来源引用
+
+意思：报告引用了输入 evidence、claims 或 safe actions 中不存在的 ID。
+
+本项目里：例如报告写了 `ev_missing`，但 Evidence Store 输入里没有这个 ID，Verifier 就会拒绝报告。
+
+我需要能复述：
+
+```text
+unsupported reference 是报告引用了不存在的证据、claim 或 action。
+```
+
+---
+
+## forbidden claim / 禁止结论
+
+意思：报告中不允许出现的、超过现有证据强度的结论。
+
+本项目里：例如 `confirmed root cause`、`tracking broken`、`device caused the decline`。Report Writer 不能生成，Verifier 也会机械拒绝。
+
+我需要能复述：
+
+```text
+forbidden claim 是证据没有支持、但报告却说得过于确定的结论。
+```
