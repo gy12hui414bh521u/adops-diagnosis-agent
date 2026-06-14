@@ -499,6 +499,62 @@ metric_driver 是指标层的数学解释，不是真实业务因果结论。
 
 ---
 
+## data_quality_status
+
+意思：数据质量检查器对当前 tracking/reporting 信号的分类。
+
+本项目里：T010 只输出 `normal`、`suspicious` 或 `insufficient_signal`。`suspicious` 表示有风险信号，不等于已经确认 tracking 故障。
+
+我需要能复述：
+
+```text
+data_quality_status 是数据风险分类，不是最终 evidence_status。
+```
+
+---
+
+## tracking_suspected / tracking 可疑
+
+意思：reported conversions 的表现与仍然活跃的流量或花费不协调，因此需要优先检查回传质量。
+
+本项目里：tracking 可疑时可以建议 `data_quality_blocked` 候选状态，但 T010 不负责最终决定，也不声明 confirmed root cause。
+
+我需要能复述：
+
+```text
+tracking_suspected 表示先查数据，不表示已经证明 tracking 坏了。
+```
+
+---
+
+## hard failure / 硬失败
+
+意思：当前 reported conversions 归零，但 impressions、clicks 或 cost 仍然活跃。
+
+本项目里：如果 conversions、traffic 和 spend 一起为零，就没有足够信号判断 tracking 硬失败。
+
+我需要能复述：
+
+```text
+有流量或花费但转化归零，才是 T010 的 hard failure 风险信号。
+```
+
+---
+
+## partial degradation / 部分退化
+
+意思：reported conversions 没有完全归零，但 reported CVR 相对充分样本的 baseline 出现很大下降。
+
+本项目里：M0 只有 baseline 至少 20 个 reported conversions、100 clicks，且 CVR 下降至少 50% 时，才保守标记为 suspicious。
+
+我需要能复述：
+
+```text
+partial degradation 是保守的数据质量风险信号，不是已确认的 tracking 原因。
+```
+
+---
+
 ## sample_size
 
 意思：计算一条指标证据时实际使用的数据量摘要。

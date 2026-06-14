@@ -12,7 +12,7 @@
 项目名称：AdOps Diagnosis Agent
 当前权威规格：SPEC.md（Integrated DevReady）
 当前阶段：M0 — Rules-only Core MVP
-当前任务：T009 已完成，等待 owner 教学验收；未进入 T010
+当前任务：T010 已完成，等待 owner 教学验收；未进入 T011
 当前主线：M0 Rules-only Core MVP
 当前原则：先做无 LLM 的、可测试的、可解释的诊断闭环；M1.2+ 不得漏进 M0；Analyst LLM 必须 template-vs-LLM 对照
 ```
@@ -46,10 +46,52 @@ M2：Semi-synthetic + Ablation + Ambiguity Explainer
 
 ## 2. 已完成任务
 
+### Session 2026-06-14 / T010
+
+任务：实现 data_quality_checker
+状态：完成，等待 owner 教学验收
+所属阶段：M0-C Tools 层
+对应 SPEC：§16.8 data_quality_checker；§17.5 数据质量步骤；§28 M0-Step4
+对应 ROADMAP：T010
+
+本轮完成：
+- 只消费 runtime-visible metric evidence 和 sample_size
+- current conversions=0 且 traffic/spend 活跃时识别 hard failure 风险
+- conversions=0 且无 traffic/spend 时返回 insufficient_signal
+- baseline 至少 20 conversions、100 clicks 时才判断 partial degradation
+- reported CVR 下降至少 50% 时保守标记 suspicious
+- suspicious 时仅输出 candidate_status=data_quality_blocked
+- 缺失、None、baseline=0 时安全返回 insufficient_signal
+- 输出确定性 evidence_id 和 supporting_evidence_ids
+- 不输出 final evidence_status、confirmed cause、claim 或 action
+- 不读取 true_conversions、ground truth、scenario_id、injection_window 或 hidden driver
+
+修改文件：
+- src/adops_agent/tools/data_quality_checker.py
+- tests/test_data_quality_checker.py
+- GLOSSARY.md
+- PROGRESS.md
+- docs/session_reviews/T010_data_quality_checker_review.md
+
+测试命令：
+- .\my-ad-optimizer\Scripts\python.exe -m pytest tests/test_data_quality_checker.py
+- .\my-ad-optimizer\Scripts\python.exe -m pytest
+
+测试结果：
+- 12 passed in 0.04s
+- 75 passed in 0.15s
+
+教学复盘：docs/session_reviews/T010_data_quality_checker_review.md
+新术语：data_quality_status、tracking_suspected、hard failure、partial degradation
+新决策：无，DECISIONS.md 不需要更新
+下一步：T011 实现 segment_analyzer 基础版；本轮停止在 T011 之前
+
+---
+
 ### Session 2026-06-14 / T009
 
 任务：实现 metric_driver_analyzer
-状态：完成，等待 owner 教学验收
+状态：完成，owner 已验收并正式关闭
 所属阶段：M0-C Tools 层
 对应 SPEC：§16.6 metric_driver_analyzer；§28 M0-Step4
 对应 ROADMAP：T009
@@ -454,17 +496,17 @@ Git commit：T001: initialize project structure
 ## 3. 当前任务
 
 ```text
-Task ID：T010
-任务名称：实现 data_quality_checker
+Task ID：T011
+任务名称：实现 segment_analyzer 基础版
 所属阶段：M0-C Tools 层
 状态：未开始；必须等待 owner 另行批准
 ```
 
-### T010 前置状态
+### T011 前置状态
 
 ```text
-T009 已能基于 CPA/CPC/CVR evidence 输出指标层 driver。
-本轮没有检查 reported_conversions 的 tracking/data quality 风险；该职责属于 T010。
+T010 已能对 reported conversions 输出 normal/suspicious/insufficient_signal。
+本轮没有按 device/creative/audience 维度定位贡献；该职责属于 T011。
 ```
 
 ---
@@ -477,7 +519,7 @@ T009 已能基于 CPA/CPC/CVR evidence 输出指标层 driver。
 1. 阅读 SPEC.md、AGENTS.md、ROADMAP.md、PROGRESS.md、DECISIONS.md、GLOSSARY.md、SESSION_REVIEW_TEMPLATE.md。
 2. 不立刻改代码。
 3. 先向 owner 复述当前状态。
-4. 提出 T010 的实施计划。
+4. 提出 T011 的实施计划。
 5. 等 owner 批准后再执行。
 ```
 
@@ -485,49 +527,51 @@ T009 已能基于 CPA/CPC/CVR evidence 输出指标层 driver。
 
 ## 5. 最近一次任务记录
 
-## Session 2026-06-14 / T009
+## Session 2026-06-14 / T010
 
-任务：实现 metric_driver_analyzer
+任务：实现 data_quality_checker
 状态：完成
 所属阶段：M0-C
-对应 SPEC：§16.6、§28 M0-Step4
-对应 ROADMAP：T009
+对应 SPEC：§16.8、§17.5、§28 M0-Step4
+对应 ROADMAP：T010
 
 本轮完成：
-- 消费 T007 CPA/CPC/CVR metric evidence
-- 可选消费 T008 CPA_SPIKE alert context
-- 使用 CPA = CPC / CVR 拆解指标层 driver
-- 支持 CVR_DROP、CPC_INCREASE、MIXED_DRIVER、INCONCLUSIVE
-- 缺失、None、baseline=0 或无明确模式时安全返回 INCONCLUSIVE
+- 只读取 runtime-visible metric evidence 和 sample_size
+- active traffic/spend 下 current conversions=0 时识别 hard failure 风险
+- 无 active traffic/spend 的零转化返回 insufficient_signal
+- 充分 baseline 下识别 reported CVR partial degradation
+- suspicious 仅输出 candidate_status=data_quality_blocked
+- 缺失、None 或 baseline=0 时安全返回 insufficient_signal
 - 输出确定性 evidence_id 和 supporting_evidence_ids
-- 不输出 confirmed_cause、evidence_status、claim 或 action
+- 不输出 final evidence_status、confirmed cause、claim 或 action
+- 不读取 true_conversions 或 hidden scenario metadata
 
 修改文件：
-- src/adops_agent/tools/metric_driver_analyzer.py
-- tests/test_metric_driver_analyzer.py
+- src/adops_agent/tools/data_quality_checker.py
+- tests/test_data_quality_checker.py
 - GLOSSARY.md
 - PROGRESS.md
-- docs/session_reviews/T009_metric_driver_analyzer_review.md
+- docs/session_reviews/T010_data_quality_checker_review.md
 
 测试命令：
-- .\my-ad-optimizer\Scripts\python.exe -m pytest tests/test_metric_driver_analyzer.py
+- .\my-ad-optimizer\Scripts\python.exe -m pytest tests/test_data_quality_checker.py
 - .\my-ad-optimizer\Scripts\python.exe -m pytest
 
 测试结果：
-- 11 passed in 0.05s
-- 63 passed in 0.13s
+- 12 passed in 0.04s
+- 75 passed in 0.15s
 
 教学复盘：
 - [x] 已按 SESSION_REVIEW_TEMPLATE.md 完成
 - [ ] owner 待验收理解
-- [x] 复盘已保存到 docs/session_reviews/T009_metric_driver_analyzer_review.md
+- [x] 复盘已保存到 docs/session_reviews/T010_data_quality_checker_review.md
 
-新术语：metric_driver / 指标层驱动
+新术语：data_quality_status / tracking_suspected / hard failure / partial degradation
 新决策：无，DECISIONS.md 未修改
 
-下一步：T010 实现 data_quality_checker；本轮不进入 T010
+下一步：T011 实现 segment_analyzer 基础版；本轮不进入 T011
 
-Git commit：`T009: implement metric driver analyzer`
+Git commit：`T010: implement data quality checker`
 
 ---
 
