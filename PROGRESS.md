@@ -12,7 +12,7 @@
 项目名称：AdOps Diagnosis Agent
 当前权威规格：SPEC.md（Integrated DevReady）
 当前阶段：M0 — Rules-only Core MVP
-当前任务：T008 已完成，等待 owner 教学验收；未进入 T009
+当前任务：T009 已完成，等待 owner 教学验收；未进入 T010
 当前主线：M0 Rules-only Core MVP
 当前原则：先做无 LLM 的、可测试的、可解释的诊断闭环；M1.2+ 不得漏进 M0；Analyst LLM 必须 template-vs-LLM 对照
 ```
@@ -46,10 +46,52 @@ M2：Semi-synthetic + Ablation + Ambiguity Explainer
 
 ## 2. 已完成任务
 
+### Session 2026-06-14 / T009
+
+任务：实现 metric_driver_analyzer
+状态：完成，等待 owner 教学验收
+所属阶段：M0-C Tools 层
+对应 SPEC：§16.6 metric_driver_analyzer；§28 M0-Step4
+对应 ROADMAP：T009
+
+本轮完成：
+- 消费 T007 的 CPA/CPC/CVR metric evidence
+- 可选消费 T008 CPA_SPIKE alert context
+- 使用 `CPA = CPC / CVR` 做指标层拆解
+- CPA↑、CVR 明显↓、CPC 稳定时返回 CVR_DROP
+- CPA↑、CPC 明显↑且 CVR 未明显↓时返回 CPC_INCREASE
+- CPC 和 CVR 都明显变化时返回 MIXED_DRIVER
+- 缺失、None、baseline=0 或无明确模式时返回 INCONCLUSIVE
+- 输出确定性 evidence_id 和 supporting_evidence_ids
+- 不输出 confirmed_cause、evidence_status、claim、action 或业务根因
+- 不读取 ground truth、scenario_id、injection_window 或 hidden driver
+
+修改文件：
+- src/adops_agent/tools/metric_driver_analyzer.py
+- tests/test_metric_driver_analyzer.py
+- GLOSSARY.md
+- PROGRESS.md
+- docs/session_reviews/T009_metric_driver_analyzer_review.md
+
+测试命令：
+- .\my-ad-optimizer\Scripts\python.exe -m pytest tests/test_metric_driver_analyzer.py
+- .\my-ad-optimizer\Scripts\python.exe -m pytest
+
+测试结果：
+- 11 passed in 0.05s
+- 63 passed in 0.13s
+
+教学复盘：docs/session_reviews/T009_metric_driver_analyzer_review.md
+新术语：metric_driver / 指标层驱动
+新决策：无，DECISIONS.md 不需要更新
+下一步：T010 实现 data_quality_checker；本轮停止在 T010 之前
+
+---
+
 ### Session 2026-06-14 / T008
 
 任务：实现 anomaly_detector
-状态：完成，等待 owner 教学验收
+状态：完成，owner 已验收并正式关闭
 所属阶段：M0-C Tools 层
 对应 SPEC：§13.7 MVP anomaly detection；§13.8 Sample size；§16.5 anomaly_detector；§28 M0-Step3
 对应 ROADMAP：T008
@@ -412,17 +454,17 @@ Git commit：T001: initialize project structure
 ## 3. 当前任务
 
 ```text
-Task ID：T009
-任务名称：实现 metric_driver_analyzer
+Task ID：T010
+任务名称：实现 data_quality_checker
 所属阶段：M0-C Tools 层
 状态：未开始；必须等待 owner 另行批准
 ```
 
-### T009 前置状态
+### T010 前置状态
 
 ```text
-T008 已能基于 CPA evidence 生成 CPA_SPIKE alert。
-本轮没有解释 CPA 由 CPC 还是 CVR 驱动；该职责属于 T009。
+T009 已能基于 CPA/CPC/CVR evidence 输出指标层 driver。
+本轮没有检查 reported_conversions 的 tracking/data quality 风险；该职责属于 T010。
 ```
 
 ---
@@ -435,7 +477,7 @@ T008 已能基于 CPA evidence 生成 CPA_SPIKE alert。
 1. 阅读 SPEC.md、AGENTS.md、ROADMAP.md、PROGRESS.md、DECISIONS.md、GLOSSARY.md、SESSION_REVIEW_TEMPLATE.md。
 2. 不立刻改代码。
 3. 先向 owner 复述当前状态。
-4. 提出 T009 的实施计划。
+4. 提出 T010 的实施计划。
 5. 等 owner 批准后再执行。
 ```
 
@@ -443,48 +485,49 @@ T008 已能基于 CPA evidence 生成 CPA_SPIKE alert。
 
 ## 5. 最近一次任务记录
 
-## Session 2026-06-14 / T008
+## Session 2026-06-14 / T009
 
-任务：实现 anomaly_detector
+任务：实现 metric_driver_analyzer
 状态：完成
 所属阶段：M0-C
-对应 SPEC：§13.7、§13.8、§16.5、§28 M0-Step3
-对应 ROADMAP：T008
+对应 SPEC：§16.6、§28 M0-Step4
+对应 ROADMAP：T009
 
 本轮完成：
-- 消费 T007 CPA evidence
-- 计算 current vs baseline change_pct
-- 检测 CPA_SPIKE 并分 medium/high severity
-- 低样本和不可计算值安全 suppress
-- recommended_runbook 仅为字符串
-- 不输出最终 evidence_status、claim 或 action
+- 消费 T007 CPA/CPC/CVR metric evidence
+- 可选消费 T008 CPA_SPIKE alert context
+- 使用 CPA = CPC / CVR 拆解指标层 driver
+- 支持 CVR_DROP、CPC_INCREASE、MIXED_DRIVER、INCONCLUSIVE
+- 缺失、None、baseline=0 或无明确模式时安全返回 INCONCLUSIVE
+- 输出确定性 evidence_id 和 supporting_evidence_ids
+- 不输出 confirmed_cause、evidence_status、claim 或 action
 
 修改文件：
-- src/adops_agent/tools/anomaly_detector.py
-- tests/test_anomaly_detector.py
+- src/adops_agent/tools/metric_driver_analyzer.py
+- tests/test_metric_driver_analyzer.py
 - GLOSSARY.md
 - PROGRESS.md
-- docs/session_reviews/T008_anomaly_detector_review.md
+- docs/session_reviews/T009_metric_driver_analyzer_review.md
 
 测试命令：
-- .\my-ad-optimizer\Scripts\python.exe -m pytest tests/test_anomaly_detector.py
+- .\my-ad-optimizer\Scripts\python.exe -m pytest tests/test_metric_driver_analyzer.py
 - .\my-ad-optimizer\Scripts\python.exe -m pytest
 
 测试结果：
-- 12 passed in 0.10s
-- 52 passed in 0.17s
+- 11 passed in 0.05s
+- 63 passed in 0.13s
 
 教学复盘：
 - [x] 已按 SESSION_REVIEW_TEMPLATE.md 完成
 - [ ] owner 待验收理解
-- [x] 复盘已保存到 docs/session_reviews/T008_anomaly_detector_review.md
+- [x] 复盘已保存到 docs/session_reviews/T009_metric_driver_analyzer_review.md
 
-新术语：alert / severity / recommended_runbook / sample_size_status
+新术语：metric_driver / 指标层驱动
 新决策：无，DECISIONS.md 未修改
 
-下一步：T009 实现 metric_driver_analyzer；本轮不进入 T009
+下一步：T010 实现 data_quality_checker；本轮不进入 T010
 
-Git commit：`T008: implement anomaly detector`
+Git commit：`T009: implement metric driver analyzer`
 
 ---
 

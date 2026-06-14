@@ -483,6 +483,22 @@ evidence_id 是证据的可追踪编号。
 
 ---
 
+## metric_driver / 指标层驱动
+
+意思：用指标之间的数学关系，说明一个指标变化可以由哪些下层指标变化解释。
+
+本项目里：`CPA = CPC / CVR`。如果 CPA 上升、CVR 明显下降而 CPC 稳定，T009 会输出 `CVR_DROP`；如果 CPA 和 CPC 都明显上升，则输出 `CPC_INCREASE`。
+
+为什么重要：metric_driver 只描述数字如何一起变化，不证明 landing page、受众、素材或 tracking 是真实业务原因，也不等于 `confirmed_cause`。
+
+我需要能复述：
+
+```text
+metric_driver 是指标层的数学解释，不是真实业务因果结论。
+```
+
+---
+
 ## sample_size
 
 意思：计算一条指标证据时实际使用的数据量摘要。
