@@ -12,7 +12,7 @@
 项目名称：AdOps Diagnosis Agent
 当前权威规格：SPEC.md（Integrated DevReady）
 当前阶段：M0 — Rules-only Core MVP
-当前任务：T014 已完成，等待 owner 教学验收；未进入 T015
+当前任务：T015 已完成，等待 owner 教学验收；未进入 T016
 当前主线：M0 Rules-only Core MVP
 当前原则：先做无 LLM 的、可测试的、可解释的诊断闭环；M1.2+ 不得漏进 M0；Analyst LLM 必须 template-vs-LLM 对照
 ```
@@ -46,10 +46,55 @@ M2：Semi-synthetic + Ablation + Ambiguity Explainer
 
 ## 2. 已完成任务
 
+### Session 2026-06-14 / T015
+
+任务：实现 Safe Action Catalog 与 Action Selector
+状态：完成，等待 owner 教学验收
+所属阶段：M0-D Evidence / Claim / Action
+对应 SPEC：§20.1 Allowlist 为主；§20.2 MVP Safe Action Catalog；§28 M0-Step5
+对应 ROADMAP：T015
+
+本轮完成：
+- 使用 configs/action_catalog.yaml 保存 5 个低风险调查/安全保护动作
+- loader 用代码内固定 allowlist 再次校验 YAML action IDs
+- 拒绝所有 catalog 外动作，即使配置声称其风险低
+- 明确拒绝 pause、预算增减、bid 变更、排除 audience 和关闭 ads
+- data-quality risk/blocked 时返回 tracking setup、conversion mapping 和预算保护
+- unsupported pattern/insufficient signal 时返回 extend_observation_window
+- 支持直接消费 runtime data-quality evidence
+- action 输出包含稳定 action_id、风险、人工执行标记及 claim/evidence 来源
+- 递归拒绝 hidden/eval metadata
+- 不输出 final evidence_status、policy decision、claim 或执行结果
+- 不调用 API，不执行动作，不实现 Runbook、EvidenceGate、PolicyEngine 或 Rule Governance
+
+修改文件：
+- configs/action_catalog.yaml
+- src/adops_agent/evidence/action_catalog.py
+- src/adops_agent/evidence/action_selector.py
+- tests/test_action_selector.py
+- GLOSSARY.md
+- PROGRESS.md
+- docs/session_reviews/T015_action_selector_review.md
+
+测试命令：
+- .\my-ad-optimizer\Scripts\python.exe -m pytest tests/test_action_selector.py
+- .\my-ad-optimizer\Scripts\python.exe -m pytest
+
+测试结果：
+- 28 passed in 0.14s
+- 168 passed in 0.41s
+
+教学复盘：docs/session_reviews/T015_action_selector_review.md
+新术语：Safe Action、Action Selector、forbidden action
+新决策：无，DECISIONS.md 不需要更新
+下一步：T016 实现 CPA Spike Runbook；本轮停止在 T016 之前
+
+---
+
 ### Session 2026-06-14 / T014
 
 任务：实现 Claim Templates 与 Claim Builder
-状态：完成，等待 owner 教学验收
+状态：完成，owner 已验收并正式关闭
 所属阶段：M0-D Evidence / Claim / Action
 对应 SPEC：§19.3 Claim Schema；§19.4 Claim Templates；§28 M0-Step5
 对应 ROADMAP：T014
@@ -667,17 +712,17 @@ Git commit：T001: initialize project structure
 ## 3. 当前任务
 
 ```text
-Task ID：T015
-任务名称：实现 Safe Action Catalog 与 Action Selector
-所属阶段：M0-D Evidence / Claim / Action
+Task ID：T016
+任务名称：实现 CPA Spike Runbook
+所属阶段：M0-E Runbooks / Workflow / Evaluation
 状态：未开始；必须等待 owner 另行批准
 ```
 
-### T015 前置状态
+### T016 前置状态
 
 ```text
-T014 已能把受支持的 runtime evidence 转成模板化 claim。
-本轮没有生成或选择任何 action；该职责属于 T015。
+T015 已能从 runtime claims/evidence 中选择 allowlisted safe actions。
+本轮没有编排 tools、claims 或 actions；该职责属于 T016 Runbook。
 ```
 
 ---
@@ -690,7 +735,7 @@ T014 已能把受支持的 runtime evidence 转成模板化 claim。
 1. 阅读 SPEC.md、AGENTS.md、ROADMAP.md、PROGRESS.md、DECISIONS.md、GLOSSARY.md、SESSION_REVIEW_TEMPLATE.md。
 2. 不立刻改代码。
 3. 先向 owner 复述当前状态。
-4. 提出 T015 的实施计划。
+4. 提出 T016 的实施计划。
 5. 等 owner 批准后再执行。
 ```
 
@@ -698,61 +743,60 @@ T014 已能把受支持的 runtime evidence 转成模板化 claim。
 
 ## 5. 最近一次任务记录
 
-## Session 2026-06-14 / T014
+## Session 2026-06-14 / T015
 
-任务：实现 Claim Templates 与 Claim Builder
+任务：实现 Safe Action Catalog 与 Action Selector
 状态：完成
 所属阶段：M0-D
-对应 SPEC：§19.3、§19.4、§28 M0-Step5
-对应 ROADMAP：T014
+对应 SPEC：§20.1、§20.2、§28 M0-Step5
+对应 ROADMAP：T015
 
 本轮完成：
-- YAML 中声明 CVR driver 与 data-quality risk 两种模板
-- Claim Builder 严格匹配 source_tool 和 evidence pattern
-- 数值、方向和 evidence_id 均来自输入 evidence
-- 只引用本次输入中存在的直接 evidence_id
-- 不完整、方向错误或无模板时返回 unsupported_pattern
-- unsupported claim 不允许进入报告
+- YAML 中只声明 5 个 allowlisted safe actions
+- loader 拒绝未知、执行型和 forbidden action
+- data-quality risk 选择 tracking 检查与预算保护
+- unsupported/insufficient signal 选择延长观察窗口
+- action_id、supporting_claim_ids、supporting_evidence_ids 可追踪
 - 递归拒绝 eval-only/hidden metadata
-- 不输出 root cause、final evidence_status、confidence 或 action
-- 不调用 LLM，不进入 T015
+- 不输出 final evidence_status 或 policy decision
+- 不执行动作，不调用 API，不进入 T016
 
 修改文件：
-- configs/claim_templates.yaml
-- src/adops_agent/evidence/claim_templates.py
-- src/adops_agent/evidence/claim_builder.py
-- tests/test_claim_builder.py
+- configs/action_catalog.yaml
+- src/adops_agent/evidence/action_catalog.py
+- src/adops_agent/evidence/action_selector.py
+- tests/test_action_selector.py
 - GLOSSARY.md
 - PROGRESS.md
-- docs/session_reviews/T014_claim_builder_review.md
+- docs/session_reviews/T015_action_selector_review.md
 
 测试命令：
-- .\my-ad-optimizer\Scripts\python.exe -m pytest tests/test_claim_builder.py
+- .\my-ad-optimizer\Scripts\python.exe -m pytest tests/test_action_selector.py
 - .\my-ad-optimizer\Scripts\python.exe -m pytest
 
 测试结果：
-- 22 passed in 0.11s
-- 140 passed in 0.32s
+- 28 passed in 0.14s
+- 168 passed in 0.41s
 
 教学复盘：
 - [x] 已按 SESSION_REVIEW_TEMPLATE.md 完成
 - [ ] owner 待验收理解
-- [x] 复盘已保存到 docs/session_reviews/T014_claim_builder_review.md
+- [x] 复盘已保存到 docs/session_reviews/T015_action_selector_review.md
 
-新术语：Claim Template / unsupported_pattern / supporting_evidence_ids
+新术语：Safe Action / Action Selector / forbidden action
 新决策：无，DECISIONS.md 未修改
 
-下一步：T015 实现 Safe Action Catalog 与 Action Selector；本轮不进入 T015
+下一步：T016 实现 CPA Spike Runbook；本轮不进入 T016
 
-Git commit：`T014: implement claim builder`
+Git commit：`T015: implement safe action selector`
 
 ---
 
 ## 6. 最近一次教学复盘状态
 
 ```text
-最近任务：T014 实现 Claim Templates 与 Claim Builder
-复盘状态：已保存到 docs/session_reviews/T014_claim_builder_review.md
+最近任务：T015 实现 Safe Action Catalog 与 Action Selector
+复盘状态：已保存到 docs/session_reviews/T015_action_selector_review.md
 ```
 
 复盘检查项：

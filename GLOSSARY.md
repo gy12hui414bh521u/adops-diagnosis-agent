@@ -757,7 +757,7 @@ supporting_evidence_ids 是 claim 的证据出处清单，每个 ID 都必须真
 
 意思：允许系统建议的安全动作清单。
 
-本项目里：允许 check_tracking_setup、extend_observation_window；禁止 pause_campaign、increase_budget 等真实执行动作。
+本项目里：T015 的 catalog 只包含固定的低风险调查动作和安全保护动作，例如 `check_tracking_setup`、`extend_observation_window`、`do_not_execute_budget_change`。不在 allowlist 中的动作，即使看起来风险低，也不能被选择。
 
 为什么重要：MVP 只给低风险建议，不执行真实广告操作。
 
@@ -765,6 +765,48 @@ supporting_evidence_ids 是 claim 的证据出处清单，每个 ID 都必须真
 
 ```text
 allowlist 是系统能建议的安全动作名单，不在名单里的不能建议。
+```
+
+---
+
+## Safe Action / 安全动作
+
+意思：供人参考或执行的低风险调查建议，或者明确阻止危险操作的保护建议。
+
+本项目里：safe action 只是结构化建议，不是 API 调用。`requires_human_execution=true` 表示需要人去检查，不表示系统会自动执行。
+
+我需要能复述：
+
+```text
+safe action 是安全建议，不是系统已经做出的真实操作。
+```
+
+---
+
+## Action Selector / 动作选择器
+
+意思：根据 runtime-visible claim 和 evidence，从 Safe Action Allowlist 中挑选相关建议。
+
+本项目里：T015 在 data-quality risk 时优先返回 tracking 检查和 `do_not_execute_budget_change`；证据不足或 unsupported pattern 时返回 `extend_observation_window`。它不输出 policy decision 或最终 evidence_status。
+
+我需要能复述：
+
+```text
+Action Selector 只能从批准清单里挑建议，不能发明或执行动作。
+```
+
+---
+
+## forbidden action / 禁止动作
+
+意思：MVP 不允许建议或执行的真实投放变更。
+
+本项目里：包括暂停 campaign、增减预算、修改 bid/bid strategy、排除 audience、关闭 ads。表达预算保护时只能使用 `do_not_execute_budget_change`。
+
+我需要能复述：
+
+```text
+forbidden action 是 MVP 不能输出的真实投放操作，保护性“不执行”不等于执行预算变更。
 ```
 
 ---

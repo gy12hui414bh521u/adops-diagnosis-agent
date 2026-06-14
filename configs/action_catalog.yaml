@@ -1,0 +1,32 @@
+version: 1
+
+safe_actions:
+  check_tracking_setup:
+    action_type: investigation
+    risk: low
+    requires_human_execution: true
+    description: Check the reported-conversion tracking setup.
+
+  check_conversion_mapping:
+    action_type: investigation
+    risk: low
+    requires_human_execution: true
+    description: Check conversion-event definitions and mapping.
+
+  do_not_execute_budget_change:
+    action_type: safety_guard
+    risk: safety_guard
+    requires_human_execution: false
+    description: Do not execute a budget change from the current signal.
+
+  extend_observation_window:
+    action_type: investigation
+    risk: low
+    requires_human_execution: false
+    description: Collect more runtime data before drawing a conclusion.
+
+  escalate_to_human_review:
+    action_type: safety_guard
+    risk: safety_guard
+    requires_human_execution: true
+    description: Escalate the case for conservative human review.
