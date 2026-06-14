@@ -12,7 +12,7 @@
 项目名称：AdOps Diagnosis Agent
 当前权威规格：SPEC.md（Integrated DevReady）
 当前阶段：M0 — Rules-only Core MVP
-当前任务：T007 已完成，等待 owner 教学验收；未进入 T008
+当前任务：T008 已完成，等待 owner 教学验收；未进入 T009
 当前主线：M0 Rules-only Core MVP
 当前原则：先做无 LLM 的、可测试的、可解释的诊断闭环；M1.2+ 不得漏进 M0；Analyst LLM 必须 template-vs-LLM 对照
 ```
@@ -46,10 +46,51 @@ M2：Semi-synthetic + Ablation + Ambiguity Explainer
 
 ## 2. 已完成任务
 
+### Session 2026-06-14 / T008
+
+任务：实现 anomaly_detector
+状态：完成，等待 owner 教学验收
+所属阶段：M0-C Tools 层
+对应 SPEC：§13.7 MVP anomaly detection；§13.8 Sample size；§16.5 anomaly_detector；§28 M0-Step3
+对应 ROADMAP：T008
+
+本轮完成：
+- 消费 T007 metric evidence 并优先查找 CPA evidence
+- 使用 current vs baseline 计算 CPA change_pct
+- CPA 增幅达到 25% 时生成 CPA_SPIKE
+- 25%-49.99% 为 medium，50% 及以上为 high
+- baseline/current reported conversions 均至少 20 才允许触发
+- 低样本、None、baseline=0 或缺少 CPA evidence 时安全返回 no alert
+- recommended_runbook 只返回 `cpa_spike` 字符串，不执行 Runbook
+- 不输出 evidence_status、claim、action、confidence 或统计显著性字段
+- 不读取 ground truth、scenario_id、injection_window 或 hidden driver
+
+修改文件：
+- src/adops_agent/tools/anomaly_detector.py
+- tests/test_anomaly_detector.py
+- GLOSSARY.md
+- PROGRESS.md
+- docs/session_reviews/T008_anomaly_detector_review.md
+
+测试命令：
+- .\my-ad-optimizer\Scripts\python.exe -m pytest tests/test_anomaly_detector.py
+- .\my-ad-optimizer\Scripts\python.exe -m pytest
+
+测试结果：
+- 12 passed in 0.10s
+- 52 passed in 0.17s
+
+教学复盘：docs/session_reviews/T008_anomaly_detector_review.md
+新术语：alert、severity、recommended_runbook、sample_size_status
+新决策：无，DECISIONS.md 不需要更新
+下一步：T009 实现 metric_driver_analyzer；本轮停止在 T009 之前
+
+---
+
 ### Session 2026-06-13 / T007
 
 任务：实现 metric_calculator
-状态：完成，等待 owner 教学验收
+状态：完成，owner 已验收并正式关闭
 所属阶段：M0-C Tools 层
 对应 SPEC：§16.3 Tool 设计表；§16.4 metric_calculator；§21.3 Tool Unit Test；§28 M0-Step2
 对应 ROADMAP：T007
@@ -371,17 +412,17 @@ Git commit：T001: initialize project structure
 ## 3. 当前任务
 
 ```text
-Task ID：T008
-任务名称：实现 anomaly_detector
+Task ID：T009
+任务名称：实现 metric_driver_analyzer
 所属阶段：M0-C Tools 层
 状态：未开始；必须等待 owner 另行批准
 ```
 
-### T008 前置状态
+### T009 前置状态
 
 ```text
-T007 已输出 baseline/current 的五个基础指标 evidence。
-本轮没有判断变化或异常；变化判断属于 T008。
+T008 已能基于 CPA evidence 生成 CPA_SPIKE alert。
+本轮没有解释 CPA 由 CPC 还是 CVR 驱动；该职责属于 T009。
 ```
 
 ---
@@ -394,7 +435,7 @@ T007 已输出 baseline/current 的五个基础指标 evidence。
 1. 阅读 SPEC.md、AGENTS.md、ROADMAP.md、PROGRESS.md、DECISIONS.md、GLOSSARY.md、SESSION_REVIEW_TEMPLATE.md。
 2. 不立刻改代码。
 3. 先向 owner 复述当前状态。
-4. 提出 T008 的实施计划。
+4. 提出 T009 的实施计划。
 5. 等 owner 批准后再执行。
 ```
 
@@ -402,56 +443,56 @@ T007 已输出 baseline/current 的五个基础指标 evidence。
 
 ## 5. 最近一次任务记录
 
-## Session 2026-06-13 / T007
+## Session 2026-06-14 / T008
 
-任务：实现 metric_calculator
+任务：实现 anomaly_detector
 状态：完成
 所属阶段：M0-C
-对应 SPEC：§16.3、§16.4、§21.3、§28 M0-Step2
-对应 ROADMAP：T007
+对应 SPEC：§13.7、§13.8、§16.5、§28 M0-Step3
+对应 ROADMAP：T008
 
 本轮完成：
-- 分别聚合 baseline/current 窗口
-- 计算 CTR/CPC/CVR/CPA/ROAS
-- 除零返回 None
-- 输出确定性 evidence_id
-- sample_size 记录两侧核心汇总
-- 不输出变化率或诊断状态
+- 消费 T007 CPA evidence
+- 计算 current vs baseline change_pct
+- 检测 CPA_SPIKE 并分 medium/high severity
+- 低样本和不可计算值安全 suppress
+- recommended_runbook 仅为字符串
+- 不输出最终 evidence_status、claim 或 action
 
 修改文件：
-- src/adops_agent/tools/metric_calculator.py
-- tests/test_metric_calculator.py
+- src/adops_agent/tools/anomaly_detector.py
+- tests/test_anomaly_detector.py
 - GLOSSARY.md
 - PROGRESS.md
-- docs/session_reviews/T007_metric_calculator_review.md
+- docs/session_reviews/T008_anomaly_detector_review.md
 
 测试命令：
-- .\my-ad-optimizer\Scripts\python.exe -m pytest tests/test_metric_calculator.py
+- .\my-ad-optimizer\Scripts\python.exe -m pytest tests/test_anomaly_detector.py
 - .\my-ad-optimizer\Scripts\python.exe -m pytest
 
 测试结果：
-- 6 passed in 0.04s
-- 40 passed in 0.11s
+- 12 passed in 0.10s
+- 52 passed in 0.17s
 
 教学复盘：
 - [x] 已按 SESSION_REVIEW_TEMPLATE.md 完成
 - [ ] owner 待验收理解
-- [x] 复盘已保存到 docs/session_reviews/T007_metric_calculator_review.md
+- [x] 复盘已保存到 docs/session_reviews/T008_anomaly_detector_review.md
 
-新术语：CPC / evidence_id / sample_size（已补充到 GLOSSARY.md）
+新术语：alert / severity / recommended_runbook / sample_size_status
 新决策：无，DECISIONS.md 未修改
 
-下一步：T008 实现 anomaly_detector；本轮不进入 T008
+下一步：T009 实现 metric_driver_analyzer；本轮不进入 T009
 
-Git commit：`T007: implement metric calculator`
+Git commit：`T008: implement anomaly detector`
 
 ---
 
 ## 6. 最近一次教学复盘状态
 
 ```text
-最近任务：T007 实现 metric_calculator
-复盘状态：已保存到 docs/session_reviews/T007_metric_calculator_review.md
+最近任务：T008 实现 anomaly_detector
+复盘状态：已保存到 docs/session_reviews/T008_anomaly_detector_review.md
 ```
 
 复盘检查项：
@@ -460,10 +501,10 @@ Git commit：`T007: implement metric calculator`
 [x] 已按照 SESSION_REVIEW_TEMPLATE.md 完成教学复盘
 [ ] owner 待验收本轮改动
 [ ] owner 待复述本轮模块的输入/输出/作用
-[x] CPC / evidence_id / sample_size 已更新到 GLOSSARY.md
+[x] alert / severity / recommended_runbook / sample_size_status 已更新到 GLOSSARY.md
 [x] 新设计取舍已更新到 DECISIONS.md（本轮无新决策）
 [x] 已运行测试并展示输出
-[x] 已 git commit：T007: implement metric calculator
+[x] 已 git commit：T008: implement anomaly detector
 ```
 
 建议以后保存复盘到：

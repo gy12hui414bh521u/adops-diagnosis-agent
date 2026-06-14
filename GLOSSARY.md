@@ -545,6 +545,62 @@ EvidenceGate 是根据证据决定诊断状态的门口。
 
 ---
 
+## alert / 告警
+
+意思：某个指标变化满足预先定义的检测规则，需要进入后续排查。
+
+本项目里：T008 只检测 `CPA_SPIKE`。alert 是结构化信号，不等于已经找到真实原因，也不代表统计显著。
+
+我需要能复述：
+
+```text
+alert 是“值得检查”的信号，不是最终诊断。
+```
+
+---
+
+## severity / 告警强度
+
+意思：当前变化超过告警规则的程度。
+
+本项目里：T008 使用 medium/high 表示 CPA 增幅跨过不同阈值。它不是 confidence、reliability，也不是统计显著性。
+
+我需要能复述：
+
+```text
+severity 只表示规则触发得有多强，不表示结论有多可信。
+```
+
+---
+
+## recommended_runbook
+
+意思：建议后续进入哪类固定排查流程的字符串标签。
+
+本项目里：CPA_SPIKE 输出 `cpa_spike`。T008 只推荐名称，不导入或执行 Runbook。
+
+我需要能复述：
+
+```text
+recommended_runbook 是下一步排查流程的名字，不是自动执行。
+```
+
+---
+
+## sample_size_status
+
+意思：当前证据的数据量是否达到该检测规则的最低要求。
+
+本项目里：T008 要求 baseline/current 都至少有 20 个 reported conversions；不足时标记 `low` 并抑制 alert。
+
+我需要能复述：
+
+```text
+sample_size_status 是样本门槛检查，low 时先不报警。
+```
+
+---
+
 # D. 本版新增：Rule Governance 术语
 
 ## Rule Governance
