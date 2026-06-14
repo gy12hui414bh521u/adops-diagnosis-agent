@@ -12,7 +12,7 @@
 项目名称：AdOps Diagnosis Agent
 当前权威规格：SPEC.md（Integrated DevReady）
 当前阶段：M0 — Rules-only Core MVP
-当前任务：T013 已完成，等待 owner 教学验收；未进入 T014
+当前任务：T014 已完成，等待 owner 教学验收；未进入 T015
 当前主线：M0 Rules-only Core MVP
 当前原则：先做无 LLM 的、可测试的、可解释的诊断闭环；M1.2+ 不得漏进 M0；Analyst LLM 必须 template-vs-LLM 对照
 ```
@@ -46,10 +46,54 @@ M2：Semi-synthetic + Ablation + Ambiguity Explainer
 
 ## 2. 已完成任务
 
+### Session 2026-06-14 / T014
+
+任务：实现 Claim Templates 与 Claim Builder
+状态：完成，等待 owner 教学验收
+所属阶段：M0-D Evidence / Claim / Action
+对应 SPEC：§19.3 Claim Schema；§19.4 Claim Templates；§28 M0-Step5
+对应 ROADMAP：T014
+
+本轮完成：
+- 使用 configs/claim_templates.yaml 声明两种受控 claim template
+- 支持 CVR_DROP metric-level driver claim
+- 支持 reported-conversion data-quality risk claim
+- claim 数值和方向只读取匹配 evidence 的已有字段
+- 每条可报告 claim 只绑定输入中真实存在的直接 evidence_id
+- 缺失字段、方向错误、未知 pattern、重复 ID 或非法 evidence 时返回 unsupported_pattern
+- unsupported_pattern 标记 allowed_in_report=false 并返回清楚原因
+- 递归拒绝 hidden/eval metadata
+- 不输出 confirmed root cause、final evidence_status、confidence、action 或 action_id
+- 不调用 LLM，不实现 Action Selector、EvidenceGate、PolicyEngine 或 Runbook
+
+修改文件：
+- configs/claim_templates.yaml
+- src/adops_agent/evidence/claim_templates.py
+- src/adops_agent/evidence/claim_builder.py
+- tests/test_claim_builder.py
+- GLOSSARY.md
+- PROGRESS.md
+- docs/session_reviews/T014_claim_builder_review.md
+
+测试命令：
+- .\my-ad-optimizer\Scripts\python.exe -m pytest tests/test_claim_builder.py
+- .\my-ad-optimizer\Scripts\python.exe -m pytest
+
+测试结果：
+- 22 passed in 0.11s
+- 140 passed in 0.32s
+
+教学复盘：docs/session_reviews/T014_claim_builder_review.md
+新术语：Claim Template、unsupported_pattern、supporting_evidence_ids
+新决策：无，DECISIONS.md 不需要更新
+下一步：T015 实现 Safe Action Catalog 与 Action Selector；本轮停止在 T015 之前
+
+---
+
 ### Session 2026-06-14 / T013
 
 任务：实现 Evidence Store
-状态：完成，等待 owner 教学验收
+状态：完成，owner 已验收并正式关闭
 所属阶段：M0-D Evidence / Claim / Action
 对应 SPEC：§19.1 Evidence Store；§19.2 Grounding；§28 M0-Step5
 对应 ROADMAP：T013
@@ -623,17 +667,17 @@ Git commit：T001: initialize project structure
 ## 3. 当前任务
 
 ```text
-Task ID：T014
-任务名称：实现 Claim Templates 与 Claim Builder
+Task ID：T015
+任务名称：实现 Safe Action Catalog 与 Action Selector
 所属阶段：M0-D Evidence / Claim / Action
 状态：未开始；必须等待 owner 另行批准
 ```
 
-### T014 前置状态
+### T015 前置状态
 
 ```text
-T013 已能保存和按 evidence_id 查找 runtime-visible evidence。
-本轮没有从 evidence 生成模板化 claim；该职责属于 T014。
+T014 已能把受支持的 runtime evidence 转成模板化 claim。
+本轮没有生成或选择任何 action；该职责属于 T015。
 ```
 
 ---
@@ -646,7 +690,7 @@ T013 已能保存和按 evidence_id 查找 runtime-visible evidence。
 1. 阅读 SPEC.md、AGENTS.md、ROADMAP.md、PROGRESS.md、DECISIONS.md、GLOSSARY.md、SESSION_REVIEW_TEMPLATE.md。
 2. 不立刻改代码。
 3. 先向 owner 复述当前状态。
-4. 提出 T014 的实施计划。
+4. 提出 T015 的实施计划。
 5. 等 owner 批准后再执行。
 ```
 
@@ -654,60 +698,61 @@ T013 已能保存和按 evidence_id 查找 runtime-visible evidence。
 
 ## 5. 最近一次任务记录
 
-## Session 2026-06-14 / T013
+## Session 2026-06-14 / T014
 
-任务：实现 Evidence Store
+任务：实现 Claim Templates 与 Claim Builder
 状态：完成
 所属阶段：M0-D
-对应 SPEC：§19.1、§19.2、§28 M0-Step5
-对应 ROADMAP：T013
+对应 SPEC：§19.3、§19.4、§28 M0-Step5
+对应 ROADMAP：T014
 
 本轮完成：
-- 实现普通类实例的 in-memory EvidenceStore
-- 支持 add、原子 add_many、get、list_all 和 len
-- 最小校验 evidence_id 和 source_tool
-- duplicate evidence_id 一律拒绝
-- 保持插入顺序
-- 写入和返回都使用 defensive deep copy
+- YAML 中声明 CVR driver 与 data-quality risk 两种模板
+- Claim Builder 严格匹配 source_tool 和 evidence pattern
+- 数值、方向和 evidence_id 均来自输入 evidence
+- 只引用本次输入中存在的直接 evidence_id
+- 不完整、方向错误或无模板时返回 unsupported_pattern
+- unsupported claim 不允许进入报告
 - 递归拒绝 eval-only/hidden metadata
-- 接受多种 runtime evidence shape
-- 不判断推理正确性，不合并或重写 evidence
-- 不输出 evidence_status、confidence、claim 或 action
+- 不输出 root cause、final evidence_status、confidence 或 action
+- 不调用 LLM，不进入 T015
 
 修改文件：
-- src/adops_agent/evidence/evidence_store.py
-- tests/test_evidence_store.py
+- configs/claim_templates.yaml
+- src/adops_agent/evidence/claim_templates.py
+- src/adops_agent/evidence/claim_builder.py
+- tests/test_claim_builder.py
 - GLOSSARY.md
 - PROGRESS.md
-- docs/session_reviews/T013_evidence_store_review.md
+- docs/session_reviews/T014_claim_builder_review.md
 
 测试命令：
-- .\my-ad-optimizer\Scripts\python.exe -m pytest tests/test_evidence_store.py
+- .\my-ad-optimizer\Scripts\python.exe -m pytest tests/test_claim_builder.py
 - .\my-ad-optimizer\Scripts\python.exe -m pytest
 
 测试结果：
-- 24 passed in 0.05s
-- 118 passed in 0.24s
+- 22 passed in 0.11s
+- 140 passed in 0.32s
 
 教学复盘：
 - [x] 已按 SESSION_REVIEW_TEMPLATE.md 完成
 - [ ] owner 待验收理解
-- [x] 复盘已保存到 docs/session_reviews/T013_evidence_store_review.md
+- [x] 复盘已保存到 docs/session_reviews/T014_claim_builder_review.md
 
-新术语：Evidence Store / citation hygiene / runtime-visible evidence
+新术语：Claim Template / unsupported_pattern / supporting_evidence_ids
 新决策：无，DECISIONS.md 未修改
 
-下一步：T014 实现 Claim Templates 与 Claim Builder；本轮不进入 T014
+下一步：T015 实现 Safe Action Catalog 与 Action Selector；本轮不进入 T015
 
-Git commit：`T013: implement evidence store`
+Git commit：`T014: implement claim builder`
 
 ---
 
 ## 6. 最近一次教学复盘状态
 
 ```text
-最近任务：T008 实现 anomaly_detector
-复盘状态：已保存到 docs/session_reviews/T008_anomaly_detector_review.md
+最近任务：T014 实现 Claim Templates 与 Claim Builder
+复盘状态：已保存到 docs/session_reviews/T014_claim_builder_review.md
 ```
 
 复盘检查项：

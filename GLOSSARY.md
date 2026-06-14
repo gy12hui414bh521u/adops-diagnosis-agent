@@ -699,7 +699,7 @@ sample_size 告诉我们这条指标是用多少曝光、点击、转化和花�
 
 意思：基于 evidence 生成的结论句。
 
-本项目里：核心 claim 必须由模板生成，LLM 不能自由写数值方向。
+本项目里：核心 claim 必须由模板生成，数值、方向和引用 ID 必须来自已有 runtime evidence。LLM 不能自由写数值方向，也不能把指标解释升级成 confirmed root cause。
 
 为什么重要：防止 LLM 把数值读反或编造原因。
 
@@ -707,6 +707,48 @@ sample_size 告诉我们这条指标是用多少曝光、点击、转化和花�
 
 ```text
 claim 是有证据支撑的结论句。
+```
+
+---
+
+## Claim Template / 结论模板
+
+意思：预先批准的 claim 句式和匹配条件。
+
+本项目里：T014 用 YAML 声明支持的 evidence pattern 和固定 statement。Claim Builder 只能选择匹配模板，并把 evidence 中已有的数值填入模板，不能临时自由发挥。
+
+我需要能复述：
+
+```text
+claim template 是结论的固定模具，证据只负责提供模具允许填入的值。
+```
+
+---
+
+## unsupported_pattern
+
+意思：当前 evidence 不完整、方向不符，或没有任何已批准模板可以安全表达。
+
+本项目里：`unsupported_pattern` 的 `allowed_in_report=false`，并带清楚的 `unsupported_reason`。它不是诊断结论，只表示 Claim Builder 拒绝硬凑一句话。
+
+我需要能复述：
+
+```text
+unsupported_pattern 表示证据无法匹配安全模板，所以系统选择不生成可报告 claim。
+```
+
+---
+
+## supporting_evidence_ids
+
+意思：一条 claim 直接引用的 evidence ID 列表。
+
+本项目里：T014 只引用本次输入中真实存在、且直接参与模板匹配的 evidence_id，不复制悬空引用。这样下游可以回到 Evidence Store 检查 claim 的来源。
+
+我需要能复述：
+
+```text
+supporting_evidence_ids 是 claim 的证据出处清单，每个 ID 都必须真的存在。
 ```
 
 ---

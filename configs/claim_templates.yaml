@@ -1,0 +1,26 @@
+version: 1
+
+templates:
+  cpa_driver_cvr_drop:
+    claim_type: metric_driver
+    source_tool: metric_driver_analyzer
+    match:
+      metric_driver: CVR_DROP
+    required_fields:
+      - cpa_change_pct
+      - cvr_change_pct
+    statement: >-
+      CPA increased by {cpa_change_pct}, while CVR decreased by
+      {cvr_change_pct}. At the metric level, the CPA increase can be
+      explained by the CVR decrease.
+
+  reported_conversion_data_quality_risk:
+    claim_type: data_quality_risk
+    source_tool: data_quality_checker
+    match:
+      data_quality_status: suspicious
+      candidate_status: data_quality_blocked
+    required_fields: []
+    statement: >-
+      Reported conversions show a data-quality risk, so this signal should
+      not be used alone to draw optimization conclusions.
