@@ -379,3 +379,23 @@ Strategic options:
    direction.
 
 This rehearsal does not select or implement any of these options.
+
+## 13. T023.7 Setup Reliability Follow-Up
+
+The rehearsal found that the business demo path was healthy, but a fresh
+editable install could pause while pip installed isolated build dependencies.
+That made the old quickstart too risky as the first step of a live demo.
+
+T023.7 addresses the issue by:
+
+- making the existing `my-ad-optimizer` environment the recommended demo path;
+- adding explicit path, Python, package-import, and pytest health checks;
+- stating that editable reinstall is unnecessary when those checks pass;
+- moving fresh environment creation to an optional development setup;
+- explaining why PEP 517 editable installation may fetch build dependencies;
+- documenting how to stop, diagnose, and retry a stalled install before a demo.
+
+No packaging configuration was changed. The remaining risk is that a genuinely
+fresh machine still needs Python package-index access or cached dependencies.
+A CLI could improve presentation ergonomics later, but it is not required to
+run the current test/evaluation demo and was not implemented in this patch.

@@ -12,29 +12,67 @@ The demo should show:
 - claims, actions, reports, and hidden-metadata checks are constrained;
 - the LLM layer cannot change diagnosis or actions.
 
-## Environment Setup
+## Recommended Pre-Demo Setup
 
 Requirements:
 
 - Windows PowerShell
-- Python 3.10 or newer
-- package index access, unless dependencies are already cached
+- repository root at `E:\project4-ad-optimizer`
+- existing virtual environment at `.\my-ad-optimizer`
 
-From the repository root:
+Use the existing environment as the primary demo path:
 
 ```powershell
+cd E:\project4-ad-optimizer
+Test-Path .\my-ad-optimizer\Scripts\python.exe
+.\my-ad-optimizer\Scripts\python.exe --version
+.\my-ad-optimizer\Scripts\python.exe -c "import adops_agent; print('adops_agent import: OK')"
+.\my-ad-optimizer\Scripts\python.exe -m pytest --version
+```
+
+Expected checks:
+
+```text
+virtual environment path: True
+Python: 3.10 or newer
+adops_agent import: OK
+pytest: version is printed
+```
+
+If all checks pass, do not reinstall the package before the demo. Proceed
+directly to the tests and evaluation harness below.
+
+## Optional Fresh Development Setup
+
+Use this only when the existing environment is missing or broken. Complete it
+before presentation day because package installation may need network access:
+
+```powershell
+cd E:\project4-ad-optimizer
 py -m venv my-ad-optimizer
 .\my-ad-optimizer\Scripts\python.exe -m pip install --upgrade pip setuptools
 .\my-ad-optimizer\Scripts\python.exe -m pip install -e ".[dev]"
 ```
 
-If the repository's existing virtual environment is already present and working, use:
+Why pip may install build dependencies:
 
-```powershell
-.\my-ad-optimizer\Scripts\python.exe
-```
+- `pyproject.toml` declares the `setuptools.build_meta` build backend;
+- pip normally creates an isolated build environment for editable installation;
+- it may download the declared build tooling even when project runtime
+  dependencies are already installed.
 
-The current checked environment already has `adops-agent` installed as an editable package. A fresh environment must install `setuptools` before editable installation.
+If editable installation stalls at `Installing build dependencies`:
+
+1. stop the install instead of waiting during a demo;
+2. verify network and Python package-index access;
+3. rerun the `pip setuptools` upgrade command;
+4. retry the editable install before the demo;
+5. keep using a previously verified environment if it still passes the health
+   checks.
+
+Do not use `--no-build-isolation` as the default workaround. It still requires
+the selected environment to contain a working build backend and can make setup
+failures less clear.
 
 ## Run the Full Test Suite
 
@@ -63,6 +101,9 @@ total_cases: 3
 passed_cases: 3
 failed_cases: []
 ```
+
+If these two commands pass, the current supported demo is ready. No editable
+reinstall or CLI command is required.
 
 The harness is an auto-grader. Workflow inputs contain runtime-visible metrics; expected outputs are loaded separately by the evaluator and are not passed into the workflow.
 

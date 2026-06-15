@@ -12,7 +12,7 @@
 项目名称：AdOps Diagnosis Agent
 当前权威规格：SPEC.md（Integrated DevReady）
 当前阶段：M1.2 — Rule Governance Foundation
-当前任务：T023.6 demo 演练与展示检查已完成，等待 owner 验收
+当前任务：T023.7 pre-demo setup 与安装可靠性文档修补已完成，等待 owner 验收
 当前主线：功能开发暂停；T023 已关闭，RG2-full 未触发，未进入 T024 或 T026
 当前原则：先做无 LLM 的、可测试的、可解释的诊断闭环；M1.2+ 不得漏进 M0；Analyst LLM 必须 template-vs-LLM 对照
 ```
@@ -46,10 +46,51 @@ M2：Semi-synthetic + Ablation + Ambiguity Explainer
 
 ## 2. 已完成任务
 
+### Session 2026-06-15 / T023.7
+
+任务：改进 pre-demo setup 与安装可靠性说明
+状态：完成，等待 owner 教学验收
+所属阶段：里程碑演示准备，不改变系统行为或功能 ROADMAP 状态
+对应 SPEC：可测试、可解释、范围受控的工程交付原则
+对应 ROADMAP：非功能插入任务；T024 和 T026 均未进入
+
+本轮完成：
+- 检查 README、Demo Guide、T023.6 rehearsal report 和 pyproject packaging 配置
+- 确认 editable install 触发 isolated build dependencies 是正常 PEP 517 行为
+- 未发现需要修改 pyproject.toml 的最小 packaging 缺陷
+- 将现有 `my-ad-optimizer` 环境设为推荐 demo 路径
+- 增加 Python 路径、版本、package import 和 pytest 健康检查
+- 明确健康检查通过时不需要 editable reinstall
+- 将 fresh editable install 降为可选 development setup
+- 记录 build dependency 卡住时的停止、网络检查、工具升级和重试步骤
+- 保留现有 full suite 与 evaluation harness 真实命令
+- 更新 T023.6 report 的 follow-up 结论
+- 未实现 CLI、业务逻辑、新依赖、真实 LLM API 或 DeepSeek adapter
+- 未进入 T024 或 T026
+
+修改文件：
+- README.md
+- docs/DEMO_GUIDE.md
+- docs/DEMO_REHEARSAL_REPORT.md
+- PROGRESS.md
+- docs/session_reviews/T023_7_pre_demo_setup_review.md
+
+验证：
+- existing environment health check：通过
+- M0 evaluation harness：3/3 golden cases passed
+- full suite：360 passed in 1.31s
+
+教学复盘：docs/session_reviews/T023_7_pre_demo_setup_review.md
+新术语：无，GLOSSARY.md 不需要更新
+新决策：无，DECISIONS.md 不需要更新
+下一步：由 owner 决定是否继续沿用当前 demo；本轮不进入任何下一任务
+
+---
+
 ### Session 2026-06-15 / T023.6
 
 任务：演练当前 demo 并检查 reviewer/interviewer 展示流程
-状态：完成，等待 owner 教学验收
+状态：完成，已提交；发现的 setup 风险由 T023.7 文档修补处理
 所属阶段：里程碑演示验证，不改变功能 ROADMAP 状态
 对应 SPEC：rules-first、runtime/eval separation、evidence-grounded、安全动作和受控 LLM 边界
 对应 ROADMAP：非功能插入任务；T024 和 T026 均未进入

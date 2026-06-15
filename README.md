@@ -14,17 +14,22 @@ The M0 workflow can process runtime-visible daily metrics, select a blind baseli
 
 RG2-full was not triggered. T024 Rule Registry / Rule Linter has not started.
 
-## Quickstart
+## Recommended Demo Path
 
 Windows PowerShell:
 
 ```powershell
-py -m venv my-ad-optimizer
-.\my-ad-optimizer\Scripts\python.exe -m pip install --upgrade pip setuptools
-.\my-ad-optimizer\Scripts\python.exe -m pip install -e ".[dev]"
+cd E:\project4-ad-optimizer
+Test-Path .\my-ad-optimizer\Scripts\python.exe
+.\my-ad-optimizer\Scripts\python.exe --version
+.\my-ad-optimizer\Scripts\python.exe -c "import adops_agent; print('adops_agent import: OK')"
+.\my-ad-optimizer\Scripts\python.exe -m pytest --version
 ```
 
-Package installation may require network access unless dependencies are already cached. If the repository's existing `my-ad-optimizer` environment is available, use its Python executable directly.
+Expected health-check output includes `True`, Python 3.10 or newer,
+`adops_agent import: OK`, and a pytest version. The repository's existing
+`my-ad-optimizer` environment is the primary demo path; an editable reinstall
+is not required when these checks pass.
 
 Run all tests:
 
@@ -37,6 +42,25 @@ Run the deterministic M0 evaluation harness:
 ```powershell
 .\my-ad-optimizer\Scripts\python.exe -c "from pprint import pprint; from adops_agent.evaluation.eval_workflow import evaluate_golden_cases; pprint(evaluate_golden_cases())"
 ```
+
+Expected milestone results are `360 passed` and `3` of `3` golden cases passed.
+
+## Optional Fresh Development Setup
+
+Prepare this before a demo, not during screen sharing:
+
+```powershell
+cd E:\project4-ad-optimizer
+py -m venv my-ad-optimizer
+.\my-ad-optimizer\Scripts\python.exe -m pip install --upgrade pip setuptools
+.\my-ad-optimizer\Scripts\python.exe -m pip install -e ".[dev]"
+```
+
+The editable install uses isolated build dependencies and may require package
+index access. If it stalls at `Installing build dependencies`, stop it, confirm
+network/package-index access, install or upgrade `pip setuptools`, and retry
+before the demo. Do not replace a known-working demo environment immediately
+before presenting.
 
 The current demo is test/evaluation based. There is no project CLI or UI yet.
 
