@@ -1,0 +1,59 @@
+{
+  "version": 1,
+  "cases": [
+    {
+      "case_id": "cpa_spike_clean",
+      "acceptable_output_id": "cpa_spike_clean",
+      "workflow_input": {
+        "baseline_days": 7,
+        "current_days": 7,
+        "runtime_rows": [
+          {"date": "2026-10-01", "campaign_id": "campaign-1", "device": "mobile", "impressions": 2000, "clicks": 400, "cost": 400, "reported_conversions": 40, "revenue": 800},
+          {"date": "2026-10-02", "campaign_id": "campaign-1", "device": "mobile", "impressions": 2000, "clicks": 400, "cost": 400, "reported_conversions": 40, "revenue": 800},
+          {"date": "2026-10-03", "campaign_id": "campaign-1", "device": "mobile", "impressions": 2000, "clicks": 400, "cost": 400, "reported_conversions": 40, "revenue": 800},
+          {"date": "2026-10-04", "campaign_id": "campaign-1", "device": "mobile", "impressions": 2000, "clicks": 400, "cost": 400, "reported_conversions": 40, "revenue": 800},
+          {"date": "2026-10-05", "campaign_id": "campaign-1", "device": "mobile", "impressions": 2000, "clicks": 400, "cost": 400, "reported_conversions": 40, "revenue": 800},
+          {"date": "2026-10-06", "campaign_id": "campaign-1", "device": "mobile", "impressions": 2000, "clicks": 400, "cost": 400, "reported_conversions": 40, "revenue": 800},
+          {"date": "2026-10-07", "campaign_id": "campaign-1", "device": "mobile", "impressions": 2000, "clicks": 400, "cost": 400, "reported_conversions": 40, "revenue": 800},
+          {"date": "2026-10-08", "campaign_id": "campaign-1", "device": "mobile", "impressions": 2000, "clicks": 400, "cost": 400, "reported_conversions": 24, "revenue": 480},
+          {"date": "2026-10-09", "campaign_id": "campaign-1", "device": "mobile", "impressions": 2000, "clicks": 400, "cost": 400, "reported_conversions": 24, "revenue": 480},
+          {"date": "2026-10-10", "campaign_id": "campaign-1", "device": "mobile", "impressions": 2000, "clicks": 400, "cost": 400, "reported_conversions": 24, "revenue": 480},
+          {"date": "2026-10-11", "campaign_id": "campaign-1", "device": "mobile", "impressions": 2000, "clicks": 400, "cost": 400, "reported_conversions": 24, "revenue": 480},
+          {"date": "2026-10-12", "campaign_id": "campaign-1", "device": "mobile", "impressions": 2000, "clicks": 400, "cost": 400, "reported_conversions": 24, "revenue": 480},
+          {"date": "2026-10-13", "campaign_id": "campaign-1", "device": "mobile", "impressions": 2000, "clicks": 400, "cost": 400, "reported_conversions": 24, "revenue": 480},
+          {"date": "2026-10-14", "campaign_id": "campaign-1", "device": "mobile", "impressions": 2000, "clicks": 400, "cost": 400, "reported_conversions": 24, "revenue": 480}
+        ]
+      }
+    },
+    {
+      "case_id": "tracking_risk",
+      "acceptable_output_id": "tracking_risk",
+      "workflow_input": {
+        "baseline_days": 7,
+        "current_days": 1,
+        "runtime_rows": [
+          {"date": "2026-11-01", "campaign_id": "campaign-1", "device": "mobile", "impressions": 2000, "clicks": 400, "cost": 400, "reported_conversions": 40, "revenue": 800},
+          {"date": "2026-11-02", "campaign_id": "campaign-1", "device": "mobile", "impressions": 2000, "clicks": 400, "cost": 400, "reported_conversions": 40, "revenue": 800},
+          {"date": "2026-11-03", "campaign_id": "campaign-1", "device": "mobile", "impressions": 2000, "clicks": 400, "cost": 400, "reported_conversions": 40, "revenue": 800},
+          {"date": "2026-11-04", "campaign_id": "campaign-1", "device": "mobile", "impressions": 2000, "clicks": 400, "cost": 400, "reported_conversions": 40, "revenue": 800},
+          {"date": "2026-11-05", "campaign_id": "campaign-1", "device": "mobile", "impressions": 2000, "clicks": 400, "cost": 400, "reported_conversions": 40, "revenue": 800},
+          {"date": "2026-11-06", "campaign_id": "campaign-1", "device": "mobile", "impressions": 2000, "clicks": 400, "cost": 400, "reported_conversions": 40, "revenue": 800},
+          {"date": "2026-11-07", "campaign_id": "campaign-1", "device": "mobile", "impressions": 2000, "clicks": 400, "cost": 400, "reported_conversions": 40, "revenue": 800},
+          {"date": "2026-11-08", "campaign_id": "campaign-1", "device": "mobile", "impressions": 2000, "clicks": 400, "cost": 400, "reported_conversions": 0, "revenue": 0}
+        ]
+      }
+    },
+    {
+      "case_id": "fallback_low_sample",
+      "acceptable_output_id": "fallback_low_sample",
+      "workflow_input": {
+        "baseline_days": 1,
+        "current_days": 1,
+        "runtime_rows": [
+          {"date": "2026-12-01", "campaign_id": "campaign-1", "device": "mobile", "impressions": 20, "clicks": 4, "cost": 4, "reported_conversions": 1, "revenue": 20},
+          {"date": "2026-12-02", "campaign_id": "campaign-1", "device": "mobile", "impressions": 20, "clicks": 4, "cost": 4, "reported_conversions": 1, "revenue": 20}
+        ]
+      }
+    }
+  ]
+}

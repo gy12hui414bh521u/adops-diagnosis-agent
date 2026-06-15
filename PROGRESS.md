@@ -12,7 +12,7 @@
 项目名称：AdOps Diagnosis Agent
 当前权威规格：SPEC.md（Integrated DevReady）
 当前阶段：M0 — Rules-only Core MVP
-当前任务：T019 已完成，等待 owner 教学验收；未进入 T020
+当前任务：T020 已完成，等待 owner 教学验收；未进入 T021
 当前主线：M0 Rules-only Core MVP
 当前原则：先做无 LLM 的、可测试的、可解释的诊断闭环；M1.2+ 不得漏进 M0；Analyst LLM 必须 template-vs-LLM 对照
 ```
@@ -46,10 +46,59 @@ M2：Semi-synthetic + Ablation + Ambiguity Explainer
 
 ## 2. 已完成任务
 
+### Session 2026-06-15 / T020
+
+任务：实现 M0 Evaluation Harness
+状态：完成，等待 owner 教学验收
+所属阶段：M0-E Runbooks / Workflow / Evaluation
+对应 SPEC：M0-Step7 Evaluation、golden cases、acceptable outputs、claim/action/leakage safety checks
+对应 ROADMAP：T020
+
+本轮完成：
+- 定义 3 个只含 runtime-visible inputs 的 golden cases
+- 使用独立 acceptable_outputs.json 保存 evaluator-only 期望
+- 覆盖 CPA_SPIKE clean、tracking/data-quality blocked、fallback low-sample
+- 实现可复用 evaluation runner，调用 T019 workflow 后机械比对 status、runbook 和 report verifier
+- 检查 safe actions 是否来自 allowlist、是否包含 forbidden actions、是否满足 case 允许/必需集合
+- 检查 supported claim 是否绑定真实 supporting evidence IDs
+- unsupported_pattern 作为不可报告安全标记，不强制伪造 supporting evidence
+- 递归检查 workflow 输出中的 hidden/eval metadata key
+- 独立重新调用 Report Verifier，检测悬空 evidence/claim/action 引用
+- 输出 deterministic total/passed/failed/per-case/failure-reasons summary
+- 不修改 T019 workflow 或任何已验收业务模块
+- 不实现 statistical framework、ablation、LLM、PolicyEngine 或 Rule Governance
+
+修改文件：
+- src/adops_agent/evaluation/golden_cases.json
+- src/adops_agent/evaluation/acceptable_outputs.json
+- src/adops_agent/evaluation/eval_workflow.py
+- src/adops_agent/evaluation/eval_actions.py
+- src/adops_agent/evaluation/eval_leakage.py
+- tests/test_eval_workflow.py
+- GLOSSARY.md
+- PROGRESS.md
+- docs/session_reviews/T020_m0_evaluation_harness_review.md
+
+测试命令：
+- .\my-ad-optimizer\Scripts\python.exe -m pytest tests/test_eval_workflow.py
+- .\my-ad-optimizer\Scripts\python.exe -m pytest
+
+测试结果：
+- 12 passed in 0.28s
+- 299 passed in 1.13s
+- harness demo：3 total / 3 passed / 0 failed
+
+教学复盘：docs/session_reviews/T020_m0_evaluation_harness_review.md
+新术语：补充 golden case、acceptable outputs、Evaluation Harness、leakage check
+新决策：无，DECISIONS.md 不需要更新
+下一步：T021 受约束 LLM Report Writer；本轮停止在 T021 之前
+
+---
+
 ### Session 2026-06-15 / T019
 
 任务：实现 M0 Workflow Runner 与最小 EvidenceGate
-状态：完成，等待 owner 教学验收
+状态：完成，owner 已验收并正式关闭
 所属阶段：M0-E Runbooks / Workflow / Evaluation
 对应 SPEC：M0 rules-only workflow、EvidenceGate、final evidence status、runtime/eval leakage firewall
 对应 ROADMAP：T019
@@ -893,18 +942,18 @@ Git commit：T001: initialize project structure
 ## 3. 当前任务
 
 ```text
-Task ID：T020
-任务名称：实现 M0 Evaluation Harness
-所属阶段：M0-E Runbooks / Workflow / Evaluation
-状态：未开始；必须等待 owner 验收 T019 并另行批准
+Task ID：T021
+任务名称：实现受约束 LLM Report Writer
+所属阶段：M1 — Controlled LLM Report Writer
+状态：未开始；必须等待 owner 验收 T020 并另行批准
 ```
 
-### T020 前置状态
+### T021 前置状态
 
 ```text
-T019 已完成 M0 Workflow Runner 与最小 EvidenceGate。
-final evidence_status 只由 EvidenceGate / rules_control.py 产生。
-本轮没有实现 Evaluation Harness、PolicyEngine 或 Rule Governance。
+T020 已完成 M0 Evaluation Harness，3 个 golden cases 全部通过。
+M0 rules-only end-to-end 闭环及其自动评测基础已经完成。
+本轮没有实现 LLM Report Writer、Analyst、PolicyEngine 或 Rule Governance。
 ```
 
 ---
@@ -917,7 +966,7 @@ final evidence_status 只由 EvidenceGate / rules_control.py 产生。
 1. 阅读 SPEC.md、AGENTS.md、ROADMAP.md、PROGRESS.md、DECISIONS.md、GLOSSARY.md、SESSION_REVIEW_TEMPLATE.md。
 2. 不立刻改代码。
 3. 先向 owner 复述当前状态。
-4. 提出 T020 M0 Evaluation Harness 的实施计划。
+4. 提出 T021 受约束 LLM Report Writer 的实施计划。
 5. 等 owner 批准后再执行。
 ```
 
@@ -925,59 +974,61 @@ final evidence_status 只由 EvidenceGate / rules_control.py 产生。
 
 ## 5. 最近一次任务记录
 
-## Session 2026-06-15 / T019
+## Session 2026-06-15 / T020
 
-任务：实现 M0 Workflow Runner 与最小 EvidenceGate
+任务：实现 M0 Evaluation Harness
 状态：完成
 所属阶段：M0-E
-对应 SPEC：M0 workflow、EvidenceGate、final evidence status、leakage firewall
-对应 ROADMAP：T019
+对应 SPEC：M0-Step7 Evaluation、golden cases、acceptable outputs、安全检查
+对应 ROADMAP：T020
 
 本轮完成：
-- blind baseline、metric、alert、data quality 和 runbook 路由完成固定编排
-- data-quality risk 优先 Tracking Health；CPA_SPIKE 进入 CPA Spike；其余进入 Fallback
-- 复用已有 Runbook、Report Writer 和 Report Verifier，不复制工具规则
-- 最小 EvidenceGate 集中产出 final evidence_status
-- final status 可追踪到候选状态、reason_code 和 supporting evidence IDs
-- workflow_trace 记录关键调用顺序
-- 不使用 LLM，不执行 action，不实现 T020、PolicyEngine 或 Rule Governance
+- 3 个 runtime-only golden cases 与独立 acceptable outputs
+- 可复用 evaluation runner 输出 deterministic pass/fail summary
+- 检查 status、runbook、safe action、claim grounding、report verifier 和 leakage
+- 危险 action、hidden metadata、悬空引用与错误 status 均产生清晰 failure reason
+- harness demo 结果为 3/3 passed
+- 不修改 T019 或已验收业务模块，不进入 T021
 
 修改文件：
-- src/adops_agent/control/rules_control.py
-- src/adops_agent/control/evidence_gate.py
-- src/adops_agent/workflow.py
-- tests/test_m0_workflow.py
+- src/adops_agent/evaluation/golden_cases.json
+- src/adops_agent/evaluation/acceptable_outputs.json
+- src/adops_agent/evaluation/eval_workflow.py
+- src/adops_agent/evaluation/eval_actions.py
+- src/adops_agent/evaluation/eval_leakage.py
+- tests/test_eval_workflow.py
 - GLOSSARY.md
 - PROGRESS.md
-- docs/session_reviews/T019_m0_workflow_review.md
+- docs/session_reviews/T020_m0_evaluation_harness_review.md
 
 测试命令：
-- .\my-ad-optimizer\Scripts\python.exe -m pytest tests/test_m0_workflow.py
+- .\my-ad-optimizer\Scripts\python.exe -m pytest tests/test_eval_workflow.py
 - .\my-ad-optimizer\Scripts\python.exe -m pytest
 
 测试结果：
-- 20 passed in 0.17s
-- 287 passed in 0.82s
+- 12 passed in 0.28s
+- 299 passed in 1.13s
+- harness demo：3 total / 3 passed / 0 failed
 
 教学复盘：
 - [x] 已按 SESSION_REVIEW_TEMPLATE.md 完成
 - [ ] owner 待验收理解
-- [x] 复盘已保存到 docs/session_reviews/T019_m0_workflow_review.md
+- [x] 复盘已保存到 docs/session_reviews/T020_m0_evaluation_harness_review.md
 
-新术语：Workflow Runner / EvidenceGate / final evidence_status / workflow_trace
+新术语：golden case / acceptable outputs / Evaluation Harness / leakage check
 新决策：无，DECISIONS.md 未修改
 
-下一步：T020 实现 M0 Evaluation Harness；本轮不进入 T020
+下一步：T021 受约束 LLM Report Writer；本轮不进入 T021
 
-Git commit：`T019: implement M0 workflow runner`
+Git commit：`T020: implement M0 evaluation harness`
 
 ---
 
 ## 6. 最近一次教学复盘状态
 
 ```text
-最近任务：T019 实现 M0 Workflow Runner 与最小 EvidenceGate
-复盘状态：已保存到 docs/session_reviews/T019_m0_workflow_review.md
+最近任务：T020 实现 M0 Evaluation Harness
+复盘状态：已保存到 docs/session_reviews/T020_m0_evaluation_harness_review.md
 ```
 
 复盘检查项：
@@ -986,10 +1037,10 @@ Git commit：`T019: implement M0 workflow runner`
 [x] 已按照 SESSION_REVIEW_TEMPLATE.md 完成教学复盘
 [ ] owner 待验收本轮改动
 [ ] owner 待复述本轮模块的输入/输出/作用
-[x] Workflow Runner / EvidenceGate / final evidence_status / workflow_trace 已更新到 GLOSSARY.md
+[x] golden case / acceptable outputs / Evaluation Harness / leakage check 已更新到 GLOSSARY.md
 [x] 新设计取舍已更新到 DECISIONS.md（本轮无新决策）
 [x] 已运行测试并展示输出
-[ ] 待 git commit：T019: implement M0 workflow runner
+[ ] 待 git commit：T020: implement M0 evaluation harness
 ```
 
 建议以后保存复盘到：

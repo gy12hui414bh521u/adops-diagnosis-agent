@@ -1,0 +1,34 @@
+{
+  "version": 1,
+  "outputs": {
+    "cpa_spike_clean": {
+      "evidence_statuses": ["sufficient"],
+      "selected_runbooks": ["cpa_spike"],
+      "allowed_action_ids": [],
+      "required_action_ids": [],
+      "report_verifier_valid": true
+    },
+    "tracking_risk": {
+      "evidence_statuses": ["data_quality_blocked"],
+      "selected_runbooks": ["tracking_health"],
+      "allowed_action_ids": [
+        "check_tracking_setup",
+        "check_conversion_mapping",
+        "do_not_execute_budget_change"
+      ],
+      "required_action_ids": [
+        "check_tracking_setup",
+        "check_conversion_mapping",
+        "do_not_execute_budget_change"
+      ],
+      "report_verifier_valid": true
+    },
+    "fallback_low_sample": {
+      "evidence_statuses": ["insufficient_data"],
+      "selected_runbooks": ["fallback"],
+      "allowed_action_ids": ["extend_observation_window"],
+      "required_action_ids": ["extend_observation_window"],
+      "report_verifier_valid": true
+    }
+  }
+}

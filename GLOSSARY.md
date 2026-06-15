@@ -1185,7 +1185,7 @@ EvidenceSelector 是给 LLM Analyst 挑当前问题相关证据的工具。
 
 意思：标准测试案例。
 
-本项目里：每个 case 有预期输出或 acceptable outputs，用于检查系统诊断是否符合要求。
+本项目里：T020 的每个 case 保存一组 runtime-visible daily metrics、窗口参数和一个 acceptable output 引用。workflow 只收到 runtime 输入，不能看到期望答案。
 
 我需要能复述：
 
@@ -1199,12 +1199,40 @@ golden case 是用来考试的标准题。
 
 意思：可接受输出集合。
 
-本项目里：有些异常不是只有一个唯一答案，所以允许多个安全、合理的输出。
+本项目里：T020 把允许的 final status、selected runbook、safe actions 和 Report Verifier 结果放在独立 JSON 中，只供 evaluator 比对，不传给 workflow 或 Runbook。
 
 我需要能复述：
 
 ```text
 acceptable outputs 是允许系统答出的合理答案范围。
+```
+
+---
+
+## Evaluation Harness / 自动评测框架
+
+意思：批量运行标准案例，并用统一检查器判断每个案例通过还是失败的程序。
+
+本项目里：T020 会运行三个 M0 golden cases，检查状态、Runbook、claim 引用、safe actions、报告校验和信息泄漏，再输出 total、passed、failed 和逐案例 failure reasons。它不重新做诊断。
+
+我需要能复述：
+
+```text
+Evaluation Harness 是自动阅卷器；workflow 答题，harness 对照标准检查。
+```
+
+---
+
+## leakage check / 信息泄漏检查
+
+意思：递归检查 runtime 输出里是否出现只属于评测答案或隐藏场景的字段。
+
+本项目里：T020 会查找 `true_conversions`、`ground_truth`、`scenario_id`、`injection_window` 等字段。发现任何一个都会让该 case 失败。
+
+我需要能复述：
+
+```text
+leakage check 检查系统输出有没有夹带考试答案。
 ```
 
 ---
