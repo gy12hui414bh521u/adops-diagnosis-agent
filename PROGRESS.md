@@ -12,8 +12,8 @@
 项目名称：AdOps Diagnosis Agent
 当前权威规格：SPEC.md（Integrated DevReady）
 当前阶段：M1.2 — Rule Governance Foundation
-当前任务：T022 已完成，等待 owner 教学验收；未进入 T023
-当前主线：M1.2 Rule Catalog Lite + Policy Engine Lite
+当前任务：T023 已完成，等待 owner 教学验收；未进入 T024
+当前主线：M1.2 Rule Governance Trigger Check
 当前原则：先做无 LLM 的、可测试的、可解释的诊断闭环；M1.2+ 不得漏进 M0；Analyst LLM 必须 template-vs-LLM 对照
 ```
 
@@ -46,10 +46,52 @@ M2：Semi-synthetic + Ablation + Ambiguity Explainer
 
 ## 2. 已完成任务
 
+### Session 2026-06-15 / T023
+
+任务：实现 Rule Governance Trigger Check
+状态：完成，等待 owner 教学验收
+所属阶段：M1.2 — Rule Governance Foundation
+对应 SPEC：RG2-full 条件触发治理
+对应 ROADMAP：T023
+
+本轮完成：
+- 实现严格、确定性的 governance trigger checker
+- 检查 active_rules_count > 20
+- 检查 weekly_rule_changes >= 3
+- 检查 safety_failures == true
+- 检查 owner_showcase_choice == true
+- 多条件触发时保留全部 triggered_reasons，并保持固定顺序
+- 严格拒绝负数、非整数和非布尔输入
+- owner showcase 单独说明为 owner 主动展示路线，不伪装成自然规模触发
+- 当前项目快照为 4 条 active rules、周内 1 次规则变更、无安全失败、owner 未选择展示路线
+- 当前判断：继续 RG1-lite，暂不进入 RG2-full
+- 未实现 Rule Registry、Rule Linter、Rule Diff 或 T024
+
+修改文件：
+- src/adops_agent/rules/governance_trigger.py
+- tests/test_governance_trigger.py
+- DECISIONS.md
+- PROGRESS.md
+- GLOSSARY.md
+- docs/session_reviews/T023_governance_trigger_review.md
+
+测试结果：
+- governance trigger：21 passed
+- policy engine regression：18 passed
+- T020 evaluator regression：12 passed
+- full suite：360 passed
+
+教学复盘：docs/session_reviews/T023_governance_trigger_review.md
+新术语：governance trigger、trigger reason、RG2-full
+新决策：ADR-015，当前继续 RG1-lite，未来条件变化时重新判断
+下一步：T024 当前未触发；本轮停止在 T024 之前
+
+---
+
 ### Session 2026-06-15 / T022
 
 任务：实现 Rule Catalog Lite + Policy Engine Lite
-状态：完成，等待 owner 教学验收
+状态：完成，owner 已验收并正式关闭
 所属阶段：M1.2 — Rule Governance Foundation
 对应 SPEC：Rule Governance RG1-lite、集中规则元数据、deterministic policy trace
 对应 ROADMAP：T022

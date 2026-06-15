@@ -444,3 +444,55 @@ M0 没跑通时加入治理/交互/LLM，会拖垮节奏；
 早期 demo 更朴素；
 但开发可控，owner 更容易理解，每一步都能验收。
 ```
+
+---
+
+## ADR-015：当前继续 RG1-lite，暂不进入 RG2-full
+
+### 日期
+
+```text
+2026-06-15
+```
+
+### 当前判断
+
+使用 T023 governance trigger 检查当前项目快照：
+
+```text
+active_rules_count = 4
+weekly_rule_changes = 1
+safety_failures = false
+owner_showcase_choice = false
+```
+
+结果：
+
+```text
+should_enter_rg2 = false
+triggered_reasons = []
+```
+
+因此当前继续使用 RG1-lite，不进入 T024 Rule Registry / Rule Linter，也不进入后续 Rule Diff。
+
+### 原因
+
+```text
+active rules 没有超过 20；
+一周内规则变更没有达到 3 次；
+没有记录到规则冲突导致的安全测试失败；
+owner 当前没有主动选择“规则治理展示型路线”。
+```
+
+### 非永久决定
+
+这不是“项目永远不做 RG2-full”。如果未来任一条件满足，应重新运行 trigger check 并重新记录决策：
+
+```text
+active_rules_count > 20；
+weekly_rule_changes >= 3；
+safety_failures == true；
+owner_showcase_choice == true。
+```
+
+owner showcase 条件表示 owner 主动选择展示路线，不等于规则规模自然增长触发。
