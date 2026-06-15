@@ -12,8 +12,8 @@
 项目名称：AdOps Diagnosis Agent
 当前权威规格：SPEC.md（Integrated DevReady）
 当前阶段：M1.2 — Rule Governance Foundation
-当前任务：T023 已完成，等待 owner 教学验收；未进入 T024
-当前主线：M1.2 Rule Governance Trigger Check
+当前任务：T023.5 里程碑复盘与 demo 准备已完成，等待 owner 验收
+当前主线：功能开发暂停；T023 已关闭，RG2-full 未触发，未进入 T024
 当前原则：先做无 LLM 的、可测试的、可解释的诊断闭环；M1.2+ 不得漏进 M0；Analyst LLM 必须 template-vs-LLM 对照
 ```
 
@@ -46,10 +46,49 @@ M2：Semi-synthetic + Ablation + Ambiguity Explainer
 
 ## 2. 已完成任务
 
+### Session 2026-06-15 / T023.5
+
+任务：准备 M0/M1/M1.2 里程碑复盘与 demo 指南
+状态：完成，等待 owner 教学验收
+所属阶段：里程碑文档与演示准备，不改变功能 ROADMAP 状态
+对应 SPEC：项目定位、M0/M1/M1.2 架构、安全边界、评测限制
+对应 ROADMAP：非功能插入任务；T023 已关闭，T024 条件未触发
+
+本轮完成：
+- 重写 README 的当前里程碑、Quickstart、测试入口和安全原则
+- 汇总 T001-T023 已完成任务和阶段能力
+- 说明 M0 端到端诊断闭环、M1 Controlled LLM Report Writer、M1.2 RG1-lite
+- 编写 test/evaluation-based demo 指南
+- 验证 M0 evaluator 的真实 Python 调用方式和 3 个 golden case 输出
+- 编写当前分层架构、EvidenceGate 与独立 Policy Engine Lite 的边界说明
+- 明确当前没有 CLI/UI、真实 LLM provider、真实广告 API 或 action execution
+- 记录 fresh editable install 需要 `setuptools`；当前已有虚拟环境可直接运行
+- 未修改任何源码、测试或配置
+- 未进入 T024
+
+修改文件：
+- README.md
+- PROGRESS.md
+- docs/MILESTONE_REVIEW_M0_M1.md
+- docs/DEMO_GUIDE.md
+- docs/ARCHITECTURE_OVERVIEW.md
+- docs/session_reviews/T023_5_milestone_review_demo_prep.md
+
+验证：
+- M0 evaluation harness：3/3 golden cases passed
+- full suite：360 passed
+
+教学复盘：docs/session_reviews/T023_5_milestone_review_demo_prep.md
+新术语：无，GLOSSARY.md 不需要更新
+新决策：无，DECISIONS.md 不需要更新
+下一步：由 owner 决定下一阶段；T024 仍未进入
+
+---
+
 ### Session 2026-06-15 / T023
 
 任务：实现 Rule Governance Trigger Check
-状态：完成，等待 owner 教学验收
+状态：完成，owner 已验收并正式关闭
 所属阶段：M1.2 — Rule Governance Foundation
 对应 SPEC：RG2-full 条件触发治理
 对应 ROADMAP：T023
