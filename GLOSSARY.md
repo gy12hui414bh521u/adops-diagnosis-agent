@@ -857,14 +857,56 @@ forbidden action 是 MVP 不能输出的真实投放操作，保护性“不执�
 
 意思：根据证据判断当前能不能下结论的入口。
 
-本项目里：M0 可以先把少量 if-else 集中在 EvidenceGate；M1.2 后逐步由 PolicyEngine 接管。
+本项目里：T019 的最小 EvidenceGate 接收 Runbook 的候选状态、runtime-visible evidence 和 claims，再调用 `rules_control.py` 的少量 M0 规则，集中产出 final `evidence_status`。Tool、Runbook 和 Report Writer 都不能直接产出最终状态。它不是 PolicyEngine，也没有 Rule Governance 能力。
 
 为什么重要：判断状态不能散落到每个 Tool 或 Prompt。
 
 我需要能复述：
 
 ```text
-EvidenceGate 是根据证据决定诊断状态的门口。
+EvidenceGate 是 M0 最终证据状态的唯一判断入口，不是完整策略引擎。
+```
+
+---
+
+## Workflow Runner / 工作流运行器
+
+意思：按固定顺序把已经存在的数据处理、诊断、报告和状态判断组件串起来。
+
+本项目里：T019 的 Workflow Runner 依次执行 blind baseline、metric calculator、anomaly detector、data quality checker、runbook 路由、Report Writer、Report Verifier 和 EvidenceGate。它不重新实现工具规则，也不使用 LLM 动态规划。
+
+我需要能复述：
+
+```text
+Workflow Runner 是固定流水线的总调度员，只编排已有组件。
+```
+
+---
+
+## final evidence_status / 最终证据状态
+
+意思：一次 M0 workflow 完成后，对当前证据是否足够、是否被数据质量阻断、是否需要人工复核的最终结构化标签。
+
+本项目里：T019 只允许 EvidenceGate / `rules_control.py` 产生 final `evidence_status`。Runbook 的 `evidence_status_candidate` 只是输入建议。当前可能结果包括 `sufficient`、`insufficient_data`、`data_quality_blocked` 和 `needs_human_review`；项目状态枚举还保留后续会使用的其他状态。
+
+我需要能复述：
+
+```text
+candidate 是 Runbook 建议，final evidence_status 是 EvidenceGate 的集中判断结果。
+```
+
+---
+
+## workflow_trace / 工作流轨迹
+
+意思：按实际执行顺序记录一次完整 workflow 经过了哪些关键步骤。
+
+本项目里：T019 的 trace 会记录 blind baseline、指标计算、异常检测、数据质量检查、runbook 路由、被选中的 runbook、报告生成、报告校验和 EvidenceGate。它用于检查编排顺序，不等于诊断证据。
+
+我需要能复述：
+
+```text
+workflow_trace 是整条流水线的执行清单；runbook_trace 只记录某个 Runbook 内部步骤。
 ```
 
 ---

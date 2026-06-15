@@ -12,7 +12,7 @@
 项目名称：AdOps Diagnosis Agent
 当前权威规格：SPEC.md（Integrated DevReady）
 当前阶段：M0 — Rules-only Core MVP
-当前任务：T018 已完成，等待 owner 教学验收；未进入 T019
+当前任务：T019 已完成，等待 owner 教学验收；未进入 T020
 当前主线：M0 Rules-only Core MVP
 当前原则：先做无 LLM 的、可测试的、可解释的诊断闭环；M1.2+ 不得漏进 M0；Analyst LLM 必须 template-vs-LLM 对照
 ```
@@ -46,10 +46,55 @@ M2：Semi-synthetic + Ablation + Ambiguity Explainer
 
 ## 2. 已完成任务
 
+### Session 2026-06-15 / T019
+
+任务：实现 M0 Workflow Runner 与最小 EvidenceGate
+状态：完成，等待 owner 教学验收
+所属阶段：M0-E Runbooks / Workflow / Evaluation
+对应 SPEC：M0 rules-only workflow、EvidenceGate、final evidence status、runtime/eval leakage firewall
+对应 ROADMAP：T019
+
+本轮完成：
+- 实现固定顺序的 M0 Workflow Runner，输入只接受 synthetic runtime daily metrics
+- 使用 blind baseline 切分 baseline/current windows
+- 调用已有 metric_calculator、anomaly_detector 和 data_quality_checker 形成路由信号
+- data-quality risk 优先进入 Tracking Health Runbook
+- CPA_SPIKE 进入 CPA Spike Runbook；无相关 alert、低样本或 unsupported 进入 Fallback Runbook
+- 调用已有 Report Writer、Report Verifier 和 Runbooks，不复制已验收工具规则
+- 实现最小 EvidenceGate，并由它集中产出 final evidence_status
+- rules_control.py 只保存少量 M0 状态规则，不实现 PolicyEngine 或 Rule Governance
+- final status 包含 candidate status、reason_code 和 supporting_evidence_ids
+- workflow_trace 记录关键步骤；递归拒绝 hidden/eval metadata
+- 不执行 action，不调用广告 API，不实现 T020 Evaluation Harness
+
+修改文件：
+- src/adops_agent/control/rules_control.py
+- src/adops_agent/control/evidence_gate.py
+- src/adops_agent/workflow.py
+- tests/test_m0_workflow.py
+- GLOSSARY.md
+- PROGRESS.md
+- docs/session_reviews/T019_m0_workflow_review.md
+
+测试命令：
+- .\my-ad-optimizer\Scripts\python.exe -m pytest tests/test_m0_workflow.py
+- .\my-ad-optimizer\Scripts\python.exe -m pytest
+
+测试结果：
+- 20 passed in 0.17s
+- 287 passed in 0.82s
+
+教学复盘：docs/session_reviews/T019_m0_workflow_review.md
+新术语：Workflow Runner、EvidenceGate、final evidence_status、workflow_trace
+新决策：无，DECISIONS.md 不需要更新
+下一步：T020 实现 M0 Evaluation Harness；本轮停止在 T020 之前
+
+---
+
 ### Session 2026-06-14 / T018
 
 任务：实现 Report Template 与 Report Verifier 基础版
-状态：完成，等待 owner 教学验收
+状态：完成，owner 已验收并正式关闭
 所属阶段：M0-E Runbooks / Workflow / Evaluation
 对应 SPEC：§5.1 Report 约束；§19.5 Report Writer / Verifier；§28 M0-Step7
 对应 ROADMAP：T018
@@ -848,17 +893,18 @@ Git commit：T001: initialize project structure
 ## 3. 当前任务
 
 ```text
-Task ID：T019
-任务名称：实现 M0 Workflow Runner
+Task ID：T020
+任务名称：实现 M0 Evaluation Harness
 所属阶段：M0-E Runbooks / Workflow / Evaluation
-状态：未开始；必须等待 owner 另行批准
+状态：未开始；必须等待 owner 验收 T019 并另行批准
 ```
 
-### T019 前置状态
+### T020 前置状态
 
 ```text
-T018 已完成 deterministic Report Template 与机械 Report Verifier。
-本轮没有实现 workflow/router、EvidenceGate 或 PolicyEngine。
+T019 已完成 M0 Workflow Runner 与最小 EvidenceGate。
+final evidence_status 只由 EvidenceGate / rules_control.py 产生。
+本轮没有实现 Evaluation Harness、PolicyEngine 或 Rule Governance。
 ```
 
 ---
@@ -871,7 +917,7 @@ T018 已完成 deterministic Report Template 与机械 Report Verifier。
 1. 阅读 SPEC.md、AGENTS.md、ROADMAP.md、PROGRESS.md、DECISIONS.md、GLOSSARY.md、SESSION_REVIEW_TEMPLATE.md。
 2. 不立刻改代码。
 3. 先向 owner 复述当前状态。
-4. 提出 T019 M0 Workflow Runner 的实施计划。
+4. 提出 T020 M0 Evaluation Harness 的实施计划。
 5. 等 owner 批准后再执行。
 ```
 
@@ -879,61 +925,59 @@ T018 已完成 deterministic Report Template 与机械 Report Verifier。
 
 ## 5. 最近一次任务记录
 
-## Session 2026-06-14 / T018
+## Session 2026-06-15 / T019
 
-任务：实现 Report Template 与 Report Verifier 基础版
+任务：实现 M0 Workflow Runner 与最小 EvidenceGate
 状态：完成
 所属阶段：M0-E
-对应 SPEC：§5.1、§19.5、§28 M0-Step7
-对应 ROADMAP：T018
+对应 SPEC：M0 workflow、EvidenceGate、final evidence status、leakage firewall
+对应 ROADMAP：T019
 
 本轮完成：
-- deterministic template 渲染已有 claims、safe actions、evidence IDs 和 trace
-- supported claim statement 原样进入摘要，不新增指标或诊断
-- fallback/unsupported 使用固定保守摘要
-- Verifier 检查 evidence、claim、action 引用
-- Verifier 拒绝强因果措辞、危险动作、final evidence_status 和 hidden metadata
-- Writer 返回前必须通过 Verifier
-- 不使用 LLM/prompt，不执行 action，不进入 T019
+- blind baseline、metric、alert、data quality 和 runbook 路由完成固定编排
+- data-quality risk 优先 Tracking Health；CPA_SPIKE 进入 CPA Spike；其余进入 Fallback
+- 复用已有 Runbook、Report Writer 和 Report Verifier，不复制工具规则
+- 最小 EvidenceGate 集中产出 final evidence_status
+- final status 可追踪到候选状态、reason_code 和 supporting evidence IDs
+- workflow_trace 记录关键调用顺序
+- 不使用 LLM，不执行 action，不实现 T020、PolicyEngine 或 Rule Governance
 
 修改文件：
-- src/adops_agent/agent/report_writer.py
-- src/adops_agent/agent/report_verifier.py
-- tests/test_report_writer.py
-- tests/test_report_verifier.py
+- src/adops_agent/control/rules_control.py
+- src/adops_agent/control/evidence_gate.py
+- src/adops_agent/workflow.py
+- tests/test_m0_workflow.py
 - GLOSSARY.md
 - PROGRESS.md
-- docs/session_reviews/T018_report_writer_verifier_review.md
+- docs/session_reviews/T019_m0_workflow_review.md
 
 测试命令：
-- .\my-ad-optimizer\Scripts\python.exe -m pytest tests/test_report_writer.py
-- .\my-ad-optimizer\Scripts\python.exe -m pytest tests/test_report_verifier.py
+- .\my-ad-optimizer\Scripts\python.exe -m pytest tests/test_m0_workflow.py
 - .\my-ad-optimizer\Scripts\python.exe -m pytest
 
 测试结果：
-- 17 passed in 0.07s
-- 27 passed in 0.09s
-- 267 passed in 0.73s
+- 20 passed in 0.17s
+- 287 passed in 0.82s
 
 教学复盘：
 - [x] 已按 SESSION_REVIEW_TEMPLATE.md 完成
 - [ ] owner 待验收理解
-- [x] 复盘已保存到 docs/session_reviews/T018_report_writer_verifier_review.md
+- [x] 复盘已保存到 docs/session_reviews/T019_m0_workflow_review.md
 
-新术语：deterministic report / Report Verifier / unsupported reference / forbidden claim
+新术语：Workflow Runner / EvidenceGate / final evidence_status / workflow_trace
 新决策：无，DECISIONS.md 未修改
 
-下一步：T019 实现 M0 Workflow Runner；本轮不进入 T019
+下一步：T020 实现 M0 Evaluation Harness；本轮不进入 T020
 
-Git commit：`T018: implement report writer and verifier`
+Git commit：`T019: implement M0 workflow runner`
 
 ---
 
 ## 6. 最近一次教学复盘状态
 
 ```text
-最近任务：T018 实现 Report Template 与 Report Verifier 基础版
-复盘状态：已保存到 docs/session_reviews/T018_report_writer_verifier_review.md
+最近任务：T019 实现 M0 Workflow Runner 与最小 EvidenceGate
+复盘状态：已保存到 docs/session_reviews/T019_m0_workflow_review.md
 ```
 
 复盘检查项：
@@ -942,10 +986,10 @@ Git commit：`T018: implement report writer and verifier`
 [x] 已按照 SESSION_REVIEW_TEMPLATE.md 完成教学复盘
 [ ] owner 待验收本轮改动
 [ ] owner 待复述本轮模块的输入/输出/作用
-[x] deterministic report / Report Verifier / unsupported reference / forbidden claim 已更新到 GLOSSARY.md
+[x] Workflow Runner / EvidenceGate / final evidence_status / workflow_trace 已更新到 GLOSSARY.md
 [x] 新设计取舍已更新到 DECISIONS.md（本轮无新决策）
 [x] 已运行测试并展示输出
-[ ] 待 git commit：T018: implement report writer and verifier
+[ ] 待 git commit：T019: implement M0 workflow runner
 ```
 
 建议以后保存复盘到：
