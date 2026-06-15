@@ -371,6 +371,66 @@ daily_ad_metrics 是系统看广告表现的主表。
 
 ---
 
+## public dataset ETL
+
+意思：把公开数据样本的原始列读取、校验、转换并汇总成项目统一数据结构的过程。
+
+本项目里：T032 只读取 owner 已放在本地的小型 CSV sample，输出 runtime-visible
+`daily_ad_metrics`。它不自动下载数据，也不注入异常或生成 ground truth。
+
+我需要能复述：
+
+```text
+public dataset ETL 是把外部样本整理成项目能读的统一日指标表。
+```
+
+---
+
+## field mapping
+
+意思：说明外部 CSV 的哪个列名对应项目里的哪个标准字段。
+
+本项目里：例如外部列 `spend` 可以映射到标准字段 `cost`，匿名 campaign 列可以
+映射到 `campaign_id`。映射只统一名称，不证明该匿名字段是真实业务 campaign。
+
+我需要能复述：
+
+```text
+field mapping 是外部列名和项目标准列名之间的对照表。
+```
+
+---
+
+## local sample
+
+意思：已经存在于本地磁盘的小型数据样本。
+
+本项目里：T032 测试使用 `tmp_path` 动态生成 local sample；ETL 不负责联网下载
+Criteo、Avazu、iPinYou 或其他大型公开数据。
+
+我需要能复述：
+
+```text
+local sample 是本地已有的小文件，不是 ETL 自动从网络下载的数据集。
+```
+
+---
+
+## aggregation / 聚合
+
+意思：把属于同一分组的多行记录合并，并对数值字段求和或计算汇总值。
+
+本项目里：T032 按 `campaign_id × date` 分组，对 impressions、clicks、cost、
+reported_conversions、revenue 求和，再计算该日的派生指标。
+
+我需要能复述：
+
+```text
+聚合就是把同一个 campaign 同一天的多行合成一行。
+```
+
+---
+
 ## schema / 数据结构契约
 
 意思：规定一张表必须有哪些字段，以及哪些字段允许在哪种场景出现。

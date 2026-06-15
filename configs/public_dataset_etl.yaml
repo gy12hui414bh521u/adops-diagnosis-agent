@@ -1,0 +1,25 @@
+version: 1
+
+dataset_name: local_public_sample
+date_format: "%Y-%m-%d"
+
+field_mapping:
+  date: event_date
+  campaign_id: campaign_proxy
+  impressions: impression_count
+  clicks: click_count
+  cost: spend
+  reported_conversions: conversion_count
+  revenue: conversion_value
+
+runtime_defaults:
+  ad_group_id: public_sample_proxy
+  ad_id: public_sample_proxy
+  creative_id: public_sample_proxy
+  audience_segment: unknown
+  device: unknown
+  geo: unknown
+  placement: unknown
+  landing_page: unknown
+  tracking_health: unknown
+  frequency: 0.0

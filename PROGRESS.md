@@ -11,10 +11,10 @@
 ```text
 项目名称：AdOps Diagnosis Agent
 当前权威规格：SPEC.md（Integrated DevReady）
-当前阶段：M1.7 — Natural Language Entry
-当前任务：T031 deterministic NL Intent Parser 已实现并通过专项测试
-当前主线：自然语言只被翻译为结构化诊断请求；Parser 未接入 workflow/router，A0 仍是 Analyst 默认主线
-当前原则：Parser 只解析、不诊断、不推荐动作；歧义必须澄清，unsupported 请求必须拒绝
+当前阶段：M2 — Semi-synthetic Data Foundation
+当前任务：T032 minimal public_dataset_etl 已实现并通过专项测试
+当前主线：只把本地公开数据小样本映射并聚合为 runtime daily_ad_metrics；尚未做异常注入或 ground truth
+当前原则：公开数据只提供代理分布与量级；runtime/eval 隔离不变，不把匿名字段解释成真实业务实体
 ```
 
 本版 关键新增：
@@ -45,6 +45,54 @@ M2：Semi-synthetic + Ablation + Ambiguity Explainer
 ---
 
 ## 2. 已完成任务
+
+### Session 2026-06-15 / T032
+
+任务：实现 minimal public_dataset_etl
+状态：完成，专项测试与全量测试通过，等待 owner 验收
+所属阶段：M2 Semi-synthetic Data Foundation
+对应 SPEC：§12 三层数据、§13.3 公开数据映射、M2-Step24
+对应 ROADMAP：T032 实现 public_dataset_etl 最小版
+
+本轮完成：
+- 新增只读取本地 CSV sample 的 `load_public_dataset_sample`
+- 使用项目已有 PyYAML 和 `yaml.safe_load`，未新增依赖
+- 新增最小 `configs/public_dataset_etl.yaml` 字段映射配置
+- 配置将不同 CSV 列名映射到 date/campaign_id/impressions/clicks/cost/reported_conversions/revenue
+- 按 campaign_id × date 聚合多个 source rows
+- 输出 deterministic `list[dict]`，并按 date/campaign_id 排序
+- 聚合后填充 T003 runtime schema 所需代理维度与 CTR/CPC/CVR/CPA/ROAS
+- 分母为零时派生 metric 返回 None
+- 每个输出 row 使用 T003 `build_runtime_metrics_row` 做 strict runtime schema 校验
+- 输出不包含 true_conversions、ground truth、scenario_id、injection_window 或其他 hidden/eval metadata
+- 对不存在路径、空文件、header-only、缺列、非法日期、非法/负数/非整数数值给出清晰错误
+- 拒绝 clicks > impressions、reported_conversions > clicks 的聚合结果
+- 测试全部使用 tmp_path 动态创建小 CSV/YAML fixture
+- 默认配置也通过真实 ETL 执行路径测试
+- 不自动下载 Criteo/Avazu/iPinYou，不提交大型数据文件
+- 不把匿名 campaign/维度代理字段表述为真实业务实体
+- 未实现异常注入、semi-synthetic ground truth 或 T033
+- 未修改 workflow、Analyst、tools、runbooks、EvidenceGate、Policy Engine 或 configs/rules
+- 未进入 T024、T025、T033 或后续任务
+
+修改文件：
+- src/adops_agent/data/public_dataset_etl.py
+- configs/public_dataset_etl.yaml
+- tests/test_public_dataset_etl.py
+- PROGRESS.md
+- docs/session_reviews/T032_public_dataset_etl_review.md
+- GLOSSARY.md
+
+验证：
+- public dataset ETL focused tests：16 passed
+- full suite：523 passed in 2.05s
+
+教学复盘：docs/session_reviews/T032_public_dataset_etl_review.md
+新术语：GLOSSARY.md 新增 public dataset ETL、field mapping、local sample、aggregation
+新决策：无，DECISIONS.md 未修改
+下一步：停止并等待 owner 验收；不自动进入 T033
+
+---
 
 ### Session 2026-06-15 / T031
 
