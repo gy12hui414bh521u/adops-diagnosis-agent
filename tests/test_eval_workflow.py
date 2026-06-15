@@ -222,4 +222,6 @@ def test_evaluation_does_not_add_governance_llm_or_persistence():
     assert "prompt" not in sources
     assert "sqlite" not in sources
     assert "requests" not in sources
-    assert not (project_root / "configs" / "rules").exists()
+    assert "adops_agent.rules" not in sources
+    assert (project_root / "configs" / "rules").is_dir()
+    assert (project_root / "src" / "adops_agent" / "rules" / "policy_engine.py").is_file()

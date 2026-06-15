@@ -218,11 +218,17 @@ def test_output_is_structured_deterministic_and_not_policy():
     assert FORBIDDEN_OUTPUT_FIELDS.isdisjoint(first)
 
 
-def test_rules_use_simple_config_without_rule_governance_directory():
+def test_reliability_uses_simple_config_without_policy_engine_dependency():
     project_root = Path(__file__).resolve().parents[1]
+    source = (
+        project_root / "src" / "adops_agent" / "tools" / "reliability_scorer.py"
+    ).read_text(encoding="utf-8").lower()
 
     assert (project_root / "configs" / "evidence_rules.yaml").is_file()
-    assert not (project_root / "configs" / "rules").exists()
+    assert "configs/rules" not in source
+    assert "policy_engine" not in source
+    assert "rule_loader" not in source
+    assert "adops_agent.rules" not in source
 
 
 def test_hidden_metadata_is_not_needed_or_read():

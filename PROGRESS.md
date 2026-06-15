@@ -11,9 +11,9 @@
 ```text
 项目名称：AdOps Diagnosis Agent
 当前权威规格：SPEC.md（Integrated DevReady）
-当前阶段：M1 — Controlled LLM Report Writer
-当前任务：T021 已完成，等待 owner 教学验收；未进入 T022
-当前主线：M1 Controlled LLM Report Writer
+当前阶段：M1.2 — Rule Governance Foundation
+当前任务：T022 已完成，等待 owner 教学验收；未进入 T023
+当前主线：M1.2 Rule Catalog Lite + Policy Engine Lite
 当前原则：先做无 LLM 的、可测试的、可解释的诊断闭环；M1.2+ 不得漏进 M0；Analyst LLM 必须 template-vs-LLM 对照
 ```
 
@@ -46,10 +46,61 @@ M2：Semi-synthetic + Ablation + Ambiguity Explainer
 
 ## 2. 已完成任务
 
+### Session 2026-06-15 / T022
+
+任务：实现 Rule Catalog Lite + Policy Engine Lite
+状态：完成，等待 owner 教学验收
+所属阶段：M1.2 — Rule Governance Foundation
+对应 SPEC：Rule Governance RG1-lite、集中规则元数据、deterministic policy trace
+对应 ROADMAP：T022
+
+本轮完成：
+- 新增 evidence status 与 action relevance 两个 RG1-lite YAML rule catalog
+- 每条规则包含稳定 `rule_id`、owner、version、priority、description、required_tests
+- 实现严格 rule loader，拒绝重复 ID、缺字段、非法 metadata、非法状态和非 allowlist action
+- 按 priority 降序、rule_id 升序确定性排序
+- 实现独立 Policy Engine Lite，输出 policy_status、allowed_actions、blocked_actions、matched_rule_ids、policy_trace
+- tracking/data-quality risk 阻断预算/竞价类危险动作
+- low sample / insufficient data 降级为保守状态
+- action relevance 只过滤输入中的已有 safe actions，不生成新 action
+- 递归拒绝 hidden/eval metadata
+- 未接入 T019 workflow，EvidenceGate 仍是 final evidence_status 唯一入口
+- 更新三个旧回归测试：不再禁止已获准的 `configs/rules/`，改为验证 M0 与 T022 模块隔离
+- 未实现 Rule Registry、Rule Linter、Rule Diff 或 governance trigger
+
+修改文件：
+- configs/rules/evidence_status_rules.yaml
+- configs/rules/action_relevance_rules.yaml
+- src/adops_agent/rules/rule_loader.py
+- src/adops_agent/rules/policy_engine.py
+- tests/test_rule_loader.py
+- tests/test_policy_engine.py
+- tests/test_eval_workflow.py
+- tests/test_m0_workflow.py
+- tests/test_reliability_scorer.py
+- GLOSSARY.md
+- PROGRESS.md
+- docs/session_reviews/T022_rule_catalog_policy_engine_review.md
+
+测试结果：
+- rule_loader：11 passed
+- policy_engine：18 passed
+- T020 evaluator：12 passed，golden cases 3/3 通过
+- M0 workflow：20 passed
+- reliability scorer：10 passed
+- full suite：339 passed
+
+教学复盘：docs/session_reviews/T022_rule_catalog_policy_engine_review.md
+新术语：Rule Catalog Lite、Policy Engine Lite、rule_id、policy_trace
+新决策：无，DECISIONS.md 不需要更新
+下一步：T023 Rule Governance Trigger Check；本轮停止在 T023 之前
+
+---
+
 ### Session 2026-06-15 / T021
 
 任务：实现 Controlled LLM Report Writer
-状态：完成，等待 owner 教学验收
+状态：完成，owner 已验收并正式关闭
 所属阶段：M1 — Controlled LLM Report Writer
 对应 SPEC：M1 constrained report writer、schema、Report Verifier、bounded retry、deterministic fallback
 对应 ROADMAP：T021

@@ -1,0 +1,52 @@
+version: 1
+
+evidence_status_rules:
+  - rule_id: dq_tracking_blocks_budget_v1
+    owner: diagnosis_core
+    version: 1
+    priority: 100
+    description: Data-quality risk blocks budget-related decisions.
+    required_tests:
+      - test_tracking_risk_blocks_budget_actions
+      - test_matching_order_and_trace_are_deterministic
+    when:
+      any:
+        - field: candidate_status
+          equals: data_quality_blocked
+        - field: data_quality_status
+          equals: suspicious
+    output:
+      policy_status: data_quality_blocked
+      blocked_actions:
+        - pause_campaign
+        - increase_budget
+        - decrease_budget
+        - change_bid
+        - change_bid_strategy
+        - turn_off_ads
+      effect: tracking_risk_blocks_budget_actions
+
+  - rule_id: sample_low_requires_more_data_v1
+    owner: diagnosis_core
+    version: 1
+    priority: 90
+    description: Low sample or insufficient data requires conservative status.
+    required_tests:
+      - test_low_sample_returns_insufficient_data_with_trace
+      - test_matching_order_and_trace_are_deterministic
+    when:
+      any:
+        - field: candidate_status
+          equals: insufficient_data
+        - field: sample_size_status
+          equals: low
+    output:
+      policy_status: insufficient_data
+      blocked_actions:
+        - pause_campaign
+        - increase_budget
+        - decrease_budget
+        - change_bid
+        - change_bid_strategy
+        - turn_off_ads
+      effect: low_sample_requires_observation

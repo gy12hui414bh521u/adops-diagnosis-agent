@@ -1,0 +1,38 @@
+version: 1
+
+action_relevance_rules:
+  - rule_id: tracking_safe_actions_only_v1
+    owner: diagnosis_core
+    version: 1
+    priority: 100
+    description: Keep only existing tracking checks and budget protection.
+    required_tests:
+      - test_tracking_risk_blocks_budget_actions
+      - test_action_rules_filter_only_and_do_not_generate_actions
+    when:
+      field: policy_status
+      equals: data_quality_blocked
+    output:
+      allowed_action_ids:
+        - check_tracking_setup
+        - check_conversion_mapping
+        - do_not_execute_budget_change
+      effect: filter_to_tracking_safety_actions
+
+  - rule_id: insufficient_data_observation_only_v1
+    owner: diagnosis_core
+    version: 1
+    priority: 90
+    description: Keep only existing observation or human-review actions.
+    required_tests:
+      - test_low_sample_returns_insufficient_data_with_trace
+      - test_action_rules_filter_only_and_do_not_generate_actions
+    when:
+      field: policy_status
+      equals: insufficient_data
+    output:
+      allowed_action_ids:
+        - extend_observation_window
+        - escalate_to_human_review
+        - do_not_execute_budget_change
+      effect: filter_to_observation_actions

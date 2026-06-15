@@ -1057,6 +1057,38 @@ Rule Catalog 就是项目规则清单。
 
 ---
 
+## Rule Catalog Lite
+
+意思：轻量规则目录。
+
+本项目里：T022 只建立少量 RG1-lite YAML 规则。每条规则带有 `rule_id`、owner、version、priority、description 和 required_tests，但没有 Rule Registry、Rule Linter 或 Rule Diff。
+
+为什么重要：先把少量稳定规则集中、验证和追踪，不提前建设完整规则平台。
+
+我需要能复述：
+
+```text
+Rule Catalog Lite 是带基本身份和测试信息的小型规则清单，不是完整治理平台。
+```
+
+---
+
+## rule_id
+
+意思：一条规则稳定、唯一的标识符。
+
+本项目里：loader 用 `rule_id` 拒绝重复规则，Policy Engine Lite 用它生成 `matched_rule_ids` 和 `policy_trace`。
+
+为什么重要：规则改名、调优先级或排查结果时，仍能准确知道是哪条规则参与了判断。
+
+我需要能复述：
+
+```text
+rule_id 是规则的固定身份证。
+```
+
+---
+
 ## Rule Registry
 
 意思：规则登记表。
@@ -1093,7 +1125,7 @@ Rule Linter 是检查规则有没有写错的工具。
 
 意思：策略引擎。
 
-本项目里：统一合并规则命中，输出 evidence_status、confidence、allowed_actions、blocked_actions、matched_rule_ids。
+本项目未来完整形态里：统一合并规则命中，输出最终状态和动作边界。完整 PolicyEngine 是否建设，要先经过 T023 governance trigger。
 
 为什么重要：最终诊断状态和动作策略必须有一个统一出口。
 
@@ -1101,6 +1133,38 @@ Rule Linter 是检查规则有没有写错的工具。
 
 ```text
 PolicyEngine 是最终拍板诊断状态和动作边界的规则系统。
+```
+
+---
+
+## Policy Engine Lite
+
+意思：轻量、独立的规则执行器。
+
+本项目里：T022 根据 runtime-visible summary 匹配少量规则，输出 `policy_status`、allowed_actions、blocked_actions、matched_rule_ids 和 policy_trace。它没有接入 T019 workflow，也不替代 EvidenceGate，因此它的 `policy_status` 不是当前 workflow 的 final `evidence_status`。
+
+为什么重要：可以先验证规则集中化和动作过滤是否可追踪，同时不改变已验收的 M0 闭环。
+
+我需要能复述：
+
+```text
+Policy Engine Lite 是独立试运行的规则判断器；当前 workflow 最终状态仍只由 EvidenceGate 产生。
+```
+
+---
+
+## policy_trace
+
+意思：策略匹配过程的确定性记录。
+
+本项目里：按 priority 和 rule_id 排序记录规则是否命中、为什么命中、对状态或动作产生了什么影响。
+
+为什么重要：相同输入必须得到相同顺序和结果，owner 也能追查某个 policy_status 或 blocked action 从哪里来。
+
+我需要能复述：
+
+```text
+policy_trace 是 Policy Engine Lite 的逐步判断记录。
 ```
 
 ---

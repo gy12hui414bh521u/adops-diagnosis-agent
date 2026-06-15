@@ -294,4 +294,6 @@ def test_no_policy_engine_rule_governance_or_action_execution_dependencies():
     assert "openai" not in sources
     assert "prompt" not in sources
     assert "requests" not in sources
-    assert not (project_root / "configs" / "rules").exists()
+    assert "adops_agent.rules" not in sources
+    assert (project_root / "configs" / "rules").is_dir()
+    assert (project_root / "src" / "adops_agent" / "rules" / "policy_engine.py").is_file()
