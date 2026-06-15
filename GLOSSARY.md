@@ -1359,6 +1359,82 @@ NL Intent Parser 只翻译用户请求，不负责诊断。
 
 ---
 
+## segment_filter
+
+意思：用户明确指定要查看的数据子集。
+
+本项目里：T031 只支持简单过滤，例如 `{"device": "mobile"}`、
+`{"device": "desktop"}` 或显式 `campaign_id`。它只是解析结果，不代表已经查询或
+诊断该 segment。
+
+我需要能复述：
+
+```text
+segment_filter 记录用户想看哪一部分数据，不是 segment 诊断结论。
+```
+
+---
+
+## time_window
+
+意思：用户希望诊断覆盖的时间范围。
+
+本项目里：T031 只支持最近 1、3、7、14 天和 `unspecified`。Parser 只记录这个
+请求，不负责选择 blind baseline，也不会直接读取数据。
+
+我需要能复述：
+
+```text
+time_window 是用户请求的时间范围，不是 baseline window。
+```
+
+---
+
+## needs_clarification
+
+意思：当前自然语言请求是否需要用户补充信息后才能安全解析。
+
+本项目里：多个 metric、metric 方向不明、mobile/desktop 冲突或不支持的时间范围
+都会设置 `needs_clarification=true`，Parser 不会强行猜测。
+
+我需要能复述：
+
+```text
+needs_clarification=true 表示 Parser 看不准，必须先问清楚。
+```
+
+---
+
+## unsupported_reason
+
+意思：Parser 拒绝当前请求时给出的机械原因。
+
+本项目里：例如请求调预算、暂停 campaign、生成创意，或没有出现受支持的诊断
+metric。它解释“为什么不能解析”，不是诊断结论。
+
+我需要能复述：
+
+```text
+unsupported_reason 解释请求为什么不在 Parser 支持范围内。
+```
+
+---
+
+## parser confidence
+
+意思：Parser 对自己是否清楚识别出用户意图的确定程度。
+
+本项目里：它不是 diagnosis confidence，也不说明 CPA/Tracking 判断正确。T031 的
+明确单一意图返回 `1.0`，歧义或 unsupported 返回 `0.0`。
+
+我需要能复述：
+
+```text
+parser confidence 只评价“听懂请求没有”，不评价诊断是否正确。
+```
+
+---
+
 ## Ambiguity Explainer
 
 意思：冲突证据解释器。

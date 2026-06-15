@@ -1,4 +1,4 @@
-"""Typed contracts for future Diagnosis Q&A and Investigation Planner work."""
+"""Typed contracts for bounded Analyst-layer inputs and outputs."""
 
 from typing import Any, Literal, TypedDict
 
@@ -8,6 +8,41 @@ Answerability = Literal[
     "partially_answerable",
     "unanswerable",
 ]
+DiagnosisIntent = Literal[
+    "diagnose_cpa_spike",
+    "diagnose_cvr_drop",
+    "diagnose_ctr_drop",
+    "diagnose_roas_drop",
+    "diagnose_tracking_issue",
+    "unsupported",
+]
+IntentMetric = Literal["CPA", "CVR", "CTR", "ROAS", "tracking"]
+IntentTimeWindow = Literal[
+    "last_1_day",
+    "last_3_days",
+    "last_7_days",
+    "last_14_days",
+    "unspecified",
+]
+
+
+class IntentParserInput(TypedDict):
+    """Natural-language request supplied to the deterministic parser."""
+
+    user_query: str
+
+
+class IntentParserOutput(TypedDict):
+    """Structured request that contains no diagnosis result or action."""
+
+    intent: DiagnosisIntent
+    metric: IntentMetric | None
+    segment_filter: dict[str, str]
+    time_window: IntentTimeWindow
+    candidate_runbook: str | None
+    confidence: float
+    needs_clarification: bool
+    unsupported_reason: str | None
 
 
 class DiagnosisQAInput(TypedDict):

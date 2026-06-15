@@ -11,10 +11,10 @@
 ```text
 项目名称：AdOps Diagnosis Agent
 当前权威规格：SPEC.md（Integrated DevReady）
-当前阶段：M1.5 — Analyst Layer foundation
-当前任务：T030 Analyst Template-vs-LLM Evaluation 已实现，评估建议 keep_A0
-当前主线：A0 template 继续作为 Analyst 默认主线；A1 保留为受控实验实现；未进入 T031
-当前原则：LLM 必须通过安全不退化且有明确收益的对照评估才能进入主线；mock pilot 不等同于真实模型质量证明
+当前阶段：M1.7 — Natural Language Entry
+当前任务：T031 deterministic NL Intent Parser 已实现并通过专项测试
+当前主线：自然语言只被翻译为结构化诊断请求；Parser 未接入 workflow/router，A0 仍是 Analyst 默认主线
+当前原则：Parser 只解析、不诊断、不推荐动作；歧义必须澄清，unsupported 请求必须拒绝
 ```
 
 本版 关键新增：
@@ -45,6 +45,51 @@ M2：Semi-synthetic + Ablation + Ambiguity Explainer
 ---
 
 ## 2. 已完成任务
+
+### Session 2026-06-15 / T031
+
+任务：实现 deterministic NL Intent Parser
+状态：完成，专项测试与全量测试通过，等待 owner 验收
+所属阶段：M1.7 Natural Language Entry
+对应 SPEC：§6.2.5 自然语言入口链路、§7.2 M1.7、§8.7、§18A.3
+对应 ROADMAP：T031 实现 NL Intent Parser
+
+本轮完成：
+- 在 `analyst_schemas.py` 定义 IntentParserInput / IntentParserOutput 及受限枚举
+- 实现纯 deterministic parser，不调用 LLM、DeepSeek、网络或 provider adapter
+- 支持 diagnose_cpa_spike / diagnose_cvr_drop / diagnose_ctr_drop / diagnose_roas_drop / diagnose_tracking_issue
+- 输出 metric、segment_filter、time_window、candidate_runbook、parser confidence、needs_clarification 和 unsupported_reason
+- 支持 mobile/desktop 与显式 campaign_id segment
+- 支持 last 1/3/7/14 days、今天和中文最近/过去 N 天
+- 单一明确意图才返回 confidence=1.0；多指标、方向不明、segment 冲突或不支持时间窗口要求澄清
+- budget/bid change、pause/turn-off、creative generation 和非诊断请求优先拒绝
+- candidate_runbook 只作为候选字符串，不调用或规划 runbook
+- 输出严格不含 root_cause、confirmed_cause、evidence_status、action_ids、claims、evidence 或 safe_actions
+- 非字符串输入在读取任何结构化 metadata 前拒绝
+- 修正短词边界，避免把 CPC 中的 `pc` 误识别为 desktop
+- 覆盖 46 个 focused test cases，包括中英文表达、歧义、unsupported、安全字段和确定性
+- 未接入 workflow/router，未执行诊断或 action
+- 未修改 control、tools、runbooks、EvidenceGate、Policy Engine、reports 或 configs
+- 未进入 T024、T025、T032 或后续任务
+
+修改文件：
+- src/adops_agent/analyst/intent_parser.py
+- src/adops_agent/analyst/analyst_schemas.py
+- tests/test_intent_parser.py
+- PROGRESS.md
+- docs/session_reviews/T031_intent_parser_review.md
+- GLOSSARY.md
+
+验证：
+- NL Intent Parser focused tests：46 passed
+- full suite：507 passed in 1.79s
+
+教学复盘：docs/session_reviews/T031_intent_parser_review.md
+新术语：GLOSSARY.md 补充 segment_filter、time_window、needs_clarification、unsupported_reason、parser confidence
+新决策：无，DECISIONS.md 未修改
+下一步：停止并等待 owner 验收；不自动进入 T032
+
+---
 
 ### Session 2026-06-15 / T030
 
