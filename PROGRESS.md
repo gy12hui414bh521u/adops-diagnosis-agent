@@ -12,7 +12,7 @@
 项目名称：AdOps Diagnosis Agent
 当前权威规格：SPEC.md（Integrated DevReady）
 当前阶段：M1.2 — Rule Governance Foundation
-当前任务：T023.7 pre-demo setup 与安装可靠性文档修补已完成，等待 owner 验收
+当前任务：T023.8 optional controlled DeepSeek adapter 实现中
 当前主线：功能开发暂停；T023 已关闭，RG2-full 未触发，未进入 T024 或 T026
 当前原则：先做无 LLM 的、可测试的、可解释的诊断闭环；M1.2+ 不得漏进 M0；Analyst LLM 必须 template-vs-LLM 对照
 ```
@@ -46,10 +46,55 @@ M2：Semi-synthetic + Ablation + Ambiguity Explainer
 
 ## 2. 已完成任务
 
+### Session 2026-06-15 / T023.8
+
+任务：为 T021 Controlled LLM Report Writer 增加可选 DeepSeek-compatible provider adapter
+状态：实现与测试完成，等待提交和 owner 验收
+所属阶段：M1 Controlled LLM Report Writer 的可选 provider 边界
+对应 SPEC：LLM 只负责受控报告渲染，不计算指标、不修改诊断、状态、claim 或 action
+对应 ROADMAP：非功能主线插入任务；不进入 T024 或 T026
+
+本轮完成：
+- 新增独立 `agent/providers` package
+- 实现符合 T021 `LLMClient` callable contract 的 `DeepSeekAdapter`
+- base URL、model、timeout 和 transport 可注入
+- API key 可显式传入或从 `DEEPSEEK_API_KEY` 读取
+- 可选读取 `DEEPSEEK_BASE_URL` 与 `DEEPSEEK_MODEL`
+- 不读取 `.env`，不硬编码 credentials
+- 默认 transport 使用 Python 标准库，不新增依赖
+- 测试全部注入 fake transport，不发送真实网络请求
+- 缺少 API key 时在 transport 调用前清晰失败
+- 只解析 provider `message.content`，不理解业务含义
+- adapter/provider 错误使用 `ValueError` 安全边界进入 T021 retry/fallback
+- 未修改 T021 schema、Report Verifier、source consistency、retry 或 fallback
+- 未修改 workflow、EvidenceGate、Policy Engine、tools、runbooks、evidence 或 configs
+- 文档明确默认 demo/tests 不需要 API key，真实调用可能产生费用
+- 未进入 T024 或 T026
+
+修改文件：
+- src/adops_agent/agent/providers/__init__.py
+- src/adops_agent/agent/providers/deepseek_adapter.py
+- tests/test_deepseek_adapter.py
+- README.md
+- docs/DEMO_GUIDE.md
+- PROGRESS.md
+- docs/session_reviews/T023_8_deepseek_adapter_review.md
+
+验证：
+- DeepSeek adapter focused tests：15 passed
+- full suite：375 passed in 1.35s
+
+教学复盘：docs/session_reviews/T023_8_deepseek_adapter_review.md
+新术语：暂无必要，GLOSSARY.md 不更新
+新决策：无，DECISIONS.md 不更新
+下一步：本轮完成后停止，不进入任何下一任务
+
+---
+
 ### Session 2026-06-15 / T023.7
 
 任务：改进 pre-demo setup 与安装可靠性说明
-状态：完成，等待 owner 教学验收
+状态：完成，已提交；后续进入 T023.8 optional provider adapter
 所属阶段：里程碑演示准备，不改变系统行为或功能 ROADMAP 状态
 对应 SPEC：可测试、可解释、范围受控的工程交付原则
 对应 ROADMAP：非功能插入任务；T024 和 T026 均未进入

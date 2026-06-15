@@ -107,6 +107,50 @@ reinstall or CLI command is required.
 
 The harness is an auto-grader. Workflow inputs contain runtime-visible metrics; expected outputs are loaded separately by the evaluator and are not passed into the workflow.
 
+## Optional DeepSeek Provider Demo
+
+The default demo does not use DeepSeek, does not need an API key, and does not
+make network calls. T021 remains fully testable with fake clients.
+
+`DeepSeekAdapter` is an optional callable that can be injected into
+`write_controlled_llm_report`. It only:
+
+1. serializes the existing controlled prompt;
+2. sends a DeepSeek-compatible chat-completions request;
+3. returns the provider's message content to T021.
+
+It does not validate or approve the report itself. T021 still performs:
+
+```text
+provider content
+  -> strict report schema
+  -> Report Verifier
+  -> source-consistency checks
+  -> bounded retry
+  -> deterministic fallback on failure
+```
+
+For a separately approved real-call demonstration:
+
+```powershell
+$env:DEEPSEEK_API_KEY = "<your-key>"
+$env:DEEPSEEK_BASE_URL = "https://api.deepseek.com"  # optional
+$env:DEEPSEEK_MODEL = "deepseek-chat"                # optional
+```
+
+The adapter reads these process environment variables only. It does not read a
+`.env` file or hardcode credentials. Missing `DEEPSEEK_API_KEY` fails before
+any request is attempted.
+
+Real provider calls may incur cost and can fail because of network, quota,
+authentication, model availability, or provider response changes. Do not make
+a real provider call during the standard demo unless it was explicitly planned
+and approved. A provider failure falls back to the deterministic report when
+the adapter is used through T021.
+
+The LLM remains a rendering layer. It cannot change diagnosis, evidence,
+claims, safe actions, or final `evidence_status`.
+
 ## Explain the Three Golden Cases
 
 ### 1. CPA_SPIKE

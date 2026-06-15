@@ -64,6 +64,27 @@ before presenting.
 
 The current demo is test/evaluation based. There is no project CLI or UI yet.
 
+## Optional DeepSeek Adapter
+
+The project includes an optional DeepSeek-compatible callable for T021's
+Controlled LLM Report Writer. Default tests and the standard demo do not need
+an API key and do not make real provider calls.
+
+For an explicitly approved real call, configure environment variables in the
+current PowerShell session:
+
+```powershell
+$env:DEEPSEEK_API_KEY = "<your-key>"
+$env:DEEPSEEK_BASE_URL = "https://api.deepseek.com"  # optional
+$env:DEEPSEEK_MODEL = "deepseek-chat"                # optional
+```
+
+The adapter does not read `.env` files. Real calls may incur provider charges.
+It is only a transport callable: returned content still passes through T021's
+schema validation, Report Verifier, bounded retry, and deterministic fallback.
+The LLM cannot change diagnosis, evidence, claims, actions, or final
+`evidence_status`.
+
 ## Documentation
 
 - [Milestone review](docs/MILESTONE_REVIEW_M0_M1.md)
