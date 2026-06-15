@@ -12,8 +12,8 @@
 项目名称：AdOps Diagnosis Agent
 当前权威规格：SPEC.md（Integrated DevReady）
 当前阶段：M1.2 — Rule Governance Foundation
-当前任务：T023.5 里程碑复盘与 demo 准备已完成，等待 owner 验收
-当前主线：功能开发暂停；T023 已关闭，RG2-full 未触发，未进入 T024
+当前任务：T023.6 demo 演练与展示检查已完成，等待 owner 验收
+当前主线：功能开发暂停；T023 已关闭，RG2-full 未触发，未进入 T024 或 T026
 当前原则：先做无 LLM 的、可测试的、可解释的诊断闭环；M1.2+ 不得漏进 M0；Analyst LLM 必须 template-vs-LLM 对照
 ```
 
@@ -46,10 +46,50 @@ M2：Semi-synthetic + Ablation + Ambiguity Explainer
 
 ## 2. 已完成任务
 
+### Session 2026-06-15 / T023.6
+
+任务：演练当前 demo 并检查 reviewer/interviewer 展示流程
+状态：完成，等待 owner 教学验收
+所属阶段：里程碑演示验证，不改变功能 ROADMAP 状态
+对应 SPEC：rules-first、runtime/eval separation、evidence-grounded、安全动作和受控 LLM 边界
+对应 ROADMAP：非功能插入任务；T024 和 T026 均未进入
+
+本轮完成：
+- 重新阅读治理文件、README、Demo Guide、Architecture Overview 和 Milestone Review
+- 确认现有虚拟环境路径、Python 版本和 editable package
+- 原样运行 Demo Guide 的 full suite、evaluation harness 和可选三案例摘要
+- 确认 3 个 golden case 的 runbook、final status、safe actions 和 report verifier 结果
+- 尝试 documented editable install，记录 build dependency 安装超时风险
+- 编写 3 分钟和 7 分钟 demo script
+- 汇总 screen-sharing 展示顺序、禁止表述和面试 talking points
+- 记录当前无 CLI、无真实广告 API、无真实 LLM provider、golden cases 非统计评测
+- 只记录现有文档问题，没有修改 README 或已发布 milestone docs
+- 未修改源码、测试、配置、SPEC、ROADMAP 或 DECISIONS
+- 未进入 T024 或 T026
+
+修改文件：
+- docs/DEMO_REHEARSAL_REPORT.md
+- PROGRESS.md
+- docs/session_reviews/T023_6_demo_rehearsal_review.md
+
+验证：
+- full suite：360 passed
+- M0 evaluation harness：3/3 golden cases passed
+- optional case summary：3/3 outputs matched Demo Guide
+- existing virtual environment：可运行；editable package 可导入
+- editable install rehearsal：build dependency 阶段超时，已作为 setup 风险记录
+
+教学复盘：docs/session_reviews/T023_6_demo_rehearsal_review.md
+新术语：无，GLOSSARY.md 不需要更新
+新决策：无，DECISIONS.md 不需要更新
+下一步：由 owner 决定是否单独批准 docs patch、CLI demo、更多 golden cases 或未来 DeepSeek adapter
+
+---
+
 ### Session 2026-06-15 / T023.5
 
 任务：准备 M0/M1/M1.2 里程碑复盘与 demo 指南
-状态：完成，等待 owner 教学验收
+状态：完成，已提交；后续已进入 T023.6 演练
 所属阶段：里程碑文档与演示准备，不改变功能 ROADMAP 状态
 对应 SPEC：项目定位、M0/M1/M1.2 架构、安全边界、评测限制
 对应 ROADMAP：非功能插入任务；T023 已关闭，T024 条件未触发
