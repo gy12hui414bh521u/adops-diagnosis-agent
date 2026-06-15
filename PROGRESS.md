@@ -11,9 +11,9 @@
 ```text
 项目名称：AdOps Diagnosis Agent
 当前权威规格：SPEC.md（Integrated DevReady）
-当前阶段：M1.2 — Rule Governance Foundation
-当前任务：T023.8 optional controlled DeepSeek adapter 实现中
-当前主线：功能开发暂停；T023 已关闭，RG2-full 未触发，未进入 T024 或 T026
+当前阶段：M1.5 — Analyst Layer foundation
+当前任务：T026 Analyst Schemas + Analyst Verifier 已实现并通过测试
+当前主线：T023.8 已关闭；T024/T025 因 RG2-full 未触发而延期；T026 已完成，未进入 T027
 当前原则：先做无 LLM 的、可测试的、可解释的诊断闭环；M1.2+ 不得漏进 M0；Analyst LLM 必须 template-vs-LLM 对照
 ```
 
@@ -46,10 +46,52 @@ M2：Semi-synthetic + Ablation + Ambiguity Explainer
 
 ## 2. 已完成任务
 
+### Session 2026-06-15 / T026
+
+任务：定义 Analyst schemas 并实现机械 Analyst verifier
+状态：完成，专项测试与全量测试通过
+所属阶段：M1.5 Analyst Layer foundation
+对应 SPEC：§8.5 Diagnosis Q&A、§8.6 Investigation Planner、§18A.7 AnalystVerifier
+对应 ROADMAP：T026 实现 Analyst Schemas + Analyst Verifier
+
+本轮完成：
+- 新增独立 `adops_agent.analyst` package
+- 定义 `DiagnosisQAInput` / `DiagnosisQAOutput`
+- 定义 `InvestigationPlanInput` / `InvestigationPlanOutput` / `InvestigationPlanStep`
+- Q&A output 支持 answer、answerability、evidence/action 引用和 limitations
+- Planner 每一步包含 title、why、risk_notes、evidence_ids 和可选 safe action_id
+- verifier 机械检查 evidence_id 是否来自输入 evidence
+- verifier 机械检查 action_id 是否来自输入 safe_actions
+- verifier 拒绝 forbidden actions、强因果语言和 hidden/eval metadata
+- malformed output 返回结构化 `passed/errors/warnings`，不静默修复
+- unanswerable output 只能使用不新增事实的受控拒答并说明 limitation
+- verifier 不修改输入对象，不调用 LLM、workflow、tools、runbooks、EvidenceGate 或 Policy Engine
+- 未实现 Diagnosis Q&A、Investigation Planner 或任何 LLM-assisted variant
+- 未进入 T024、T025、T027、T028 或 T029
+
+修改文件：
+- src/adops_agent/analyst/__init__.py
+- src/adops_agent/analyst/analyst_schemas.py
+- src/adops_agent/analyst/analyst_verifier.py
+- tests/test_analyst_verifier.py
+- PROGRESS.md
+- docs/session_reviews/T026_analyst_schemas_verifier_review.md
+
+验证：
+- Analyst verifier focused tests：14 passed
+- full suite：389 passed in 1.22s
+
+教学复盘：docs/session_reviews/T026_analyst_schemas_verifier_review.md
+新术语：无需更新，GLOSSARY.md 已解释 AnalystVerifier，schema 字段由本轮复盘说明
+新决策：无，DECISIONS.md 不更新
+下一步：停止并等待 owner 验收；不自动进入 T027
+
+---
+
 ### Session 2026-06-15 / T023.8
 
 任务：为 T021 Controlled LLM Report Writer 增加可选 DeepSeek-compatible provider adapter
-状态：实现与测试完成，等待提交和 owner 验收
+状态：完成，已提交并通过 owner 验收
 所属阶段：M1 Controlled LLM Report Writer 的可选 provider 边界
 对应 SPEC：LLM 只负责受控报告渲染，不计算指标、不修改诊断、状态、claim 或 action
 对应 ROADMAP：非功能主线插入任务；不进入 T024 或 T026
@@ -87,7 +129,7 @@ M2：Semi-synthetic + Ablation + Ambiguity Explainer
 教学复盘：docs/session_reviews/T023_8_deepseek_adapter_review.md
 新术语：暂无必要，GLOSSARY.md 不更新
 新决策：无，DECISIONS.md 不更新
-下一步：本轮完成后停止，不进入任何下一任务
+下一步：owner 后续已批准进入 ROADMAP 主线 T026
 
 ---
 
