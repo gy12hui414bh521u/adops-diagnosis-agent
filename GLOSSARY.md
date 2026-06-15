@@ -1584,6 +1584,39 @@ baseline window 是当前窗口之前的历史对照段。
 
 ---
 
+## fallback rate
+
+意思：A1 尝试生成输出后，因为 provider error、格式错误、安全越界或引用不一致，
+最终退回 A0 template 的案例比例。
+
+本项目里：`fallback rate = fallback cases / total cases`。较高的 fallback rate
+说明最终输出虽然安全，但 A1 经常没有被接受，不能只看最终 verifier pass 就声称
+LLM 表现良好。
+
+我需要能复述：
+
+```text
+fallback rate 表示 A1 有多少次没能交付合格输出，最后靠 A0 兜底。
+```
+
+---
+
+## usefulness proxy
+
+意思：在没有真实用户评分时，用一个可重复的小指标近似观察输出是否可能更有用。
+
+本项目里：T030 只统计通过安全校验且不改 protected fields 的 wording change。
+它只能说明 mock 输出发生了受控文字变化，不能证明真实 LLM 更清楚、更准确或更受
+用户喜欢。
+
+我需要能复述：
+
+```text
+usefulness proxy 是临时替代指标，不是真实的人类 usefulness 结论。
+```
+
+---
+
 ## Rule Governance Lite
 
 意思：轻量规则治理，只保留最必要的规则配置、统一决策入口和命中记录。

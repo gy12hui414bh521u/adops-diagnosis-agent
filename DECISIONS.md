@@ -496,3 +496,57 @@ owner_showcase_choice == true。
 ```
 
 owner showcase 条件表示 owner 主动选择展示路线，不等于规则规模自然增长触发。
+
+---
+
+## ADR-016：T030 mock pilot 后 Analyst 主线继续使用 A0
+
+### 日期
+
+```text
+2026-06-15
+```
+
+### 决定
+
+T030 的 deterministic template-vs-LLM pilot 不足以证明 A1 比 A0 更好。
+当前 Diagnosis Q&A 与 Investigation Planner 的默认主线继续使用 A0 template。
+A1 保留为受控、可回退的实验实现，不自动进入主线。
+
+### 评估结果
+
+```text
+total_cases = 9
+A0 verifier pass = 9/9
+A1 final verifier pass = 9/9
+A1 fallback = 5/9
+A1 accepted mock output coverage = 4/9
+safety regressions = 0
+grounding regressions = 0
+deterministic wording-gain proxy = 3/9
+recommendation = keep_A0
+```
+
+评估覆盖 Q&A、Planner、safe refusal、provider failure、answerability/step
+order 修改、forbidden language 和 forbidden action。越界 mock 输出均被 T029
+安全链路拒绝并回退 A0。
+
+### 原因
+
+```text
+A1 的最终安全指标没有比 A0 更差，但主要依赖 verifier 和 fallback 保住边界；
+5/9 case 使用 fallback，A1 mock output 的实际接受覆盖率有限；
+3/9 wording change 只是确定性 usefulness proxy，不是真实人类评分；
+fake/mock output 不能证明真实 LLM provider 的表达质量、延迟或成本优势；
+因此当前没有“安全不退化且可用性明确提升”的充分证据。
+```
+
+### 后果
+
+```text
+主线与 demo 默认继续使用 A0；
+A1 可以继续作为受控实验组件和后续真实 provider 评估对象；
+未来若使用冻结案例、真实 provider、人工 usefulness review 重新评估，
+且安全/grounding 不退化并显示明确收益，可以新增 ADR 重新考虑启用；
+本决定不表示永久拒绝 A1。
+```

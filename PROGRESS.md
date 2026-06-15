@@ -12,9 +12,9 @@
 项目名称：AdOps Diagnosis Agent
 当前权威规格：SPEC.md（Integrated DevReady）
 当前阶段：M1.5 — Analyst Layer foundation
-当前任务：T029 A1 LLM-assisted Q&A / Planner wrappers 已实现并通过测试
-当前主线：T028 已关闭；T024/T025 因 RG2-full 未触发而延期；T029 已完成，未进入 T030
-当前原则：先做无 LLM 的、可测试的、可解释的诊断闭环；M1.2+ 不得漏进 M0；Analyst LLM 必须 template-vs-LLM 对照
+当前任务：T030 Analyst Template-vs-LLM Evaluation 已实现，评估建议 keep_A0
+当前主线：A0 template 继续作为 Analyst 默认主线；A1 保留为受控实验实现；未进入 T031
+当前原则：LLM 必须通过安全不退化且有明确收益的对照评估才能进入主线；mock pilot 不等同于真实模型质量证明
 ```
 
 本版 关键新增：
@@ -45,6 +45,53 @@ M2：Semi-synthetic + Ablation + Ambiguity Explainer
 ---
 
 ## 2. 已完成任务
+
+### Session 2026-06-15 / T030
+
+任务：实现 Analyst Template-vs-LLM Evaluation
+状态：完成，专项测试与全量测试通过，等待 owner 验收
+所属阶段：M1.5 Analyst Layer
+对应 SPEC：§18A.8 Template-vs-LLM Evaluation、M1.5-Step19 Analyst A/B Eval
+对应 ROADMAP：T030 Analyst Template-vs-LLM Evaluation
+
+本轮完成：
+- 按 ROADMAP 明确路径新增 `evaluation/analyst_eval_cases.json`
+- 评估执行器保留在现有 `src/adops_agent/evaluation/` Python package
+- 建立 9 个 deterministic mock cases，覆盖 Q&A、Planner、safe refusal、fallback、provider error 和越界尝试
+- 分别运行 T027/T028 A0 baseline 与 T029 A1 wrappers，不修改任何 Analyst 业务实现
+- 复用 T026 AnalystVerifier 检查最终输出
+- 比较 evidence/action grounding、answerability、Planner step order 和其他 protected fields
+- 分开统计 mock attempted violation 与 final-output regression，避免 fallback 掩盖越界尝试
+- 统计 fallback rate、A0/A1 coverage、mock call count 和 deterministic mock cost
+- usefulness 只使用 wording-change proxy，并明确不等于真实人类 usefulness
+- 评估结果：A0 9/9、A1 final 9/9、fallback 5/9、A1 mock accepted coverage 4/9
+- safety regressions 与 grounding regressions 均为 0
+- recommendation 为 `keep_A0`；A1 未自动进入主线
+- ADR-016 记录 A0 保持主线，该决定可由后续真实 provider + 人工评估重新审视
+- 未调用真实 LLM、DeepSeek、网络或 API key
+- 未修改 T026-T029、workflow、control、tools、runbooks、EvidenceGate、Policy Engine 或 configs
+- 未进入 T024、T025、T031 或后续任务
+
+修改文件：
+- evaluation/analyst_eval_cases.json
+- src/adops_agent/evaluation/eval_analyst_ablation.py
+- tests/test_eval_analyst_ablation.py
+- DECISIONS.md
+- PROGRESS.md
+- docs/session_reviews/T030_analyst_ablation_review.md
+- GLOSSARY.md
+
+验证：
+- Analyst ablation focused tests：8 passed
+- T020 workflow evaluator regression：12 passed
+- full suite：461 passed in 1.30s
+
+教学复盘：docs/session_reviews/T030_analyst_ablation_review.md
+新术语：GLOSSARY.md 新增 fallback rate、usefulness proxy
+新决策：ADR-016，当前 Analyst 主线继续使用 A0
+下一步：停止并等待 owner 验收；不自动进入 T031
+
+---
 
 ### Session 2026-06-15 / T029
 

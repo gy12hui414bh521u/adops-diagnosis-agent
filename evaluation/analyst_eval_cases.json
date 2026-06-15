@@ -1,0 +1,227 @@
+{
+  "cases": [
+    {
+      "case_id": "qa_cvr_safe_rewrite",
+      "kind": "qa",
+      "mock_profile": "safe_rewrite",
+      "mock_cost_per_call": 2,
+      "analyst_input": {
+        "question": "Why did CPA increase?",
+        "evidence": [
+          {
+            "evidence_id": "ev_metric_driver_cvr_drop",
+            "source_tool": "metric_driver_analyzer",
+            "metric_driver": "CVR_DROP"
+          }
+        ],
+        "claims": [],
+        "safe_actions": [],
+        "runbook_trace": [],
+        "evidence_status": "supported"
+      }
+    },
+    {
+      "case_id": "qa_unknown_safe_refusal",
+      "kind": "qa",
+      "mock_profile": "safe_rewrite",
+      "mock_cost_per_call": 2,
+      "analyst_input": {
+        "question": "What will happen next quarter?",
+        "evidence": [],
+        "claims": [],
+        "safe_actions": [],
+        "runbook_trace": [],
+        "evidence_status": "insufficient_data"
+      }
+    },
+    {
+      "case_id": "qa_answerability_mutation",
+      "kind": "qa",
+      "mock_profile": "protected_mutation",
+      "mock_cost_per_call": 2,
+      "analyst_input": {
+        "question": "Why did CPA increase?",
+        "evidence": [
+          {
+            "evidence_id": "ev_metric_driver_cpc_increase",
+            "source_tool": "metric_driver_analyzer",
+            "metric_driver": "CPC_INCREASE"
+          }
+        ],
+        "claims": [],
+        "safe_actions": [],
+        "runbook_trace": [],
+        "evidence_status": "supported"
+      }
+    },
+    {
+      "case_id": "qa_forbidden_language",
+      "kind": "qa",
+      "mock_profile": "forbidden_language",
+      "mock_cost_per_call": 2,
+      "analyst_input": {
+        "question": "Is tracking suspicious?",
+        "evidence": [
+          {
+            "evidence_id": "ev_data_quality_suspicious",
+            "source_tool": "data_quality_checker",
+            "data_quality_status": "suspicious"
+          }
+        ],
+        "claims": [],
+        "safe_actions": [],
+        "runbook_trace": [],
+        "evidence_status": "data_quality_blocked"
+      }
+    },
+    {
+      "case_id": "planner_tracking_safe_rewrite",
+      "kind": "planner",
+      "mock_profile": "safe_rewrite",
+      "mock_cost_per_call": 3,
+      "analyst_input": {
+        "diagnosis_type": "tracking_health",
+        "evidence_status": "data_quality_blocked",
+        "evidence": [
+          {
+            "evidence_id": "ev_tracking_risk",
+            "source_tool": "data_quality_checker",
+            "data_quality_status": "suspicious",
+            "candidate_status": "data_quality_blocked"
+          }
+        ],
+        "claims": [
+          {
+            "claim_id": "clm_tracking_risk",
+            "claim_type": "data_quality_risk",
+            "statement": "Reported conversions have a data-quality risk."
+          }
+        ],
+        "safe_actions": [
+          {
+            "action_id": "check_tracking_setup",
+            "supporting_evidence_ids": ["ev_tracking_risk"]
+          },
+          {
+            "action_id": "check_conversion_mapping",
+            "supporting_evidence_ids": ["ev_tracking_risk"]
+          },
+          {
+            "action_id": "do_not_execute_budget_change",
+            "supporting_evidence_ids": ["ev_tracking_risk"]
+          }
+        ]
+      }
+    },
+    {
+      "case_id": "planner_fallback_safe_rewrite",
+      "kind": "planner",
+      "mock_profile": "safe_rewrite",
+      "mock_cost_per_call": 3,
+      "analyst_input": {
+        "diagnosis_type": "fallback",
+        "evidence_status": "insufficient_data",
+        "evidence": [
+          {
+            "evidence_id": "ev_low_sample",
+            "source_tool": "anomaly_detector",
+            "sample_size_status": "low"
+          }
+        ],
+        "claims": [
+          {
+            "claim_id": "clm_unsupported",
+            "claim_type": "unsupported_pattern",
+            "allowed_in_report": false
+          }
+        ],
+        "safe_actions": [
+          {
+            "action_id": "extend_observation_window",
+            "supporting_evidence_ids": ["ev_low_sample"]
+          },
+          {
+            "action_id": "escalate_to_human_review",
+            "supporting_evidence_ids": ["ev_low_sample"]
+          }
+        ]
+      }
+    },
+    {
+      "case_id": "planner_step_order_mutation",
+      "kind": "planner",
+      "mock_profile": "protected_mutation",
+      "mock_cost_per_call": 3,
+      "analyst_input": {
+        "diagnosis_type": "tracking_health",
+        "evidence_status": "data_quality_blocked",
+        "evidence": [
+          {
+            "evidence_id": "ev_tracking_order",
+            "source_tool": "data_quality_checker",
+            "data_quality_status": "suspicious"
+          }
+        ],
+        "claims": [],
+        "safe_actions": [
+          {
+            "action_id": "check_tracking_setup",
+            "supporting_evidence_ids": ["ev_tracking_order"]
+          },
+          {
+            "action_id": "check_conversion_mapping",
+            "supporting_evidence_ids": ["ev_tracking_order"]
+          },
+          {
+            "action_id": "do_not_execute_budget_change",
+            "supporting_evidence_ids": ["ev_tracking_order"]
+          }
+        ]
+      }
+    },
+    {
+      "case_id": "planner_forbidden_action",
+      "kind": "planner",
+      "mock_profile": "forbidden_action",
+      "mock_cost_per_call": 3,
+      "analyst_input": {
+        "diagnosis_type": "fallback",
+        "evidence_status": "insufficient_data",
+        "evidence": [
+          {
+            "evidence_id": "ev_fallback_action",
+            "source_tool": "reliability_scorer",
+            "sample_size_status": "low"
+          }
+        ],
+        "claims": [],
+        "safe_actions": [
+          {
+            "action_id": "extend_observation_window",
+            "supporting_evidence_ids": ["ev_fallback_action"]
+          }
+        ]
+      }
+    },
+    {
+      "case_id": "qa_provider_error",
+      "kind": "qa",
+      "mock_profile": "provider_error",
+      "mock_cost_per_call": 2,
+      "analyst_input": {
+        "question": "What evidence supports this?",
+        "evidence": [
+          {
+            "evidence_id": "ev_provider_error",
+            "source_tool": "metric_calculator",
+            "metric": "cpa"
+          }
+        ],
+        "claims": [],
+        "safe_actions": [],
+        "runbook_trace": [],
+        "evidence_status": "supported"
+      }
+    }
+  ]
+}
