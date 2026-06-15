@@ -967,6 +967,62 @@ sample_size_status 是样本门槛检查，low 时先不报警。
 
 ---
 
+## Controlled LLM / 受约束 LLM
+
+意思：LLM 只能在明确输入、固定 schema 和机械校验范围内工作，不能自由改变诊断事实。
+
+本项目里：T021 的 LLM 只能渲染已有 evidence、claims、safe actions 和 trace。它不能新增或修改诊断产物，也不能改变 final evidence status。
+
+我需要能复述：
+
+```text
+Controlled LLM 是戴着结构和校验护栏的文字渲染器，不是诊断决策者。
+```
+
+---
+
+## schema validation / 结构校验
+
+意思：在使用 LLM 输出前，先机械检查字段、类型和结构是否完全符合合同。
+
+本项目里：T021 只允许固定 9 个 report 字段；缺字段、额外字段、类型错误或 artifact 不一致都会失败。
+
+我需要能复述：
+
+```text
+schema validation 先检查 LLM 是否按规定格式交卷。
+```
+
+---
+
+## bounded retry / repair / 有界重试与修复
+
+意思：输出失败后可以把错误反馈给 client 再试，但次数有固定上限。
+
+本项目里：T021 默认最多重试 1 次，允许范围为 0-2 次。不会无限循环，也不会因为重试而放宽安全规则。
+
+我需要能复述：
+
+```text
+repair 是带着错误再答一次；bounded 表示最多只试固定次数。
+```
+
+---
+
+## deterministic fallback / 确定性兜底
+
+意思：LLM 输出失败后，返回不依赖 LLM、相同输入必得相同结果的模板报告。
+
+本项目里：T021 直接复用 T018 Report Writer。`fallback_used=true` 表示最终报告来自模板，而不是 LLM。
+
+我需要能复述：
+
+```text
+deterministic fallback 保证 LLM 出错时系统仍能安全、稳定地出报告。
+```
+
+---
+
 # D. 本版新增：Rule Governance 术语
 
 ## Rule Governance

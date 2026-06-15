@@ -11,9 +11,9 @@
 ```text
 项目名称：AdOps Diagnosis Agent
 当前权威规格：SPEC.md（Integrated DevReady）
-当前阶段：M0 — Rules-only Core MVP
-当前任务：T020 已完成，等待 owner 教学验收；未进入 T021
-当前主线：M0 Rules-only Core MVP
+当前阶段：M1 — Controlled LLM Report Writer
+当前任务：T021 已完成，等待 owner 教学验收；未进入 T022
+当前主线：M1 Controlled LLM Report Writer
 当前原则：先做无 LLM 的、可测试的、可解释的诊断闭环；M1.2+ 不得漏进 M0；Analyst LLM 必须 template-vs-LLM 对照
 ```
 
@@ -46,10 +46,57 @@ M2：Semi-synthetic + Ablation + Ambiguity Explainer
 
 ## 2. 已完成任务
 
+### Session 2026-06-15 / T021
+
+任务：实现 Controlled LLM Report Writer
+状态：完成，等待 owner 教学验收
+所属阶段：M1 — Controlled LLM Report Writer
+对应 SPEC：M1 constrained report writer、schema、Report Verifier、bounded retry、deterministic fallback
+对应 ROADMAP：T021
+
+本轮完成：
+- 定义严格、无外部依赖的 LLM report schema
+- schema 只允许固定 9 个报告字段，拒绝缺字段和额外字段
+- claim/action/evidence references、runbook trace 和 candidate status 必须与 deterministic report 完全一致
+- summary 只能使用已有可报告 claim statement 或 deterministic fallback summary
+- 定义 provider-neutral prompt contract，不在 prompt 中隐藏诊断规则
+- 实现 injectable callable LLM client，测试只使用 FakeClient
+- 支持 mapping 或 JSON string 响应
+- 固定最多 0-2 次 retry，默认最多重试 1 次
+- schema 后调用现有 Report Verifier，再做 source consistency 检查
+- 失败后返回现有 deterministic template report
+- 输出 fallback_used、retry_count、verifier_errors
+- 不接 DeepSeek 或其他真实 API，不读 .env，不加入 SDK/网络依赖
+- 不修改 workflow、tools、runbooks、claims、actions、EvidenceGate 或 final status
+
+修改文件：
+- src/adops_agent/agent/llm_report_writer.py
+- src/adops_agent/agent/prompts.py
+- src/adops_agent/agent/schemas.py
+- tests/test_llm_report_writer_schema.py
+- GLOSSARY.md
+- PROGRESS.md
+- docs/session_reviews/T021_llm_report_writer_review.md
+
+测试命令：
+- .\my-ad-optimizer\Scripts\python.exe -m pytest tests/test_llm_report_writer_schema.py
+- .\my-ad-optimizer\Scripts\python.exe -m pytest
+
+测试结果：
+- 11 passed in 0.13s
+- 310 passed in 1.13s
+
+教学复盘：docs/session_reviews/T021_llm_report_writer_review.md
+新术语：Controlled LLM、schema validation、bounded retry/repair、deterministic fallback
+新决策：无，DECISIONS.md 不需要更新
+下一步：T022 Rule Catalog Lite + Policy Engine Lite；本轮停止在 T022 之前
+
+---
+
 ### Session 2026-06-15 / T020
 
 任务：实现 M0 Evaluation Harness
-状态：完成，等待 owner 教学验收
+状态：完成，owner 已验收并正式关闭
 所属阶段：M0-E Runbooks / Workflow / Evaluation
 对应 SPEC：M0-Step7 Evaluation、golden cases、acceptable outputs、claim/action/leakage safety checks
 对应 ROADMAP：T020
@@ -942,18 +989,18 @@ Git commit：T001: initialize project structure
 ## 3. 当前任务
 
 ```text
-Task ID：T021
-任务名称：实现受约束 LLM Report Writer
-所属阶段：M1 — Controlled LLM Report Writer
-状态：未开始；必须等待 owner 验收 T020 并另行批准
+Task ID：T022
+任务名称：建立 Rule Catalog Lite + Policy Engine Lite
+所属阶段：M1.2 — Rule Governance Lite
+状态：未开始；必须等待 owner 验收 T021 并另行批准
 ```
 
-### T021 前置状态
+### T022 前置状态
 
 ```text
-T020 已完成 M0 Evaluation Harness，3 个 golden cases 全部通过。
-M0 rules-only end-to-end 闭环及其自动评测基础已经完成。
-本轮没有实现 LLM Report Writer、Analyst、PolicyEngine 或 Rule Governance。
+T021 已完成 provider-neutral Controlled LLM Report Writer。
+LLM 只通过 injectable callable 渲染受控报告，失败会 fallback。
+本轮没有接真实 API，也没有实现 PolicyEngine 或 Rule Governance。
 ```
 
 ---
@@ -966,7 +1013,7 @@ M0 rules-only end-to-end 闭环及其自动评测基础已经完成。
 1. 阅读 SPEC.md、AGENTS.md、ROADMAP.md、PROGRESS.md、DECISIONS.md、GLOSSARY.md、SESSION_REVIEW_TEMPLATE.md。
 2. 不立刻改代码。
 3. 先向 owner 复述当前状态。
-4. 提出 T021 受约束 LLM Report Writer 的实施计划。
+4. 提出 T022 Rule Catalog Lite + Policy Engine Lite 的实施计划。
 5. 等 owner 批准后再执行。
 ```
 
@@ -974,61 +1021,59 @@ M0 rules-only end-to-end 闭环及其自动评测基础已经完成。
 
 ## 5. 最近一次任务记录
 
-## Session 2026-06-15 / T020
+## Session 2026-06-15 / T021
 
-任务：实现 M0 Evaluation Harness
+任务：实现 Controlled LLM Report Writer
 状态：完成
-所属阶段：M0-E
-对应 SPEC：M0-Step7 Evaluation、golden cases、acceptable outputs、安全检查
-对应 ROADMAP：T020
+所属阶段：M1
+对应 SPEC：constrained report writer、schema、verifier、retry/fallback
+对应 ROADMAP：T021
 
 本轮完成：
-- 3 个 runtime-only golden cases 与独立 acceptable outputs
-- 可复用 evaluation runner 输出 deterministic pass/fail summary
-- 检查 status、runbook、safe action、claim grounding、report verifier 和 leakage
-- 危险 action、hidden metadata、悬空引用与错误 status 均产生清晰 failure reason
-- harness demo 结果为 3/3 passed
-- 不修改 T019 或已验收业务模块，不进入 T021
+- 严格 9 字段 report schema 与 source consistency 校验
+- provider-neutral prompt contract 与 injectable callable client
+- schema → Report Verifier → source consistency 固定检查顺序
+- bounded retry/repair，失败回退 deterministic template
+- 输出 fallback_used、retry_count、verifier_errors
+- FakeClient 覆盖 malformed、悬空引用、危险动作、强因果和 final status 篡改
+- 不接真实 API/SDK/.env/网络，不进入 T022
 
 修改文件：
-- src/adops_agent/evaluation/golden_cases.json
-- src/adops_agent/evaluation/acceptable_outputs.json
-- src/adops_agent/evaluation/eval_workflow.py
-- src/adops_agent/evaluation/eval_actions.py
-- src/adops_agent/evaluation/eval_leakage.py
-- tests/test_eval_workflow.py
+- src/adops_agent/agent/llm_report_writer.py
+- src/adops_agent/agent/prompts.py
+- src/adops_agent/agent/schemas.py
+- tests/test_llm_report_writer_schema.py
 - GLOSSARY.md
 - PROGRESS.md
-- docs/session_reviews/T020_m0_evaluation_harness_review.md
+- docs/session_reviews/T021_llm_report_writer_review.md
 
 测试命令：
-- .\my-ad-optimizer\Scripts\python.exe -m pytest tests/test_eval_workflow.py
+- .\my-ad-optimizer\Scripts\python.exe -m pytest tests/test_llm_report_writer_schema.py
 - .\my-ad-optimizer\Scripts\python.exe -m pytest
 
 测试结果：
-- 12 passed in 0.28s
-- 299 passed in 1.13s
-- harness demo：3 total / 3 passed / 0 failed
+- 11 passed in 0.13s
+- 310 passed in 1.13s
 
 教学复盘：
 - [x] 已按 SESSION_REVIEW_TEMPLATE.md 完成
 - [ ] owner 待验收理解
-- [x] 复盘已保存到 docs/session_reviews/T020_m0_evaluation_harness_review.md
+- [x] 复盘已保存到 docs/session_reviews/T021_llm_report_writer_review.md
 
-新术语：golden case / acceptable outputs / Evaluation Harness / leakage check
+新术语：Controlled LLM / schema validation / bounded retry-repair / deterministic fallback
 新决策：无，DECISIONS.md 未修改
 
-下一步：T021 受约束 LLM Report Writer；本轮不进入 T021
+下一步：T022 Rule Catalog Lite + Policy Engine Lite；本轮不进入 T022
 
-Git commit：`T020: implement M0 evaluation harness`
+Git commit：`T021: implement controlled LLM report writer`
 
 ---
 
 ## 6. 最近一次教学复盘状态
 
 ```text
-最近任务：T020 实现 M0 Evaluation Harness
-复盘状态：已保存到 docs/session_reviews/T020_m0_evaluation_harness_review.md
+最近任务：T021 实现 Controlled LLM Report Writer
+复盘状态：已保存到 docs/session_reviews/T021_llm_report_writer_review.md
 ```
 
 复盘检查项：
@@ -1037,10 +1082,10 @@ Git commit：`T020: implement M0 evaluation harness`
 [x] 已按照 SESSION_REVIEW_TEMPLATE.md 完成教学复盘
 [ ] owner 待验收本轮改动
 [ ] owner 待复述本轮模块的输入/输出/作用
-[x] golden case / acceptable outputs / Evaluation Harness / leakage check 已更新到 GLOSSARY.md
+[x] Controlled LLM / schema validation / bounded retry-repair / deterministic fallback 已更新到 GLOSSARY.md
 [x] 新设计取舍已更新到 DECISIONS.md（本轮无新决策）
 [x] 已运行测试并展示输出
-[ ] 待 git commit：T020: implement M0 evaluation harness
+[ ] 待 git commit：T021: implement controlled LLM report writer
 ```
 
 建议以后保存复盘到：
