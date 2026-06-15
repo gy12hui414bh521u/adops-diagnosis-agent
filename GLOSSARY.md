@@ -1347,6 +1347,25 @@ EvidenceSelector 是给 LLM Analyst 挑当前问题相关证据的工具。
 
 ---
 
+## answerability
+
+意思：当前 evidence 是否足以支持回答这个问题。
+
+本项目里：`answerable` 表示已有 evidence 可以支撑模板回答；
+`partially_answerable` 表示只能回答一部分且必须说明限制；
+`unanswerable` 表示当前 evidence 不足，只能受控拒答，不能猜测或新增事实。
+
+为什么重要：系统需要明确区分“没有答案”和“可以凭感觉回答”，避免把证据不足
+包装成确定结论。
+
+我需要能复述：
+
+```text
+answerability 决定当前证据能不能支撑回答；不能支撑时必须拒答，不能猜。
+```
+
+---
+
 # F. 评测术语
 
 ## golden case

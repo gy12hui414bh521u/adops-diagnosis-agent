@@ -12,8 +12,8 @@
 项目名称：AdOps Diagnosis Agent
 当前权威规格：SPEC.md（Integrated DevReady）
 当前阶段：M1.5 — Analyst Layer foundation
-当前任务：T026 Analyst Schemas + Analyst Verifier 已实现并通过测试
-当前主线：T023.8 已关闭；T024/T025 因 RG2-full 未触发而延期；T026 已完成，未进入 T027
+当前任务：T027 Evidence Selector + A0 Template Diagnosis Q&A 已实现并通过测试
+当前主线：T026 已关闭；T024/T025 因 RG2-full 未触发而延期；T027 已完成，未进入 T028
 当前原则：先做无 LLM 的、可测试的、可解释的诊断闭环；M1.2+ 不得漏进 M0；Analyst LLM 必须 template-vs-LLM 对照
 ```
 
@@ -46,10 +46,55 @@ M2：Semi-synthetic + Ablation + Ambiguity Explainer
 
 ## 2. 已完成任务
 
+### Session 2026-06-15 / T027
+
+任务：实现 Evidence Selector 与 A0 Template Diagnosis Q&A
+状态：完成，专项测试与全量测试通过
+所属阶段：M1.5 Analyst Layer
+对应 SPEC：§6.2.6 诊断后追问链路、§8.5 Diagnosis Q&A 验收
+对应 ROADMAP：T027 Evidence Selector + A0 Template Diagnosis Q&A
+
+本轮完成：
+- 实现 deterministic question classification，支持 CPA、driver、data quality、evidence、safe action、answerability 高频问题
+- Evidence Selector 只从已有 runtime-visible evidence、claims、safe_actions 中选择相关记录
+- selector 返回 defensive copies，不修改或生成 evidence、claim、action
+- 实现不使用 LLM 的 A0 template Q&A baseline
+- CPA/CPC/CVR driver 回答只使用现有 metric_driver evidence
+- data-quality 回答只报告已有 normal/suspicious/insufficient_signal 状态
+- safe action 回答只引用输入 safe_actions，并要求 action 有现有 supporting evidence
+- evidence 问题只列出当前输入中真实存在的 evidence_id
+- 缺少支持证据或未知问题时返回受控 `unanswerable`
+- 所有模板输出在返回前必须通过 T026 AnalystVerifier
+- hidden/eval metadata 被拒绝，危险 action 和强因果语言不会通过
+- 输出 deterministic，输入对象不会被修改
+- 未调用 LLM、DeepSeek 或 T023.8 adapter
+- 未实现 Investigation Planner 或 LLM-assisted Q&A
+- 未修改 workflow、control、tools、runbooks、EvidenceGate、Policy Engine、reports 或 configs
+- 未进入 T024、T025、T028 或 T029
+
+修改文件：
+- src/adops_agent/analyst/evidence_selector.py
+- src/adops_agent/analyst/diagnosis_qa_template.py
+- tests/test_diagnosis_qa_template.py
+- PROGRESS.md
+- docs/session_reviews/T027_diagnosis_qa_template_review.md
+- GLOSSARY.md
+
+验证：
+- Template Diagnosis Q&A focused tests：21 passed
+- full suite：410 passed in 1.30s
+
+教学复盘：docs/session_reviews/T027_diagnosis_qa_template_review.md
+新术语：GLOSSARY.md 新增 answerability
+新决策：无，DECISIONS.md 不更新
+下一步：停止并等待 owner 验收；不自动进入 T028
+
+---
+
 ### Session 2026-06-15 / T026
 
 任务：定义 Analyst schemas 并实现机械 Analyst verifier
-状态：完成，专项测试与全量测试通过
+状态：完成，已提交并通过 owner 验收
 所属阶段：M1.5 Analyst Layer foundation
 对应 SPEC：§8.5 Diagnosis Q&A、§8.6 Investigation Planner、§18A.7 AnalystVerifier
 对应 ROADMAP：T026 实现 Analyst Schemas + Analyst Verifier
@@ -84,7 +129,7 @@ M2：Semi-synthetic + Ablation + Ambiguity Explainer
 教学复盘：docs/session_reviews/T026_analyst_schemas_verifier_review.md
 新术语：无需更新，GLOSSARY.md 已解释 AnalystVerifier，schema 字段由本轮复盘说明
 新决策：无，DECISIONS.md 不更新
-下一步：停止并等待 owner 验收；不自动进入 T027
+下一步：owner 后续已批准进入 T027
 
 ---
 
