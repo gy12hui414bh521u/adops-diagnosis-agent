@@ -1283,6 +1283,51 @@ Investigation Planner 是给人看的排查步骤，不是系统自动执行动�
 
 ---
 
+## plan step
+
+意思：Investigation Planner 输出中的一条人工排查步骤。
+
+本项目里：每个 step 包含顺序、标题、为什么要查、风险提示、已有 evidence_id，
+以及适用时引用的 safe action_id。step 是建议，不是已经执行的操作。
+
+我需要能复述：
+
+```text
+plan step 是有证据引用的人类排查建议，不是系统执行记录。
+```
+
+---
+
+## risk_notes
+
+意思：排查步骤的安全限制和解读边界。
+
+本项目里：提醒用户该步骤不能确认根因、不能承诺结果，也不会自动执行广告账户
+变更。
+
+我需要能复述：
+
+```text
+risk_notes 说明这一步能做什么、不能证明什么。
+```
+
+---
+
+## action order
+
+意思：safe actions 在排查计划中的固定先后顺序。
+
+本项目里：由 deterministic template 决定。例如 tracking 风险时先检查 tracking
+setup，再检查 conversion mapping，最后保留预算保护；不是由 LLM 自由排序。
+
+我需要能复述：
+
+```text
+action order 是规则固定的安全排查顺序，不由 LLM 临时决定。
+```
+
+---
+
 ## NL Intent Parser
 
 意思：自然语言意图解析器。

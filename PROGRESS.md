@@ -12,8 +12,8 @@
 项目名称：AdOps Diagnosis Agent
 当前权威规格：SPEC.md（Integrated DevReady）
 当前阶段：M1.5 — Analyst Layer foundation
-当前任务：T027 Evidence Selector + A0 Template Diagnosis Q&A 已实现并通过测试
-当前主线：T026 已关闭；T024/T025 因 RG2-full 未触发而延期；T027 已完成，未进入 T028
+当前任务：T028 A0 Template Investigation Planner 已实现并通过测试
+当前主线：T027 已关闭；T024/T025 因 RG2-full 未触发而延期；T028 已完成，未进入 T029
 当前原则：先做无 LLM 的、可测试的、可解释的诊断闭环；M1.2+ 不得漏进 M0；Analyst LLM 必须 template-vs-LLM 对照
 ```
 
@@ -46,10 +46,54 @@ M2：Semi-synthetic + Ablation + Ambiguity Explainer
 
 ## 2. 已完成任务
 
+### Session 2026-06-15 / T028
+
+任务：实现 A0 Template Investigation Planner
+状态：完成，专项测试与全量测试通过
+所属阶段：M1.5 Analyst Layer
+对应 SPEC：§6.2.7 排查计划链路、§8.6 Investigation Planner 验收、§18A.5 Investigation Planner
+对应 ROADMAP：T028 A0 Template Investigation Planner
+
+本轮完成：
+- 实现 deterministic template Planner，不使用 LLM
+- 定义 tracking、fallback/low-sample、CPA spike 三类固定 plan skeleton
+- tracking/data-quality 场景固定按 tracking setup、conversion mapping、budget protection 排序
+- tracking 必需 safe action 缺失时清晰失败，不生成替代 action
+- fallback 场景只使用已有 observation/human-review safe actions
+- CPA spike 场景先生成绑定现有 alert/driver evidence 的审阅步骤
+- 每个 plan step 都绑定当前输入中存在的 evidence_id
+- 每个非空 action_id 都来自输入 safe_actions
+- forbidden action 即使出现在 safe_actions 中也会被拒绝
+- 所有输出在返回前必须通过 T026 AnalystVerifier
+- 输入做 hidden/eval metadata 检查并使用 defensive copies
+- 输出 deterministic，不修改输入，也不执行 action
+- 未调用 LLM、DeepSeek 或 T023.8 provider adapter
+- 未实现 LLM-assisted Planner
+- 未修改 workflow、control、tools、runbooks、EvidenceGate、Policy Engine、claim/action/report 模块或 configs
+- 未进入 T024、T025、T029 或 T030
+
+修改文件：
+- src/adops_agent/analyst/investigation_planner_template.py
+- tests/test_investigation_planner_template.py
+- PROGRESS.md
+- docs/session_reviews/T028_investigation_planner_template_review.md
+- GLOSSARY.md
+
+验证：
+- Template Investigation Planner focused tests：22 passed
+- full suite：432 passed in 1.86s
+
+教学复盘：docs/session_reviews/T028_investigation_planner_template_review.md
+新术语：GLOSSARY.md 补充 plan step、risk_notes、action order
+新决策：无，DECISIONS.md 不更新
+下一步：停止并等待 owner 验收；不自动进入 T029
+
+---
+
 ### Session 2026-06-15 / T027
 
 任务：实现 Evidence Selector 与 A0 Template Diagnosis Q&A
-状态：完成，专项测试与全量测试通过
+状态：完成，已提交并通过 owner 验收
 所属阶段：M1.5 Analyst Layer
 对应 SPEC：§6.2.6 诊断后追问链路、§8.5 Diagnosis Q&A 验收
 对应 ROADMAP：T027 Evidence Selector + A0 Template Diagnosis Q&A
@@ -87,7 +131,7 @@ M2：Semi-synthetic + Ablation + Ambiguity Explainer
 教学复盘：docs/session_reviews/T027_diagnosis_qa_template_review.md
 新术语：GLOSSARY.md 新增 answerability
 新决策：无，DECISIONS.md 不更新
-下一步：停止并等待 owner 验收；不自动进入 T028
+下一步：owner 后续已批准进入 T028
 
 ---
 
