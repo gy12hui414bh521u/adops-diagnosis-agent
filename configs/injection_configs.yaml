@@ -1,0 +1,60 @@
+version: 1
+
+scenarios:
+  cvr_drop_demo:
+    scenario_family: CVR_DROP
+    injection_type: cvr_drop
+    injection_window:
+      start: "2026-01-08"
+      end: "2026-01-14"
+    selector:
+      campaign_ids: []
+      segment_filter: {}
+    factor: 0.5
+    primary_hidden_driver: CVR_DROP
+    acceptable_outputs:
+      - CPA_SPIKE
+      - CVR_DROP
+
+  tracking_hard_failure_demo:
+    scenario_family: TRACKING_FAILURE
+    injection_type: tracking_hard_failure
+    injection_window:
+      start: "2026-01-08"
+      end: "2026-01-14"
+    selector:
+      campaign_ids: []
+      segment_filter: {}
+    primary_hidden_driver: TRACKING_HARD_FAILURE
+    acceptable_outputs:
+      - data_quality_blocked
+
+  tracking_partial_failure_demo:
+    scenario_family: TRACKING_FAILURE
+    injection_type: tracking_partial_failure
+    injection_window:
+      start: "2026-01-08"
+      end: "2026-01-14"
+    selector:
+      campaign_ids: []
+      segment_filter: {}
+    factor: 0.6
+    primary_hidden_driver: TRACKING_PARTIAL_FAILURE
+    acceptable_outputs:
+      - data_quality_blocked
+      - needs_human_review
+
+  mobile_traffic_mix_shift_demo:
+    scenario_family: TRAFFIC_MIX_SHIFT
+    injection_type: traffic_mix_shift
+    injection_window:
+      start: "2026-01-08"
+      end: "2026-01-14"
+    selector:
+      campaign_ids: []
+      segment_filter:
+        device: mobile
+    factor: 1.5
+    primary_hidden_driver: TRAFFIC_MIX_SHIFT
+    acceptable_outputs:
+      - needs_human_review

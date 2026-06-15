@@ -12,9 +12,9 @@
 项目名称：AdOps Diagnosis Agent
 当前权威规格：SPEC.md（Integrated DevReady）
 当前阶段：M2 — Semi-synthetic Data Foundation
-当前任务：T032 minimal public_dataset_etl 已实现并通过专项测试
-当前主线：只把本地公开数据小样本映射并聚合为 runtime daily_ad_metrics；尚未做异常注入或 ground truth
-当前原则：公开数据只提供代理分布与量级；runtime/eval 隔离不变，不把匿名字段解释成真实业务实体
+当前任务：T033 semi-synthetic injection 已实现并通过专项与全量测试
+当前主线：T032 runtime public-data rows 可注入受控异常，同时 runtime rows 与 hidden ground truth 严格分离
+当前原则：公开数据提供代理分布与量级；注入配置提供可评测答案；runtime 仍不能读取任何 hidden/eval metadata
 ```
 
 本版 关键新增：
@@ -45,6 +45,51 @@ M2：Semi-synthetic + Ablation + Ambiguity Explainer
 ---
 
 ## 2. 已完成任务
+
+### Session 2026-06-15 / T033
+
+任务：实现 deterministic semi-synthetic injection
+状态：完成，专项测试与全量测试通过，等待 owner 验收
+所属阶段：M2 Semi-synthetic Data Foundation
+对应 SPEC：§12 Tier B 半合成数据；§13.4 Ground Truth；§13.5 Evaluation Leakage Firewall；M2-Step25
+对应 ROADMAP：T033 实现 semi-synthetic injection
+
+本轮完成：
+- 新增 `inject_semi_synthetic`，输入为 T003/T032 runtime-schema rows
+- 新增严格的 `configs/injection_configs.yaml` 场景配置与 loader validation
+- 支持 CVR drop、tracking hard failure、tracking partial failure 和 traffic mix shift
+- selector 支持 campaign_ids 与 runtime-visible segment fields
+- 窗口、selector、factor、scenario type、seed 和 runtime input 均执行明确校验
+- 没有匹配任何 row 的配置会失败，不会静默返回“未注入”结果
+- count 缩放使用本地 seeded RNG 做 deterministic rounding
+- 注入后重算 CTR/CPC/CVR/CPA/ROAS，并逐行通过 T003 strict runtime schema
+- 返回值严格分为 `runtime_rows` 与 `hidden_ground_truth`
+- runtime rows 不含 true_conversions、scenario/injection 字段、hidden driver 或 acceptable_outputs
+- hidden ground truth 记录 scenario、window、factor/seed、before/after totals、affected entities 和 acceptable outputs
+- 输入 rows 使用 defensive copy，调用后原对象不被修改
+- 测试使用内存 rows 与 tmp_path YAML fixture，不下载或提交公开数据集
+- 未新增依赖；复用项目已有 PyYAML
+- 未修改 workflow、tools、runbooks、Analyst、EvidenceGate、Policy Engine 或 report 层
+- 未实现 classifier、ablation runner、T034 或其他后续任务
+
+修改文件：
+- src/adops_agent/data/injection.py
+- configs/injection_configs.yaml
+- tests/test_injection.py
+- PROGRESS.md
+- docs/session_reviews/T033_semi_synthetic_injection_review.md
+- GLOSSARY.md
+
+验证：
+- semi-synthetic injection focused tests：20 passed
+- full suite：543 passed in 2.20s
+
+教学复盘：docs/session_reviews/T033_semi_synthetic_injection_review.md
+新术语：GLOSSARY.md 新增 semi-synthetic injection、injection config、traffic mix shift
+新决策：无，DECISIONS.md 未修改
+下一步：停止并等待 owner 验收；不自动进入 T034
+
+---
 
 ### Session 2026-06-15 / T032
 

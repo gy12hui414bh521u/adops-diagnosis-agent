@@ -431,6 +431,51 @@ reported_conversions、revenue 求和，再计算该日的派生指标。
 
 ---
 
+## semi-synthetic injection / 半合成注入
+
+意思：在已有的真实或公开数据分布上，用可重复的配置人为制造一个已知异常。
+
+本项目里：T033 接收 T032 产生的 runtime rows，只修改配置选中的日期、campaign 或 segment，
+并把“注入了什么”单独保存在 hidden ground truth。诊断系统只能看 runtime rows，不能偷看答案。
+
+我需要能复述：
+
+```text
+半合成注入是在较真实的数据底座上制造可控考题，同时把题目和答案分开。
+```
+
+---
+
+## injection config / 注入配置
+
+意思：描述注入类型、日期窗口、目标对象、缩放因子和评测元数据的配置。
+
+本项目里：`configs/injection_configs.yaml` 定义 CVR drop、tracking hard/partial failure 和
+traffic mix shift。配置必须先通过严格校验，且不能被写入 runtime rows。
+
+我需要能复述：
+
+```text
+injection config 是出题说明书；runtime 只看到改过的数据，看不到说明书。
+```
+
+---
+
+## traffic mix shift / 流量结构迁移
+
+意思：某个 segment 在总流量中的占比发生变化，而不是该 segment 的单行效率必然发生变化。
+
+本项目里：T033 可以放大或缩小指定 device 等 segment 的行权重，同时保持输出字段仍是普通
+runtime metrics。它是受控评测场景，不证明真实业务里该 segment 是根因。
+
+我需要能复述：
+
+```text
+traffic mix shift 是流量构成变了，不等于某个 device 已被证明造成了问题。
+```
+
+---
+
 ## schema / 数据结构契约
 
 意思：规定一张表必须有哪些字段，以及哪些字段允许在哪种场景出现。
