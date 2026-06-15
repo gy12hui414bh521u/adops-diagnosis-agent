@@ -12,8 +12,8 @@
 项目名称：AdOps Diagnosis Agent
 当前权威规格：SPEC.md（Integrated DevReady）
 当前阶段：M1.5 — Analyst Layer foundation
-当前任务：T028 A0 Template Investigation Planner 已实现并通过测试
-当前主线：T027 已关闭；T024/T025 因 RG2-full 未触发而延期；T028 已完成，未进入 T029
+当前任务：T029 A1 LLM-assisted Q&A / Planner wrappers 已实现并通过测试
+当前主线：T028 已关闭；T024/T025 因 RG2-full 未触发而延期；T029 已完成，未进入 T030
 当前原则：先做无 LLM 的、可测试的、可解释的诊断闭环；M1.2+ 不得漏进 M0；Analyst LLM 必须 template-vs-LLM 对照
 ```
 
@@ -46,10 +46,56 @@ M2：Semi-synthetic + Ablation + Ambiguity Explainer
 
 ## 2. 已完成任务
 
+### Session 2026-06-15 / T029
+
+任务：实现 A1 LLM-assisted Diagnosis Q&A / Investigation Planner wrappers
+状态：完成，专项测试与全量测试通过
+所属阶段：M1.5 Analyst Layer
+对应 SPEC：M1.5 A1 LLM-assisted variant、§18A.8 Template-vs-LLM Evaluation 前置
+对应 ROADMAP：T029 A1 LLM-assisted Q&A / Planner
+
+本轮完成：
+- 实现 provider-neutral、injectable/mockable 的 Q&A 与 Planner LLM wrappers
+- 默认测试只使用 fake client，不需要 API key，不发起网络请求
+- Q&A wrapper 先生成 T027 A0 fallback，再允许 LLM 改写 answer/limitations
+- Q&A 强制保持 A0 answerability、evidence IDs、action IDs
+- Planner wrapper 先生成 T028 A0 fallback，再允许 LLM 改写 title/why/risk_notes
+- Planner 强制保持 A0 step count/order/number、evidence IDs、action IDs、escalation
+- 两个 wrapper 都执行严格 JSON/mapping 结构检查
+- 两个 wrapper 都必须通过 T026 AnalystVerifier
+- malformed、provider error、引用变更、状态/claims/actions 注入、危险措辞均回退 A0
+- bounded retry 允许 0-2，默认 1 次，不会无限重试
+- 输出暴露 fallback_used、retry_count、verifier_errors、source
+- hidden/eval metadata 在 client 调用前递归拒绝，包括 Q&A runbook_trace
+- 不修改输入对象，不执行 action，不规划内部 Tool
+- 未调用 DeepSeek 或 T023.8 provider adapter
+- 未修改 T026/T027/T028、workflow、control、tools、runbooks、EvidenceGate、Policy Engine 或 configs
+- 未决定 A1 是否进入主线；该结论留给 T030
+- 未进入 T024、T025、T030 或后续任务
+
+修改文件：
+- src/adops_agent/analyst/diagnosis_qa_llm.py
+- src/adops_agent/analyst/investigation_planner_llm.py
+- tests/test_analyst_llm_contract.py
+- PROGRESS.md
+- docs/session_reviews/T029_llm_assisted_analyst_review.md
+- GLOSSARY.md
+
+验证：
+- Analyst LLM contract focused tests：21 passed
+- full suite：453 passed in 1.54s
+
+教学复盘：docs/session_reviews/T029_llm_assisted_analyst_review.md
+新术语：GLOSSARY.md 新增 retry_count
+新决策：无，DECISIONS.md 不更新
+下一步：停止并等待 owner 验收；不自动进入 T030
+
+---
+
 ### Session 2026-06-15 / T028
 
 任务：实现 A0 Template Investigation Planner
-状态：完成，专项测试与全量测试通过
+状态：完成，已提交并通过 owner 验收
 所属阶段：M1.5 Analyst Layer
 对应 SPEC：§6.2.7 排查计划链路、§8.6 Investigation Planner 验收、§18A.5 Investigation Planner
 对应 ROADMAP：T028 A0 Template Investigation Planner
@@ -86,7 +132,7 @@ M2：Semi-synthetic + Ablation + Ambiguity Explainer
 教学复盘：docs/session_reviews/T028_investigation_planner_template_review.md
 新术语：GLOSSARY.md 补充 plan step、risk_notes、action order
 新决策：无，DECISIONS.md 不更新
-下一步：停止并等待 owner 验收；不自动进入 T029
+下一步：owner 后续已批准进入 T029
 
 ---
 
