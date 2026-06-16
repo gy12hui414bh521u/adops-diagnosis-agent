@@ -12,15 +12,15 @@
 项目名称：AdOps Diagnosis Agent
 当前权威规格：SPEC.md（Integrated DevReady）
 当前阶段：Track C — Second-stage Implementation
-当前任务：T053 Attribution Delay Checker Prototype completed
-当前主线：T001-T047 全部完成；T050 规划完成；T051 Diagnosis Log 完成；T053 Attribution Delay Checker 完成
-当前原则：不声称生产可用或真实业务提升；negative result 是有效结论；LLM 没有默认进入主线；attribution delay 是风险假设不是确诊
+当前任务：T054 Seasonality-aware Baseline Prototype completed
+当前主线：T001-T047 全部完成；T050 规划完成；T051 Diagnosis Log 完成；T053 Attribution Delay Checker 完成；T054 Seasonal Baseline 完成
+当前原则：不声称生产可用或真实业务提升；negative result 是有效结论；LLM 没有默认进入主线；attribution delay 是风险假设不是确诊；seasonal baseline 是 prototype 不替换现有 workflow
 ```
 
 本版 关键新增：
 
 ```text
-T053：Attribution Delay Checker — supplementary evidence tool，risk levels: unlikely / possible / not_assessed
+T054：Seasonality-aware Baseline — weekday-aligned baseline row selection (select_seasonal_windows)，standalone prototype，不聚合指标不替换 workflow
 ```
 
 ---
@@ -42,6 +42,44 @@ T053：Attribution Delay Checker — supplementary evidence tool，risk levels: 
 ---
 
 ## 2. 已完成任务
+### Session 2026-06-16 / T054
+
+Task: Seasonality-aware Baseline Prototype
+Status: completed; focused tests and full suite passed
+Stage: Track C — Second-stage Implementation
+ROADMAP: T054 Seasonality-aware Baseline Prototype
+
+Completed:
+- Created src/adops_agent/data/seasonal_baseline.py implementing select_seasonal_windows()
+- Weekday-aligned baseline: for each current date, finds the same weekday in preceding seasonal_weeks weeks
+- Blind: only uses date field, rejects hidden/eval metadata (true_conversions, scenario_id, injection_window, ground_truth, etc.)
+- No aggregation: does not compute CTR/CVR/CPA/ROAS — only selects aligned rows
+- Output includes: baseline_rows, current_rows, baseline_dates, current_dates, weekday_alignments, method="seasonal_weekday", warning
+- Insufficient same-weekday history: returns baseline_rows=[], warning="insufficient_same_weekday_history" — not a usable baseline
+- Invalid input: raises ValueError (empty rows, missing date, invalid date, current_days<=0, seasonal_weeks<=0)
+- No future rows: baseline dates are always before the latest current date
+- Multiple campaigns on same date preserved
+- Did NOT modify baseline.py, workflow.py, EvidenceGate, tools, runbooks, analyst, rules, configs, SPEC.md, or DECISIONS.md
+- Did NOT wire seasonal baseline into workflow — it is a standalone prototype
+- Did NOT claim production-level seasonality modeling or real advertising seasonality
+
+Changed files:
+- src/adops_agent/data/seasonal_baseline.py (new)
+- tests/test_seasonal_baseline.py (new)
+- GLOSSARY.md (added seasonal baseline, seasonal_weeks, weekday_alignments)
+- README.md (updated test count)
+- PROGRESS.md (updated)
+- docs/session_reviews/T054_seasonal_baseline_review.md (new)
+
+Validation:
+- .\my-ad-optimizer\Scripts\python.exe -m pytest tests/test_seasonal_baseline.py -v: 37 passed in 0.22s
+- .\my-ad-optimizer\Scripts\python.exe -m pytest: 794 passed, 6 skipped in 4.57s
+
+Session review: docs/session_reviews/T054_seasonal_baseline_review.md
+Decisions: none; DECISIONS.md unchanged
+Next step: stop and wait for owner review; recommended next is T052 per Track C sequence
+
+---
 ### Session 2026-06-16 / T053
 
 Task: Attribution Delay Checker Prototype

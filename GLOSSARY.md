@@ -2149,5 +2149,49 @@ attribution_delay_risk 是风险假设，不是确诊。possible 不意味着真
 
 ```text
 delayed_reporting_pattern 只是一个模式标记，等于 True 时不意味着延迟已确认。
+```
+
+---
+
+## seasonal baseline (weekday-aligned)
+
+它是什么意思：一种 baseline 选择方法，按照当前日期的星期几（weekday）对齐历史数据。例如当前是周一，baseline 用过去 N 个周一的数据，而不是像 blind trailing baseline 那样简单取前 N 天。
+
+本项目里：`select_seasonal_windows()` 是 standalone prototype，不替换现有 workflow 的 blind baseline。输入是 runtime rows（只有 date 字段，不含 hidden/eval metadata），输出是 weekday-aligned baseline rows + current rows + weekday_alignments 映射。
+
+为什么重要：real-world 广告数据经常有周末 vs 工作日的 CVR/CTR 差异。weekday-aligned baseline 可以减少因星期效应导致的误检。但当前版本只是 prototype，不声称 production-level 季节性建模。
+
+我需要能复述：
+
+```text
+Seasonal baseline 是按星期几对齐历史数据的 baseline 选择方法。当前是 prototype，没有接入 workflow，不声称 production 级别。
+```
+
+---
+
+## seasonal_weeks
+
+它是什么意思：seasonal baseline 向前回溯多少个同星期的周数。例如 seasonal_weeks=4 表示对每个当前日期，找前 4 个同星期几的日期作为 baseline。
+
+本项目里：默认值为 4。如果相同星期的历史不足，返回 `warning="insufficient_same_weekday_history"` 且 `baseline_rows=[]`，此时结果不能当作可用 baseline。
+
+我需要能复述：
+
+```text
+seasonal_weeks 是回溯几个同星期的周数。历史不足时结果是 warning 状态，不可用。
+```
+
+---
+
+## weekday_alignments
+
+它是什么意思：seasonal baseline 输出中每个当前日期到其同星期 baseline 日期的映射。key 是当前日期的 ISO 字符串，value 是同星期 baseline 日期的 ISO 字符串列表。
+
+本项目里：用于验证和调试 baseline 对齐是否正确。
+
+我需要能复述：
+
+```text
+weekday_alignments 告诉你当前每个日期对应哪些同星期的 baseline 日期。
 
 ---
