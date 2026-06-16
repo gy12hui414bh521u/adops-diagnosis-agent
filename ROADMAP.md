@@ -1471,13 +1471,13 @@ git commit。
 
 # Track C — Second-stage Planning / Productization Candidates
 
-> 只有 Track A 完成后，才建议进入 Track C。
-> Track C 的目标是“更像产品”，不是盲目堆技术。
+> Track A closeout (T037-T043) 和 Track B polish (T044-T047) 已完成。
+> 详细方向评估见 docs/SECOND_STAGE_PLAN.md。
 
 ## T050 — Second-stage Scope Planning
 
 目标：
-从 SPEC 第二阶段中选择最值得做的 3-5 个方向，不直接实现。
+从 SPEC 第二阶段中选择最值得做的方向，评估价值和风险，制定优先级。
 
 允许修改：
 
@@ -1486,18 +1486,6 @@ docs/SECOND_STAGE_PLAN.md
 ROADMAP.md
 PROGRESS.md
 docs/session_reviews/T050_second_stage_plan_review.md
-```
-
-候选方向：
-
-```text
-diagnosis_log；
-review UI；
-attribution delay；
-seasonality-aware baseline；
-more public dataset samples；
-action_review；
-SQLite / lightweight persistence。
 ```
 
 完成标准：
@@ -1509,6 +1497,25 @@ SQLite / lightweight persistence。
 更新 ROADMAP 第二阶段任务；
 完成教学复盘；
 git commit。
+```
+
+结论：
+
+```text
+P1 Do now: T051 Diagnosis Log（最小、低风险、高可见度、unblock T052）
+P2 Do now: T053 Attribution Delay Checker（SPEC 第二阶段工具原型、高 demo 价值）
+P2 Do now: T054 Seasonality-aware Baseline（改进 baseline 方法论、低风险原型）
+P3 Do later: T052 Review UI（高 demo 价值但依赖 T051 数据源）
+P4 Do later: T055 Public Dataset Samples（有用但不紧急）
+P5 Do later: Statistical significance testing、More runbooks
+Defer: action_log/action_review（等 T051/T052 稳定后再考虑）
+Track D: Postgres、LangGraph、RAG、ClickHouse、真实 API、真实 action execution
+```
+
+推荐执行顺序：
+
+```text
+T051 → T053 → T054 → T052 → T055
 ```
 
 ---
@@ -1698,20 +1705,30 @@ budget impact estimator with business-effect claims
 
 # 推荐执行顺序
 
-强烈推荐先执行：
+Track A closeout 已完成：
 
 ```text
 T037 -> T038 -> T039 -> T040 -> T041 -> T042 -> T043
 ```
 
-完成后项目可以形成一个稳定的简历/demo 版本（含可选真实 LLM demo）。
-
-然后根据目标选择：
+Track B polish 已完成：
 
 ```text
-如果目标是面试展示：做 T044 / T045 / T046；
-如果目标是产品化原型：做 T050 / T051 / T052；
-如果目标是技术深入：做 T053 / T054 / T055。
+T044 -> T045 -> T046 -> T047
+```
+
+Track C 推荐顺序（详见 docs/SECOND_STAGE_PLAN.md）：
+
+```text
+T050 (规划，已完成) -> T051 -> T053 -> T054 -> T052 -> T055
+```
+
+根据目标选择：
+
+```text
+如果目标是面试展示：T051 Diagnosis Log + T052 Review UI；
+如果目标是技术深入：T053 Attribution Delay + T054 Seasonality Baseline；
+如果目标是数据底座增强：T055 Public Dataset Samples。
 ```
 
 不建议现在直接进入：
@@ -1721,5 +1738,6 @@ T037 -> T038 -> T039 -> T040 -> T041 -> T042 -> T043
 重型数据库；
 RAG；
 LangGraph；
-自动执行动作。
+自动执行动作；
+Postgres migration。
 ```

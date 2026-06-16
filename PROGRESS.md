@@ -11,16 +11,16 @@
 ```text
 项目名称：AdOps Diagnosis Agent
 当前权威规格：SPEC.md（Integrated DevReady）
-当前阶段：Track B — MVP Polish / Low-risk Improvements
-当前任务：T047 Optional DeepSeek Smoke Test, Skipped by Default completed
-当前主线：T001-T036 全部完成；T037-T044 Track A closeout 全部完成；T045-T047 Track B 完成
+当前阶段：Track C — Second-stage Planning
+当前任务：T050 Second-stage Scope Planning completed
+当前主线：T001-T047 全部完成；T050 Track C 规划完成
 当前原则：不声称生产可用或真实业务提升；negative result 是有效结论；LLM 没有默认进入主线
 ```
 
 本版 关键新增：
 
 ```text
-T047：Optional DeepSeek real-provider smoke tests with dual opt-in (DEEPSEEK_API_KEY + ADOPS_RUN_REAL_LLM_SMOKE=1)
+T050：Second-stage 范围规划文档，明确了 P1-P5 优先级和 Do now / Do later / Defer / Track D 分类
 ```
 
 ---
@@ -42,6 +42,37 @@ T047：Optional DeepSeek real-provider smoke tests with dual opt-in (DEEPSEEK_AP
 ---
 
 ## 2. 已完成任务
+### Session 2026-06-16 / T050
+
+Task: Second-stage Scope Planning
+Status: completed; documentation task; no code changes
+Stage: Track C — Second-stage Planning
+ROADMAP: T050 Second-stage Scope Planning
+
+Completed:
+- Created docs/SECOND_STAGE_PLAN.md evaluating 10 candidate directions from SPEC and ROADMAP
+- Each direction assessed for: what it does, current gap, resume/demo value, risk, estimated complexity, dependencies, recommended priority, and decision (do now / do later / defer / do not do)
+- Priority conclusions: P1 T051 Diagnosis Log; P2 T053 Attribution Delay Checker + T054 Seasonality Baseline; P3 T052 Review UI; P4 T055 Public Dataset Samples; P5 Statistical significance + More runbooks; Defer action_log/action_review; Track D Postgres/LangGraph/RAG
+- Updated ROADMAP.md Track C intro, T050 completion criteria, and recommended execution order
+- Explicitly stated: no real ad API, no real action execution, no Postgres/ClickHouse/RAG/LangGraph in Track C, no claiming production readiness
+- Did NOT modify src/, tests/, configs/, SPEC.md, DECISIONS.md
+- Did NOT implement any second-stage feature
+- Did NOT enter T051
+
+Changed files:
+- docs/SECOND_STAGE_PLAN.md (new)
+- ROADMAP.md (updated Track C intro, T050 section, recommended execution order)
+- PROGRESS.md (updated)
+- docs/session_reviews/T050_second_stage_plan_review.md (new)
+
+Validation:
+- .\my-ad-optimizer\Scripts\python.exe -m pytest: 696 passed, 6 skipped in 4.13s (no code changes)
+
+Session review: docs/session_reviews/T050_second_stage_plan_review.md
+Decisions: no new ADR needed at this time; framework choice for T052 Review UI should be proposed as ADR if/when T052 is implemented
+Next step: stop and wait for owner review; recommended next is T051 per Track C sequence
+
+---
 ### Session 2026-06-16 / T047
 
 Task: Optional DeepSeek Smoke Test, Skipped by Default
