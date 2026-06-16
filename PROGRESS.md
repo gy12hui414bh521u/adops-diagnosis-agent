@@ -12,15 +12,15 @@
 项目名称：AdOps Diagnosis Agent
 当前权威规格：SPEC.md（Integrated DevReady）
 当前阶段：Track B — MVP Polish / Low-risk Improvements
-当前任务：T045 Expand M2 Regression / Eval Cases completed
-当前主线：T001-T036 全部完成；T037-T044 Track A closeout 全部完成；T045 Track B regression cases 完成
+当前任务：T046 Ablation Result Report completed
+当前主线：T001-T036 全部完成；T037-T044 Track A closeout 全部完成；T045-T046 Track B 完成
 当前原则：不声称生产可用或真实业务提升；negative result 是有效结论；LLM 没有默认进入主线
 ```
 
 本版 关键新增：
 
 ```text
-T045：M2 regression cases for NL Intent Parser, Ambiguity Explainer, Injection
+T046：Ablation Result Report — 总结 T030 和 T035 实验结论的文档
 ```
 
 ---
@@ -42,6 +42,37 @@ T045：M2 regression cases for NL Intent Parser, Ambiguity Explainer, Injection
 ---
 
 ## 2. 已完成任务
+### Session 2026-06-16 / T046
+
+Task: Ablation Result Report
+Status: completed; documentation task; no code changes
+Stage: Track B — MVP Polish / Low-risk Improvements
+ROADMAP: T046 Ablation Result Report
+
+Completed:
+- Created docs/ABLATION_RESULT_REPORT.md summarizing T030 and T035 ablation conclusions
+- T030 section: A0 template baseline is Analyst mainline; A1 LLM-assisted wrappers completed but not in mainline; keep_A0 recommendation with 5/9 fallback rate, 4/9 accepted coverage, 3/9 wording gain proxy; A1 does not mean real LLM has no value
+- T035 section: M0/M0.5/M1 three-way ablation; M1 LLM-style variant is offline/mockable; default mock yields "negative" result; perfect mock yields "neutral"; negative/neutral are valid conclusions; LLM must earn its place through ablation
+- T042 section: explicitly states --llm-report demo is not ablation evidence; no real provider call has been executed in evaluation pipeline
+- Added explicit "What the project does NOT claim" section
+- Updated README.md with link to Ablation Result Report and corrected test count to 693
+- Did NOT modify src/, tests/, SPEC.md, DECISIONS.md, ROADMAP.md
+- Did NOT run new experiments or change ablation parameters
+- Did NOT claim production readiness, real business improvement, or real LLM effectiveness
+
+Changed files:
+- docs/ABLATION_RESULT_REPORT.md (new)
+- README.md (added link, updated test count)
+- PROGRESS.md (updated)
+
+Validation:
+- .\my-ad-optimizer\Scripts\python.exe -m pytest: 693 passed in 3.98s (no code changes)
+
+Session review: docs/session_reviews/T046_ablation_result_report_review.md
+Decisions: none; DECISIONS.md unchanged
+Next step: stop and wait for owner review; recommended next is T047 per Track B sequence
+
+---
 ### Session 2026-06-16 / T045
 
 Task: Expand M2 Regression / Eval Cases
