@@ -65,7 +65,7 @@ $env:DEEPSEEK_API_KEY = "<your-key>"
 
 Without `DEEPSEEK_API_KEY`, `--llm-report` is silently ignored. The LLM cannot change diagnosis, evidence, claims, actions, or final `evidence_status`.
 
-Expected milestone results are `727 passed, 6 skipped` and `3` of `3` golden cases passed.
+Expected milestone results are `757 passed, 6 skipped` and `3` of `3` golden cases passed.
 
 The previous PowerShell one-liner still works:
 

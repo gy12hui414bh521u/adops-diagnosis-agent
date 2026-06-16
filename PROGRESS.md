@@ -12,15 +12,15 @@
 项目名称：AdOps Diagnosis Agent
 当前权威规格：SPEC.md（Integrated DevReady）
 当前阶段：Track C — Second-stage Implementation
-当前任务：T051 Lightweight Diagnosis Log completed
-当前主线：T001-T047 全部完成；T050 规划完成；T051 Diagnosis Log 完成
-当前原则：不声称生产可用或真实业务提升；negative result 是有效结论；LLM 没有默认进入主线
+当前任务：T053 Attribution Delay Checker Prototype completed
+当前主线：T001-T047 全部完成；T050 规划完成；T051 Diagnosis Log 完成；T053 Attribution Delay Checker 完成
+当前原则：不声称生产可用或真实业务提升；negative result 是有效结论；LLM 没有默认进入主线；attribution delay 是风险假设不是确诊
 ```
 
 本版 关键新增：
 
 ```text
-T051：Lightweight Diagnosis Log — JSONL 持久化 workflow 诊断摘要，allowlisted fields only，支持可注入 timestamp
+T053：Attribution Delay Checker — supplementary evidence tool，risk levels: unlikely / possible / not_assessed
 ```
 
 ---
@@ -42,6 +42,43 @@ T051：Lightweight Diagnosis Log — JSONL 持久化 workflow 诊断摘要，all
 ---
 
 ## 2. 已完成任务
+### Session 2026-06-16 / T053
+
+Task: Attribution Delay Checker Prototype
+Status: completed; focused tests and full suite passed
+Stage: Track C — Second-stage Implementation
+ROADMAP: T053 Attribution Delay Checker Prototype
+
+Completed:
+- Created src/adops_agent/tools/attribution_delay_checker.py implementing check_attribution_delay()
+- Risk levels: unlikely (no delayed-reporting pattern), possible (CVR drop with stable traffic — one explanation among many), not_assessed (data quality already flagged)
+- Never outputs "likely" or "confirmed" — attribution delay is always a hypothesis, never a confirmed diagnosis
+- Data quality priority: if data_quality_status is suspicious or blocked, returns not_assessed with reason to investigate data quality first
+- Hidden metadata firewall: rejects true_conversions, scenario_id, injection_window, acceptable_outputs, primary_hidden_driver, ground_truth
+- candidate_status is always None — checker does not set final evidence_status
+- evidence_id follows ev_attribution_delay_{risk} convention (deterministic, no random UUIDs)
+- 30 focused tests covering: normal pattern, CVR drop with stable traffic, data quality priority, insufficient data, hidden metadata rejection, output contract, edge cases, no external dependencies
+- Did NOT modify workflow.py, EvidenceGate, tools, runbooks, analyst, rules, configs, SPEC.md, or DECISIONS.md
+- Did NOT wire attribution_delay_checker into workflow — it is a standalone tool
+- Did NOT claim real attribution delay conclusions or production readiness
+
+Changed files:
+- src/adops_agent/tools/attribution_delay_checker.py (new)
+- tests/test_attribution_delay_checker.py (new)
+- GLOSSARY.md (added attribution delay, attribution_delay_risk, delayed_reporting_pattern)
+- README.md (updated test count)
+- PROGRESS.md (updated)
+- docs/session_reviews/T053_attribution_delay_checker_review.md (new)
+
+Validation:
+- .\my-ad-optimizer\Scripts\python.exe -m pytest tests/test_attribution_delay_checker.py -v: 30 passed in 0.11s
+- .\my-ad-optimizer\Scripts\python.exe -m pytest: 757 passed, 6 skipped in 4.17s
+
+Session review: docs/session_reviews/T053_attribution_delay_checker_review.md
+Decisions: none; DECISIONS.md unchanged
+Next step: stop and wait for owner review; recommended next is T054 per Track C sequence
+
+---
 ### Session 2026-06-16 / T051
 
 Task: Lightweight Diagnosis Log

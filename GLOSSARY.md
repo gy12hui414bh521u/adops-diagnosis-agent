@@ -2108,3 +2108,46 @@ Recommended status 告诉调用者这个冲突 case 应该走人工复核还是�
 ```
 
 ---
+
+## attribution delay
+
+它是什么意思：广告转化可能在点击后几小时或几天才被回传/归因到平台。这导致某天的 reported_conversions 暂时偏低，但转化可能后续才会到。
+
+本项目里：attribution_delay_checker 是一个 supplementary evidence tool，输出 attribution_delay_risk（不是 confirmed root cause）。风险等级只有三种：unlikely（不太像延迟）、possible（延迟是一种可能的解释之一，但也可能是真实 CVR 下降、tracking 问题或样本噪音）、not_assessed（数据质量已标记为可疑，需要先排查 tracking/data quality）。
+
+为什么重要：real-world 广告数据经常遇到"转化看起来掉了但其实只是还没到"的情况。本项目需要区分"可能是延迟"和"确认延迟"，只输出前者。
+
+我需要能复述：
+
+```text
+Attribution delay 是"转化可能晚到"的风险假设，不等于已经证明转化没有丢失，也不等于 tracking 正常。checker 只输出风险等级，不做最终诊断。
+```
+
+---
+
+## attribution_delay_risk
+
+它是什么意思：attribution delay 的风险等级，取值 unlikely / possible / not_assessed。
+
+本项目里：unlikely 表示当前数据不显示延迟归因模式；possible 表示 CVR 下降且流量稳定，延迟归因是多种可能解释之一（不排除其他原因）；not_assessed 表示数据质量已被标记，归因延迟评估暂缓。
+
+我需要能复述：
+
+```text
+attribution_delay_risk 是风险假设，不是确诊。possible 不意味着真实延迟已确认。
+```
+
+---
+
+## delayed_reporting_pattern
+
+它是什么意思：布尔标记，attribution_delay_risk == "possible" 时为 True，否则为 False。
+
+本项目里：标识当前数据模式是否与"转化回传可能延迟"一致。
+
+我需要能复述：
+
+```text
+delayed_reporting_pattern 只是一个模式标记，等于 True 时不意味着延迟已确认。
+
+---
