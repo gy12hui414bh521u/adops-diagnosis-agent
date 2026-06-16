@@ -44,13 +44,27 @@ Run all tests:
 .\my-ad-optimizer\Scripts\python.exe -m pytest
 ```
 
-Run the deterministic M0 evaluation harness:
+Run the demo command:
+
+```powershell
+.\my-ad-optimizer\Scripts\python.exe -m adops_agent.demo
+```
+
+For full evidence, claims, and workflow trace per case:
+
+```powershell
+.\my-ad-optimizer\Scripts\python.exe -m adops_agent.demo --verbose
+```
+
+The demo command runs all golden cases through the M0 workflow and prints a structured summary. It does not connect to any real API or LLM.
+
+Expected milestone results are `654 passed` and `3` of `3` golden cases passed.
+
+The previous PowerShell one-liner still works:
 
 ```powershell
 .\my-ad-optimizer\Scripts\python.exe -c "from pprint import pprint; from adops_agent.evaluation.eval_workflow import evaluate_golden_cases; pprint(evaluate_golden_cases())"
 ```
-
-Expected milestone results are `638 passed` and `3` of `3` golden cases passed.
 
 ## Optional Fresh Development Setup
 
@@ -69,7 +83,7 @@ network/package-index access, install or upgrade `pip setuptools`, and retry
 before the demo. Do not replace a known-working demo environment immediately
 before presenting.
 
-The current demo is test/evaluation based. There is no project CLI or UI yet.
+The project includes a CLI demo entrypoint (`python -m adops_agent.demo`). There is no web UI or Streamlit interface.
 
 ## Optional DeepSeek Adapter
 

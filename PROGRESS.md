@@ -12,8 +12,8 @@
 项目名称：AdOps Diagnosis Agent
 当前权威规格：SPEC.md（Integrated DevReady）
 当前阶段：Post-M2 Project Closeout (Track A)
-当前任务：T039 Resume / Interview Positioning Polish completed
-当前主线：T001-T036 全部完成；T037 SPEC gap audit 完成；T038 milestone review 完成；T039 resume positioning 完成
+当前任务：T040 CLI Demo Entrypoint completed
+当前主线：T001-T036 全部完成；T037-T040 Track A closeout 完成
 当前原则：不声称生产可用或真实业务提升；negative result 是有效结论；LLM 没有默认进入主线
 ```
 
@@ -45,6 +45,45 @@ M2：Semi-synthetic + Ablation + Ambiguity Explainer
 ---
 
 ## 2. 已完成任务
+### Session 2026-06-16 / T040
+
+Task: CLI Demo Entrypoint
+Status: completed; focused tests and full suite passed; manual smoke test passed
+Stage: Track A — Project Closeout / Demo Polish
+ROADMAP: T040 CLI Demo Entrypoint
+
+Completed:
+- Created src/adops_agent/demo.py with three functions: build_demo_summary(verbose=False), format_demo_summary(summary), main(argv=None)
+- build_demo_summary calls load_golden_cases() and run_m0_workflow() for per-case detail, and evaluate_golden_cases() for summary
+- Non-verbose mode includes per-case: case_id, selected_runbook, evidence_status, safe_action_ids, report_valid
+- Verbose mode includes full evidence, claims, safe_actions detail, and workflow_trace
+- main() uses argparse with --verbose flag, prints formatted summary, returns exit code 0 on success and 1 on error
+- Created 16 focused tests covering: expected keys, all golden cases passed, per-case fields, no hidden metadata, verbose vs non-verbose fields, deterministic output, no real API/LLM dependency, format contains expected strings, main returns 0, verbose mode works, format mentions no real API
+- Updated README.md: replaced evaluation harness one-liner with demo command, added --verbose option, updated test count to 654, noted CLI demo entrypoint existence
+- Updated docs/DEMO_GUIDE.md: added demo commands section, updated test count, updated positioning text
+- Did not modify workflow.py, runbooks, tools, analyst, rules, configs, SPEC, or DECISIONS
+- Did not add any new dependencies; uses only Python standard library (argparse)
+
+Changed files:
+- src/adops_agent/demo.py (new)
+- tests/test_demo_entrypoint.py (new)
+- README.md (updated)
+- docs/DEMO_GUIDE.md (updated)
+- PROGRESS.md (updated)
+- docs/session_reviews/T040_cli_demo_entrypoint_review.md (new)
+
+Validation:
+- .\my-ad-optimizer\Scripts\python.exe -m pytest tests/test_demo_entrypoint.py: 16 passed
+- .\my-ad-optimizer\Scripts\python.exe -m pytest: 654 passed
+- .\my-ad-optimizer\Scripts\python.exe -m adops_agent.demo: all 3 cases passed, summary printed
+- .\my-ad-optimizer\Scripts\python.exe -m adops_agent.demo --verbose: full output with evidence/claims/trace
+
+Session review: docs/session_reviews/T040_cli_demo_entrypoint_review.md
+Decisions: none; DECISIONS.md unchanged
+Next step: stop and wait for owner review; recommended next is T041 per Track A sequence
+
+---
+
 ### Session 2026-06-16 / T039
 
 Task: README / Resume / Interview Positioning Polish

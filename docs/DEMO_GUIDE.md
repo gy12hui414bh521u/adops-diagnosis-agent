@@ -1,8 +1,48 @@
 # Demo Guide
 
+## Recommended Demo Commands
+
+### Health Check
+
+```powershell
+cd E:\project4-ad-optimizer
+Test-Path .\my-ad-optimizer\Scripts\python.exe
+.\my-ad-optimizer\Scripts\python.exe --version
+.\my-ad-optimizer\Scripts\python.exe -c "import adops_agent; print('adops_agent import: OK')"
+.\my-ad-optimizer\Scripts\python.exe -m pytest --version
+```
+
+### Full Test Suite
+
+```powershell
+.\my-ad-optimizer\Scripts\python.exe -m pytest
+```
+
+### Demo Summary (recommended)
+
+```powershell
+.\my-ad-optimizer\Scripts\python.exe -m adops_agent.demo
+```
+
+This prints each golden case with `selected_runbook`, `evidence_status`, `safe_action_ids`, and `report_valid`, plus a total/passed count.
+
+### Demo Summary with Verbose Output
+
+```powershell
+.\my-ad-optimizer\Scripts\python.exe -m adops_agent.demo --verbose
+```
+
+This adds full evidence, claims, and workflow trace per case.
+
+### Evaluation Harness (previous one-liner, still works)
+
+```powershell
+.\my-ad-optimizer\Scripts\python.exe -c "from pprint import pprint; from adops_agent.evaluation.eval_workflow import evaluate_golden_cases; pprint(evaluate_golden_cases())"
+```
+
 ## Demo Positioning
 
-The current project has no CLI or UI. The supported demo is a test/evaluation-based walkthrough of a deterministic diagnostic workflow.
+The current project has a CLI demo entrypoint (`python -m adops_agent.demo`). There is no web UI or Streamlit interface. The supported demo is a test/evaluation-based walkthrough of a deterministic diagnostic workflow.
 
 The demo should show:
 
@@ -83,7 +123,7 @@ failures less clear.
 Expected milestone result:
 
 ```text
-360 passed
+654 passed
 ```
 
 The exact duration may differ by machine.
@@ -102,8 +142,7 @@ passed_cases: 3
 failed_cases: []
 ```
 
-If these two commands pass, the current supported demo is ready. No editable
-reinstall or CLI command is required.
+If these commands pass, the current supported demo is ready. Use `python -m adops_agent.demo` for the structured demo summary, or `python -m adops_agent.demo --verbose` for full output.
 
 The harness is an auto-grader. Workflow inputs contain runtime-visible metrics; expected outputs are loaded separately by the evaluator and are not passed into the workflow.
 
