@@ -94,6 +94,7 @@ The LLM cannot change diagnosis, evidence, claims, actions, or final
 
 ## Documentation
 
+- [Resume / Interview positioning](docs/RESUME_POSITIONING.md)
 - [M0-M2 milestone review](docs/MILESTONE_REVIEW_M0_M2.md)
 - [M0-M1 milestone review](docs/MILESTONE_REVIEW_M0_M1.md)
 - [Demo guide](docs/DEMO_GUIDE.md)
@@ -112,4 +113,4 @@ The LLM cannot change diagnosis, evidence, claims, actions, or final
 
 ## Scope
 
-This repository demonstrates a controlled diagnostic workflow and regression harness. It does not prove production readiness, real-world causal diagnosis, or advertising performance improvement.
+This repository demonstrates and evaluates a controlled diagnostic workflow and regression harness. It does not claim production readiness, real-world causal diagnosis, or real advertising performance improvement.

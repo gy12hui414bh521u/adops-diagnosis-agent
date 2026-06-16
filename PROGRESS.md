@@ -12,8 +12,8 @@
 项目名称：AdOps Diagnosis Agent
 当前权威规格：SPEC.md（Integrated DevReady）
 当前阶段：Post-M2 Project Closeout (Track A)
-当前任务：T038 Final Milestone Review M0-M2 completed
-当前主线：T001-T036 全部完成；T037 SPEC gap audit 完成；T038 milestone review 完成
+当前任务：T039 Resume / Interview Positioning Polish completed
+当前主线：T001-T036 全部完成；T037 SPEC gap audit 完成；T038 milestone review 完成；T039 resume positioning 完成
 当前原则：不声称生产可用或真实业务提升；negative result 是有效结论；LLM 没有默认进入主线
 ```
 
@@ -45,6 +45,36 @@ M2：Semi-synthetic + Ablation + Ambiguity Explainer
 ---
 
 ## 2. 已完成任务
+### Session 2026-06-16 / T039
+
+Task: README / Resume / Interview Positioning Polish
+Status: completed; documentation task; no code changes
+Stage: Track A — Project Closeout / Audit / Demo Polish
+ROADMAP: T039 README / Resume / Interview Positioning Polish
+
+Completed:
+- Created docs/RESUME_POSITIONING.md with one-line positioning, 6 resume bullet drafts, 3-minute interview narrative, "What not to claim" section, key numbers table, and technical keywords
+- Positioning uses "demonstrates / evaluates" wording, not "proves"
+- "What not to claim" explicitly lists: no production readiness, no real ad API, no action execution, LLM not proven worthless, synthetic/semi-synthetic ≠ real-world benchmark, classifier does not generalize to real data
+- Key numbers listed as: 638 tests, T001-T036 mainline plus inserted support/reliability tasks, M0 through M2 milestone areas (M0, M1, M1.2, M1.5, M1.7, M2), 3 golden cases, 5 safe actions, 7 forbidden actions, keep_A0 decision, RG2-full conditionally skipped
+- Added RESUME_POSITIONING.md link to README.md Documentation section
+- Updated README.md Scope wording from "demonstrates" and "does not prove" to "demonstrates and evaluates" and "does not claim"
+- No code changes; no SPEC.md, DECISIONS.md, src/, or tests/ modifications
+
+Changed files:
+- docs/RESUME_POSITIONING.md (new)
+- README.md (updated — added link, refined scope wording)
+- PROGRESS.md (updated)
+
+Validation:
+- .\my-ad-optimizer\Scripts\python.exe -m pytest: 638 passed (no code changes)
+
+Session review: docs/session_reviews/T039_resume_positioning_review.md
+Decisions: none; DECISIONS.md unchanged
+Next step: stop and wait for owner review; recommended next is T040 per Track A sequence
+
+---
+
 ### Session 2026-06-16 / T038
 
 Task: Final Milestone Review M0-M2
