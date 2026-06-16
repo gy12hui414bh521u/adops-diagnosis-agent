@@ -440,3 +440,34 @@ def test_injection_has_no_download_llm_or_new_dependency():
         "llm",
     ):
         assert forbidden not in source
+
+
+class TestM2RegressionBoundaryCases:
+    """Additional boundary regression cases for T033 semi-synthetic injection.
+
+    These tests cover gaps identified during T045: forbidden-field validation for
+    injection types other than cvr_drop.
+    """
+
+    def test_tracking_hard_failure_no_forbidden_fields_in_runtime_rows(self, tmp_path):
+        result = _inject(tmp_path, _scenario("tracking_hard_failure"))
+        for row in result["runtime_rows"]:
+            assert FORBIDDEN_RUNTIME_FIELDS.isdisjoint(row)
+
+    def test_tracking_partial_failure_no_forbidden_fields_in_runtime_rows(self, tmp_path):
+        result = _inject(
+            tmp_path, _scenario("tracking_partial_failure", factor=0.6)
+        )
+        for row in result["runtime_rows"]:
+            assert FORBIDDEN_RUNTIME_FIELDS.isdisjoint(row)
+
+    def test_traffic_mix_shift_no_forbidden_fields_in_runtime_rows(self, tmp_path):
+        scenario = _scenario(
+            "traffic_mix_shift",
+            factor=1.5,
+            campaign_ids=[],
+            segment_filter={"device": "mobile"},
+        )
+        result = _inject(tmp_path, scenario)
+        for row in result["runtime_rows"]:
+            assert FORBIDDEN_RUNTIME_FIELDS.isdisjoint(row)

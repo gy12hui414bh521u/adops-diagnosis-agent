@@ -274,3 +274,27 @@ def test_parser_has_no_llm_provider_workflow_or_action_dependencies():
         "action_selector",
     ):
         assert forbidden not in source
+
+
+class TestM2RegressionBoundaryCases:
+    """Additional boundary regression cases covering T031-T036 edge cases."""
+
+    def test_mixed_language_unsupported_budget_request(self):
+        output = parse_intent("increase budget because CPA 太高了")
+        assert output["intent"] == "unsupported"
+        assert output["unsupported_reason"] is not None
+
+    def test_direction_only_without_metric_is_unsupported(self):
+        output = parse_intent("it dropped")
+        assert output["intent"] == "unsupported"
+
+    def test_ambiguous_dual_metric_with_time_window(self):
+        output = parse_intent("CPA and CVR both dropped last 7 days")
+        assert output["needs_clarification"] is True
+        assert output["intent"] == "unsupported"
+
+    def test_metric_with_diagnosis_keyword_but_no_direction(self):
+        output = parse_intent("CPA check please")
+        assert output["intent"] in {"unsupported", "diagnose_cpa_spike"}
+        if output["intent"] == "unsupported":
+            assert output["needs_clarification"] is True or output["unsupported_reason"] is not None

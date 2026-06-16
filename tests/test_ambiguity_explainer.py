@@ -608,3 +608,79 @@ class TestVerifierImportPaths:
             input_data=TRACKING_SEGMENT_INPUT,
         )
         assert legacy_result == shared_result
+
+
+class TestM2RegressionBoundaryCases:
+    """Additional boundary regression cases for T036/T044 ambiguity explainer."""
+
+    def test_weak_signal_with_only_reliability_items(self):
+        """Weak signal with only reliability-source evidence should still produce
+        at least one hypothesis without crashing."""
+        input_data: AmbiguityExplainerInput = {
+            "conflicting_evidence": [
+                {
+                    "evidence_id": "ev_rel_001",
+                    "claim": "sample size is too small",
+                    "source": "sample_checker",
+                },
+                {
+                    "evidence_id": "ev_rel_002",
+                    "claim": "low reliability score",
+                    "source": "reliability_scorer",
+                },
+            ],
+            "safe_actions": _make_safe_actions("extend_observation_window"),
+            "evidence_status": "insufficient_data",
+        }
+        result = explain_ambiguity(input_data)
+        verification = verify_ambiguity_output(result, input_data=input_data)
+        assert verification["passed"] is True
+        assert result["recommended_status"] == "insufficient_data"
+
+    def test_next_check_fallback_to_approved_list_when_not_in_safe_actions(self):
+        """When preferred action is not in safe_actions but is in the approved
+        allowlist, next_check should fall back gracefully."""
+        input_data: AmbiguityExplainerInput = {
+            "conflicting_evidence": [
+                {
+                    "evidence_id": "ev_quality_001",
+                    "claim": "tracking may be unreliable",
+                    "source": "data_quality_checker",
+                },
+                {
+                    "evidence_id": "ev_segment_001",
+                    "claim": "mobile segment drop",
+                    "source": "segment_analyzer",
+                },
+            ],
+            "safe_actions": _make_safe_actions("extend_observation_window"),
+            "evidence_status": "conflicting_evidence",
+        }
+        result = explain_ambiguity(input_data)
+        for hyp in result["hypotheses"]:
+            assert hyp["next_check"] in APPROVED_ACTION_IDS
+
+    def test_tracking_vs_segment_with_empty_safe_actions(self):
+        """When safe_actions is empty, next_check should still fall back to a
+        valid approved action."""
+        input_data: AmbiguityExplainerInput = {
+            "conflicting_evidence": [
+                {
+                    "evidence_id": "ev_quality_001",
+                    "claim": "tracking may be unreliable",
+                    "source": "data_quality_checker",
+                },
+                {
+                    "evidence_id": "ev_segment_001",
+                    "claim": "mobile segment drop",
+                    "source": "segment_analyzer",
+                },
+            ],
+            "safe_actions": [],
+            "evidence_status": "conflicting_evidence",
+        }
+        result = explain_ambiguity(input_data)
+        for hyp in result["hypotheses"]:
+            assert isinstance(hyp["next_check"], str)
+            assert hyp["next_check"] in APPROVED_ACTION_IDS
+        assert result["recommended_status"] == "needs_human_review"

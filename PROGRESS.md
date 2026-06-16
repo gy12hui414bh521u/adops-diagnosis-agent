@@ -12,15 +12,15 @@
 项目名称：AdOps Diagnosis Agent
 当前权威规格：SPEC.md（Integrated DevReady）
 当前阶段：Track B — MVP Polish / Low-risk Improvements
-当前任务：T044 Integrate Ambiguity Explainer with Shared AnalystVerifier completed
-当前主线：T001-T036 全部完成；T037-T043 Track A closeout 全部完成；T044 Track B polish 完成
+当前任务：T045 Expand M2 Regression / Eval Cases completed
+当前主线：T001-T036 全部完成；T037-T044 Track A closeout 全部完成；T045 Track B regression cases 完成
 当前原则：不声称生产可用或真实业务提升；negative result 是有效结论；LLM 没有默认进入主线
 ```
 
 本版 关键新增：
 
 ```text
-T044：Ambiguity Explainer verifier 整合进 shared AnalystVerifier
+T045：M2 regression cases for NL Intent Parser, Ambiguity Explainer, Injection
 ```
 
 ---
@@ -42,6 +42,41 @@ T044：Ambiguity Explainer verifier 整合进 shared AnalystVerifier
 ---
 
 ## 2. 已完成任务
+### Session 2026-06-16 / T045
+
+Task: Expand M2 Regression / Eval Cases
+Status: completed; focused tests and full suite passed
+Stage: Track B — MVP Polish / Low-risk Improvements
+ROADMAP: T045 Expand Golden / Eval Cases for M2
+
+Completed:
+- Added 4 NL Intent Parser boundary regression cases in TestM2RegressionBoundaryCases: mixed-language unsupported budget request, direction-only without metric, ambiguous dual metric with time window, metric with diagnosis keyword but no direction
+- Added 3 Ambiguity Explainer boundary regression cases in TestM2RegressionBoundaryCases: weak signal with only reliability items, next_check fallback to approved list when not in safe_actions, tracking_vs_segment with empty safe_actions
+- Added 3 injection boundary regression cases in TestM2RegressionBoundaryCases: forbidden-field validation for tracking_hard_failure, tracking_partial_failure, and traffic_mix_shift injection types (previously only cvr_drop was covered)
+- Did NOT modify golden_cases.json, acceptable_outputs.json, eval_workflow.py, or any evaluation runner
+- Did NOT modify workflow.py, EvidenceGate, tools, runbooks, rules, configs, SPEC.md, or DECISIONS.md
+- Did NOT wire T031-T036 into M0 workflow mainline
+- Ablation/classifier/analyst eval coverage was audited and found adequate — no new cases added
+
+Changed files:
+- tests/test_intent_parser.py (added 4 regression tests)
+- tests/test_ambiguity_explainer.py (added 3 regression tests)
+- tests/test_injection.py (added 3 regression tests)
+- PROGRESS.md (updated)
+- docs/session_reviews/T045_expand_eval_cases_review.md (new)
+
+Validation:
+- .\my-ad-optimizer\Scripts\python.exe -m pytest tests/test_intent_parser.py: 50 passed (46 original + 4 new)
+- .\my-ad-optimizer\Scripts\python.exe -m pytest tests/test_ambiguity_explainer.py: 68 passed (65 original + 3 new)
+- .\my-ad-optimizer\Scripts\python.exe -m pytest tests/test_injection.py: 23 passed (20 original + 3 new)
+- .\my-ad-optimizer\Scripts\python.exe -m pytest: 693 passed in 3.97s
+
+Session review: docs/session_reviews/T045_expand_eval_cases_review.md
+Decisions: none; DECISIONS.md unchanged
+Next step: stop and wait for owner review; recommended next is T046 or T047 per Track B sequence
+
+---
+
 ### Session 2026-06-16 / T044
 
 Task: Integrate Ambiguity Explainer with Shared AnalystVerifier
