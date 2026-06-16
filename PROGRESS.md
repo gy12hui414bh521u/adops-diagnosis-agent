@@ -12,15 +12,15 @@
 项目名称：AdOps Diagnosis Agent
 当前权威规格：SPEC.md（Integrated DevReady）
 当前阶段：Track C — Second-stage Implementation
-当前任务：T052 Minimal Read-only Review UI Preview completed
-当前主线：T001-T047 全部完成；T050 规划完成；T051 Diagnosis Log 完成；T053 Attribution Delay Checker 完成；T054 Seasonal Baseline 完成；T052 Review UI Preview 完成
-当前原则：不声称生产可用或真实业务提升；negative result 是有效结论；LLM 没有默认进入主线；attribution delay 是风险假设不是确诊；seasonal baseline 是 prototype 不替换现有 workflow；review preview 是只读展示不是 production UI
+当前任务：T055 More Realistic Public Dataset Samples completed
+当前主线：T001-T047 全部完成；T050 规划完成；T051 Diagnosis Log 完成；T053 Attribution Delay Checker 完成；T054 Seasonal Baseline 完成；T052 Review UI Preview 完成；T055 Public Dataset Samples 完成
+当前原则：不声称生产可用或真实业务提升；negative result 是有效结论；LLM 没有默认进入主线；attribution delay 是风险假设不是确诊；seasonal baseline 是 prototype 不替换现有 workflow；review preview 是只读展示不是 production UI；public dataset fixtures 是 synthetic local samples 不是真实数据
 ```
 
 本版 关键新增：
 
 ```text
-T052：Minimal Read-only Review UI Preview — static HTML 生成，只展示 allowlisted 字段，不执行 action，不接 API
+T055：Criteo-style 和 Avazu-style synthetic local fixture + ETL config，不是真实数据下载，只用于 ETL shape/schema/leakage regression
 ```
 
 ---
@@ -42,6 +42,51 @@ T052：Minimal Read-only Review UI Preview — static HTML 生成，只展示 al
 ---
 
 ## 2. 已完成任务
+### Session 2026-06-16 / T055
+
+Task: More Realistic Public Dataset Samples
+Status: completed; focused tests and full suite passed
+Stage: Track C — Second-stage Implementation
+ROADMAP: T055 More Realistic Public Dataset Samples
+
+Completed:
+- Created configs/public_dataset_etl_criteo.yaml (Criteo-style ETL mapping config)
+- Created configs/public_dataset_etl_avazu.yaml (Avazu-style ETL mapping config)
+- Created tests/fixtures/criteo_style_sample.csv (~15 rows, 3 campaigns, ~900 bytes)
+- Created tests/fixtures/avazu_style_sample.csv (~12 rows, 3 campaigns, ~650 bytes)
+- Extended tests/test_public_dataset_etl.py with 22 new tests (Criteo fixture, Avazu fixture, config validation, no-network)
+- Created docs/PUBLIC_DATASET_NOTES.md explaining what fixtures are and are NOT
+- All fixture data is synthetic hand-crafted, NOT real data downloads
+- Campaign IDs are clearly anonymized proxies (criteo_style_proxy_001, banner_group_a)
+- Avazu-style conversions/pay_price are synthetic proxy fields, NOT real Avazu benchmark semantics
+- Output strictly follows runtime schema, no hidden/eval metadata leakage
+- Did NOT modify public_dataset_etl.py (existing ETL module unchanged)
+- Did NOT modify workflow.py, EvidenceGate, tools, runbooks, rules, configs (existing), SPEC.md, or DECISIONS.md
+- Did NOT download any dataset from the internet
+- Did NOT claim real data, real benchmark, production validity, or business improvement
+
+Changed files:
+- configs/public_dataset_etl_criteo.yaml (new)
+- configs/public_dataset_etl_avazu.yaml (new)
+- tests/fixtures/criteo_style_sample.csv (new)
+- tests/fixtures/avazu_style_sample.csv (new)
+- tests/test_public_dataset_etl.py (extended, 22 new tests)
+- docs/PUBLIC_DATASET_NOTES.md (new)
+- GLOSSARY.md (added Criteo-style/Avazu-style fixture, synthetic proxy fields)
+- README.md (updated test count)
+- PROGRESS.md (updated)
+- docs/session_reviews/T055_public_dataset_samples_review.md (new)
+
+Validation:
+- .\my-ad-optimizer\Scripts\python.exe -m pytest tests/test_public_dataset_etl.py -v: 37 passed in 0.40s
+- .\my-ad-optimizer\Scripts\python.exe -m pytest: 839 passed, 6 skipped in 4.19s
+- Fixture file sizes: criteo = 917 bytes, avazu = 645 bytes (both < 5 KB)
+
+Session review: docs/session_reviews/T055_public_dataset_samples_review.md
+Decisions: none; DECISIONS.md unchanged
+Next step: Track C complete; stop and wait for owner direction
+
+---
 ### Session 2026-06-16 / T052
 
 Task: Minimal Read-only Review UI Preview

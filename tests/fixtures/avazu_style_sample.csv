@@ -1,0 +1,13 @@
+click_date,banner_pos_group,impressions,clicks,bid_price,conversions,pay_price
+2026-02-01,banner_group_a,800,40,32.00,3,60.00
+2026-02-01,banner_group_b,900,50,45.00,4,80.00
+2026-02-02,banner_group_a,850,42,34.00,4,70.00
+2026-02-02,banner_group_b,950,48,43.20,5,90.00
+2026-02-03,banner_group_a,820,38,30.00,3,57.00
+2026-02-03,banner_group_b,980,52,46.80,5,100.00
+2026-02-04,banner_group_a,870,44,35.00,4,72.00
+2026-02-04,banner_group_b,1020,55,49.50,6,108.00
+2026-02-01,banner_group_c,700,32,22.40,2,42.00
+2026-02-02,banner_group_c,720,33,23.10,2,48.00
+2026-02-03,banner_group_c,680,30,20.40,2,38.00
+2026-02-04,banner_group_c,740,34,24.00,3,51.00

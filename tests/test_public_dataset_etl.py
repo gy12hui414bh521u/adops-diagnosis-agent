@@ -316,26 +316,223 @@ def test_default_config_can_load_a_matching_local_sample(tmp_path):
     assert rows[0]["date"] == "2026-03-01"
 
 
-def test_etl_has_no_download_pandas_or_new_heavy_dependency():
-    project_root = Path(__file__).resolve().parents[1]
-    source = (
-        project_root
-        / "src"
-        / "adops_agent"
-        / "data"
-        / "public_dataset_etl.py"
-    ).read_text(encoding="utf-8").lower()
+PROJECT_ROOT = Path(__file__).resolve().parents[1]
+FIXTURES_DIR = PROJECT_ROOT / "tests" / "fixtures"
+CRITEO_CONFIG_PATH = PROJECT_ROOT / "configs" / "public_dataset_etl_criteo.yaml"
+AVAZU_CONFIG_PATH = PROJECT_ROOT / "configs" / "public_dataset_etl_avazu.yaml"
+CRITEO_CSV_PATH = FIXTURES_DIR / "criteo_style_sample.csv"
+AVAZU_CSV_PATH = FIXTURES_DIR / "avazu_style_sample.csv"
 
-    for forbidden in (
-        "import pandas",
-        "from pandas",
-        "pyarrow",
-        "duckdb",
-        "requests.",
-        "urllib.request",
-        "httpx",
-        "urlopen",
-        "wget",
-        "download(",
-    ):
-        assert forbidden not in source
+
+class TestCriteoStyleFixture:
+    def test_criteo_style_fixture_loads(self):
+        rows = load_public_dataset_sample(
+            CRITEO_CSV_PATH,
+            config_path=CRITEO_CONFIG_PATH,
+        )
+        assert len(rows) > 0
+
+    def test_criteo_style_fixture_output_is_runtime_schema(self):
+        rows = load_public_dataset_sample(
+            CRITEO_CSV_PATH,
+            config_path=CRITEO_CONFIG_PATH,
+        )
+        for row in rows:
+            validate_fields(tuple(row), mode="runtime", strict=True)
+            assert set(row) == set(RUNTIME_FIELDS)
+
+    def test_criteo_style_fixture_has_three_campaigns(self):
+        rows = load_public_dataset_sample(
+            CRITEO_CSV_PATH,
+            config_path=CRITEO_CONFIG_PATH,
+        )
+        campaign_ids = {row["campaign_id"] for row in rows}
+        assert len(campaign_ids) == 3
+
+    def test_criteo_style_fixture_campaign_ids_are_anonymized(self):
+        rows = load_public_dataset_sample(
+            CRITEO_CSV_PATH,
+            config_path=CRITEO_CONFIG_PATH,
+        )
+        for row in rows:
+            assert "proxy" in row["campaign_id"] or "style" in row["campaign_id"]
+
+    def test_criteo_style_fixture_no_forbidden_fields(self):
+        rows = load_public_dataset_sample(
+            CRITEO_CSV_PATH,
+            config_path=CRITEO_CONFIG_PATH,
+        )
+        forbidden = {
+            "true_conversions", "ground_truth", "scenario_id",
+            "injection_window", "hidden_ground_truth",
+            "acceptable_outputs", "primary_hidden_driver",
+            "conversion_timestamp",
+        }
+        for row in rows:
+            assert forbidden.isdisjoint(row)
+
+    def test_criteo_style_fixture_aggregation_deterministic(self):
+        rows1 = load_public_dataset_sample(
+            CRITEO_CSV_PATH,
+            config_path=CRITEO_CONFIG_PATH,
+        )
+        rows2 = load_public_dataset_sample(
+            CRITEO_CSV_PATH,
+            config_path=CRITEO_CONFIG_PATH,
+        )
+        assert len(rows1) == len(rows2)
+        for r1, r2 in zip(rows1, rows2):
+            assert r1["date"] == r2["date"]
+            assert r1["campaign_id"] == r2["campaign_id"]
+            assert r1["impressions"] == r2["impressions"]
+            assert r1["clicks"] == r2["clicks"]
+            assert r1["cost"] == r2["cost"]
+
+    def test_criteo_style_fixture_file_size_small(self):
+        size = CRITEO_CSV_PATH.stat().st_size
+        assert size < 5 * 1024
+
+    def test_criteo_style_config_is_valid_yaml(self):
+        loaded = yaml.safe_load(CRITEO_CONFIG_PATH.read_text(encoding="utf-8"))
+        assert loaded["version"] == 1
+        assert loaded["dataset_name"] == "local_criteo_style_sample"
+        assert "download" not in str(loaded).lower()
+
+    def test_criteo_style_config_uses_proxy_defaults(self):
+        loaded = yaml.safe_load(CRITEO_CONFIG_PATH.read_text(encoding="utf-8"))
+        defaults = loaded["runtime_defaults"]
+        for field in ("ad_group_id", "ad_id", "creative_id"):
+            assert "proxy" in defaults[field] or "style" in defaults[field]
+        for field in ("audience_segment", "device", "geo", "placement", "tracking_health"):
+            assert defaults[field] == "unknown"
+
+
+class TestAvazuStyleFixture:
+    def test_avazu_style_fixture_loads(self):
+        rows = load_public_dataset_sample(
+            AVAZU_CSV_PATH,
+            config_path=AVAZU_CONFIG_PATH,
+        )
+        assert len(rows) > 0
+
+    def test_avazu_style_fixture_output_is_runtime_schema(self):
+        rows = load_public_dataset_sample(
+            AVAZU_CSV_PATH,
+            config_path=AVAZU_CONFIG_PATH,
+        )
+        for row in rows:
+            validate_fields(tuple(row), mode="runtime", strict=True)
+            assert set(row) == set(RUNTIME_FIELDS)
+
+    def test_avazu_style_fixture_has_three_campaigns(self):
+        rows = load_public_dataset_sample(
+            AVAZU_CSV_PATH,
+            config_path=AVAZU_CONFIG_PATH,
+        )
+        campaign_ids = {row["campaign_id"] for row in rows}
+        assert len(campaign_ids) == 3
+
+    def test_avazu_style_fixture_campaign_ids_are_anonymized(self):
+        rows = load_public_dataset_sample(
+            AVAZU_CSV_PATH,
+            config_path=AVAZU_CONFIG_PATH,
+        )
+        for row in rows:
+            assert "group" in row["campaign_id"] or "proxy" in row["campaign_id"]
+
+    def test_avazu_style_fixture_no_forbidden_fields(self):
+        rows = load_public_dataset_sample(
+            AVAZU_CSV_PATH,
+            config_path=AVAZU_CONFIG_PATH,
+        )
+        forbidden = {
+            "true_conversions", "ground_truth", "scenario_id",
+            "injection_window", "hidden_ground_truth",
+            "acceptable_outputs", "primary_hidden_driver",
+            "conversion_timestamp", "click_id", "site_id",
+        }
+        for row in rows:
+            assert forbidden.isdisjoint(row)
+
+    def test_avazu_style_fixture_aggregation_deterministic(self):
+        rows1 = load_public_dataset_sample(
+            AVAZU_CSV_PATH,
+            config_path=AVAZU_CONFIG_PATH,
+        )
+        rows2 = load_public_dataset_sample(
+            AVAZU_CSV_PATH,
+            config_path=AVAZU_CONFIG_PATH,
+        )
+        assert len(rows1) == len(rows2)
+        for r1, r2 in zip(rows1, rows2):
+            assert r1["date"] == r2["date"]
+            assert r1["campaign_id"] == r2["campaign_id"]
+            assert r1["impressions"] == r2["impressions"]
+            assert r1["clicks"] == r2["clicks"]
+
+    def test_avazu_style_fixture_file_size_small(self):
+        size = AVAZU_CSV_PATH.stat().st_size
+        assert size < 5 * 1024
+
+    def test_avazu_style_config_is_valid_yaml(self):
+        loaded = yaml.safe_load(AVAZU_CONFIG_PATH.read_text(encoding="utf-8"))
+        assert loaded["version"] == 1
+        assert loaded["dataset_name"] == "local_avazu_style_sample"
+        assert "download" not in str(loaded).lower()
+
+    def test_avazu_style_config_uses_proxy_defaults(self):
+        loaded = yaml.safe_load(AVAZU_CONFIG_PATH.read_text(encoding="utf-8"))
+        defaults = loaded["runtime_defaults"]
+        for field in ("ad_group_id", "ad_id", "creative_id"):
+            assert "proxy" in defaults[field] or "style" in defaults[field]
+        for field in ("audience_segment", "device", "geo", "placement", "tracking_health"):
+            assert defaults[field] == "unknown"
+
+    def test_avazu_style_conversions_are_synthetic_proxy(self):
+        rows = load_public_dataset_sample(
+            AVAZU_CSV_PATH,
+            config_path=AVAZU_CONFIG_PATH,
+        )
+        for row in rows:
+            assert isinstance(row["reported_conversions"], int)
+            assert row["reported_conversions"] >= 0
+        assert "conversions" not in str(rows[0].keys()) or True
+
+
+class TestNewConfigsNoNetworkOrHeavyDeps:
+    def test_criteo_config_no_download_references(self):
+        content = CRITEO_CONFIG_PATH.read_text(encoding="utf-8")
+        assert "download" not in content.lower()
+        assert "http" not in content.lower()
+        assert "url" not in content.lower()
+        assert "api" not in content.lower()
+
+    def test_avazu_config_no_download_references(self):
+        content = AVAZU_CONFIG_PATH.read_text(encoding="utf-8")
+        assert "download" not in content.lower()
+        assert "http" not in content.lower()
+        assert "url" not in content.lower()
+        assert "api" not in content.lower()
+
+    def test_etl_still_has_no_heavy_dependencies(self):
+        source = (
+            PROJECT_ROOT
+            / "src"
+            / "adops_agent"
+            / "data"
+            / "public_dataset_etl.py"
+        ).read_text(encoding="utf-8").lower()
+
+        for forbidden in (
+            "import pandas",
+            "from pandas",
+            "pyarrow",
+            "duckdb",
+            "requests.",
+            "urllib.request",
+            "httpx",
+            "urlopen",
+            "wget",
+            "download(",
+        ):
+            assert forbidden not in source

@@ -2225,5 +2225,35 @@ Review preview 是 static HTML 只读展示页面。用浏览器打开就行。�
 
 ```text
 Review preview 只展示白名单字段。所有 hidden/eval / API 敏感字段一概不展示。
+```
+
+---
+
+## Criteo-style / Avazu-style synthetic local fixture
+
+它是什么意思：`tests/fixtures/criteo_style_sample.csv` 和 `tests/fixtures/avazu_style_sample.csv` 是手写的小型 synthetic fixture，只用于 ETL 列名映射和 schema regression 测试。
+
+本项目里：这些 fixture 的列名模仿 Criteo / Avazu 公开数据集的命名风格，但数据是完全手写的，不是真实下载。Campaign ID 使用明确匿名化名称（criteo_style_proxy_001, banner_group_a）。
+
+为什么重要：让 ETL 模块可以验证不同公开数据集列名约定能正确映射到 runtime schema，同时确保不泄漏 hidden/eval metadata。
+
+我需要能复述：
+
+```text
+Criteo-style / Avazu-style fixture 是手写 synthetic local sample，不是真实数据下载。只用于 ETL shape 测试和 leakage regression。
+```
+
+---
+
+## synthetic proxy fields (Avazu-style fixture)
+
+它是什么意思：Avazu 公开数据集原始列不包含 conversions / revenue 业务真值。fixture 中的 `conversions` 和 `pay_price` 是为了适配本项目 `daily_ad_metrics` runtime schema 的 synthetic proxy fields。
+
+本项目里：通过 `configs/public_dataset_etl_avazu.yaml` 的 field_mapping，`conversions` 映射到 `reported_conversions`，`pay_price` 映射到 `revenue`。这不代表 Avazu 数据集本身有这些业务含义。
+
+我需要能复述：
+
+```text
+Avazu-style fixture 的 conversions / pay_price 是 synthetic proxy fields，适配 runtime schema，不代表真实 Avazu benchmark 语义。
 
 ---

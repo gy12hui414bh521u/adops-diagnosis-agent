@@ -1,0 +1,25 @@
+version: 1
+
+dataset_name: local_criteo_style_sample
+date_format: "%Y-%m-%d"
+
+field_mapping:
+  date: click_date
+  campaign_id: campaign_hash
+  impressions: impressions
+  clicks: clicks
+  cost: cost_usd
+  reported_conversions: conversions
+  revenue: revenue_usd
+
+runtime_defaults:
+  ad_group_id: criteo_style_proxy
+  ad_id: criteo_style_proxy
+  creative_id: criteo_style_proxy
+  audience_segment: unknown
+  device: unknown
+  geo: unknown
+  placement: unknown
+  landing_page: unknown
+  tracking_health: unknown
+  frequency: 0.0

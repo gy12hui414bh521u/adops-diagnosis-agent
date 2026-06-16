@@ -65,7 +65,7 @@ $env:DEEPSEEK_API_KEY = "<your-key>"
 
 Without `DEEPSEEK_API_KEY`, `--llm-report` is silently ignored. The LLM cannot change diagnosis, evidence, claims, actions, or final `evidence_status`.
 
-Expected milestone results are `818 passed, 6 skipped` and `3` of `3` golden cases passed.
+Expected milestone results are `839 passed, 6 skipped` and `3` of `3` golden cases passed.
 
 To generate a read-only HTML review preview:
 
