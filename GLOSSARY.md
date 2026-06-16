@@ -2193,5 +2193,37 @@ seasonal_weeks 是回溯几个同星期的周数。历史不足时结果是 warn
 
 ```text
 weekday_alignments 告诉你当前每个日期对应哪些同星期的 baseline 日期。
+```
+
+---
+
+## review preview (static HTML)
+
+它是什么意思：一个只读 static HTML 页面，展示 diagnosis log 或 demo summary 的结果。不需要服务器，用浏览器直接打开。
+
+本项目里：`generate_review_html()` 接受 diagnosis_log JSONL 路径或 demo summary dict，返回完整 HTML 字符串（内嵌 CSS）。CLI 入口是 `python -m adops_agent.ui`。只展示 allowlisted 字段，不展示 hidden/eval metadata。
+
+为什么重要：让面试官和非技术人员不用 Python 就能看结果。但它是只读预览，不是 production UI，不执行 action。
+
+我需要能复述：
+
+```text
+Review preview 是 static HTML 只读展示页面。用浏览器打开就行。不接 API，不执行 action，不声称 production UI。
+```
+
+---
+
+## allowlisted display fields
+
+它是什么意思：review preview 只展示的字段白名单。
+
+本项目里：只展示 case_id, workflow_id, selected_runbook, evidence_status, safe_action_ids, report_valid, llm_report_used, fallback_used, timestamp / created_at。
+
+不得展示：true_conversions, scenario_id, injection_window, hidden_ground_truth, ground_truth, acceptable_outputs, primary_hidden_driver, full evidence payload, full claims payload, full report text, API key / provider metadata。
+
+我需要能复述：
+
+```text
+Review preview 只展示白名单字段。所有 hidden/eval / API 敏感字段一概不展示。
 
 ---

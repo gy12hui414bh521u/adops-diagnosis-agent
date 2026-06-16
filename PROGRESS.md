@@ -12,15 +12,15 @@
 项目名称：AdOps Diagnosis Agent
 当前权威规格：SPEC.md（Integrated DevReady）
 当前阶段：Track C — Second-stage Implementation
-当前任务：T054 Seasonality-aware Baseline Prototype completed
-当前主线：T001-T047 全部完成；T050 规划完成；T051 Diagnosis Log 完成；T053 Attribution Delay Checker 完成；T054 Seasonal Baseline 完成
-当前原则：不声称生产可用或真实业务提升；negative result 是有效结论；LLM 没有默认进入主线；attribution delay 是风险假设不是确诊；seasonal baseline 是 prototype 不替换现有 workflow
+当前任务：T052 Minimal Read-only Review UI Preview completed
+当前主线：T001-T047 全部完成；T050 规划完成；T051 Diagnosis Log 完成；T053 Attribution Delay Checker 完成；T054 Seasonal Baseline 完成；T052 Review UI Preview 完成
+当前原则：不声称生产可用或真实业务提升；negative result 是有效结论；LLM 没有默认进入主线；attribution delay 是风险假设不是确诊；seasonal baseline 是 prototype 不替换现有 workflow；review preview 是只读展示不是 production UI
 ```
 
 本版 关键新增：
 
 ```text
-T054：Seasonality-aware Baseline — weekday-aligned baseline row selection (select_seasonal_windows)，standalone prototype，不聚合指标不替换 workflow
+T052：Minimal Read-only Review UI Preview — static HTML 生成，只展示 allowlisted 字段，不执行 action，不接 API
 ```
 
 ---
@@ -42,6 +42,51 @@ T054：Seasonality-aware Baseline — weekday-aligned baseline row selection (se
 ---
 
 ## 2. 已完成任务
+### Session 2026-06-16 / T052
+
+Task: Minimal Read-only Review UI Preview
+Status: completed; focused tests and full suite passed; CLI smoke tested
+Stage: Track C — Second-stage Implementation
+ROADMAP: T052 Minimal Review UI
+
+Completed:
+- Created src/adops_agent/ui/__init__.py (empty package init)
+- Created src/adops_agent/ui/review_html.py with generate_review_html()
+- Created src/adops_agent/ui/__main__.py with CLI entrypoint (python -m adops_agent.ui)
+- Created tests/test_review_html.py (24 tests)
+- generate_review_html() accepts diagnosis_log_path, demo_summary, title, generated_at
+- Only allowlisted display fields shown (case_id, workflow_id, selected_runbook, evidence_status, safe_action_ids, report_valid, llm_report_used, fallback_used, timestamp)
+- Hidden/eval metadata never rendered (true_conversions, scenario_id, injection_window, ground_truth, etc.)
+- HTML escaping via html.escape prevents XSS
+- Deterministic output with injectable generated_at parameter
+- CLI: python -m adops_agent.ui [--log PATH] [--output PATH] [--title TITLE]
+- Default behavior uses deterministic demo summary (no API/LLM calls)
+- Disclaimer always visible: "Read-only preview. No actions executed. Not production."
+- No new runtime dependencies (stdlib only: html, json, datetime, pathlib)
+- Did NOT modify workflow.py, EvidenceGate, tools, runbooks, rules, configs, SPEC.md, or DECISIONS.md
+- Did NOT execute any action, connect to real API, or connect to real LLM
+- Did NOT submit generated HTML artifacts to git
+
+Changed files:
+- src/adops_agent/ui/__init__.py (new)
+- src/adops_agent/ui/review_html.py (new)
+- src/adops_agent/ui/__main__.py (new)
+- tests/test_review_html.py (new)
+- GLOSSARY.md (added review preview, allowlisted display fields)
+- README.md (updated test count, added preview line)
+- PROGRESS.md (updated)
+- docs/session_reviews/T052_minimal_review_ui_review.md (new)
+
+Validation:
+- .\my-ad-optimizer\Scripts\python.exe -m pytest tests/test_review_html.py -v: 24 passed in 0.45s
+- .\my-ad-optimizer\Scripts\python.exe -m pytest: 818 passed, 6 skipped in 5.29s
+- CLI smoke: .\my-ad-optimizer\Scripts\python.exe -m adops_agent.ui --output review_preview.html (writes HTML successfully)
+
+Session review: docs/session_reviews/T052_minimal_review_ui_review.md
+Decisions: none; DECISIONS.md unchanged
+Next step: stop and wait for owner review; recommended next is T055 per Track C sequence
+
+---
 ### Session 2026-06-16 / T054
 
 Task: Seasonality-aware Baseline Prototype
