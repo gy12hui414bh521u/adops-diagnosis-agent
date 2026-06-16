@@ -45,6 +45,42 @@ M2：Semi-synthetic + Ablation + Ambiguity Explainer
 ---
 
 ## 2. 已完成任务
+### Session 2026-06-16 / T034
+
+Task: implement M0.5 Small Classifier Baseline
+Status: completed; focused tests and full suite passed; awaiting owner acceptance
+Stage: M2 Ablation / Semi-synthetic Evaluation
+ROADMAP: T034 small classifier baseline
+
+Completed:
+- Added an independent deterministic small classifier baseline in `src/adops_agent/control/classifier_control.py`.
+- Added runtime-visible evidence feature extraction for data quality suspicious flag, low sample flag, metric driver, alert severity, reliability, and change magnitude bucket.
+- Added deterministic fit/predict behavior without scikit-learn, pandas, LLMs, DeepSeek, or new dependencies.
+- Added hidden/eval metadata rejection for runtime prediction, including `true_conversions`, `scenario_id`, `injection_window`, hidden drivers, and `acceptable_outputs`.
+- Added train/test split helper that splits by `case_family` and prevents family leakage.
+- Added `src/adops_agent/evaluation/eval_classifier.py` for classifier eval summary only; this is not the T035 three-way ablation runner.
+- Added focused tests for feature extraction, fit/predict, deterministic output, leakage protection, eval summary, and non-integration with workflow.
+- Confirmed the classifier is not wired into workflow, does not replace EvidenceGate, and does not modify final workflow `evidence_status`.
+
+Changed files:
+- src/adops_agent/control/classifier_control.py
+- src/adops_agent/evaluation/eval_classifier.py
+- tests/test_classifier_control.py
+- PROGRESS.md
+- docs/session_reviews/T034_small_classifier_baseline_review.md
+- GLOSSARY.md
+
+Validation:
+- `.\my-ad-optimizer\Scripts\python.exe -m pytest tests/test_classifier_control.py`: 18 passed
+- `.\my-ad-optimizer\Scripts\python.exe -m pytest`: 561 passed
+
+Session review: docs/session_reviews/T034_small_classifier_baseline_review.md
+Glossary: added small classifier baseline, evidence features, confidence bucket, train-test split
+Decisions: none; DECISIONS.md unchanged
+Next step: stop and wait for owner review; do not enter T035
+
+---
+
 
 ### Session 2026-06-15 / T033
 

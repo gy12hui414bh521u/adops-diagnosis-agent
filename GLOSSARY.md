@@ -1921,3 +1921,58 @@ unsupported reference 是报告引用了不存在的证据、claim 或 action。
 ```text
 forbidden claim 是证据没有支持、但报告却说得过于确定的结论。
 ```
+## small classifier baseline
+
+Meaning: a small deterministic classifier used as a comparison baseline for later ablation, not as the main production controller.
+
+In this project: T034 trains a simple learned-signature classifier from runtime-visible evidence features and eval-side labels. It is not wired into the M0 workflow, does not replace EvidenceGate, and does not decide the live final `evidence_status`.
+
+Owner takeaway:
+
+```text
+The small classifier is a comparison object: "what would a tiny learned baseline predict?" It is not the system's main decision maker.
+```
+
+---
+
+## evidence features
+
+Meaning: compact input variables extracted from existing runtime-visible evidence.
+
+In this project: T034 features include data quality suspicious flag, low sample flag, metric driver, alert severity, reliability, and change magnitude bucket. They must not include hidden ground truth, scenario_id, injection_window, hidden driver, or acceptable outputs.
+
+Owner takeaway:
+
+```text
+Evidence features are the safe visible clues the classifier can see; hidden evaluation answers stay outside runtime prediction.
+```
+
+---
+
+## confidence bucket
+
+Meaning: a coarse bucket such as high, medium, or low that describes how strongly the small classifier baseline matched its learned pattern.
+
+In this project: confidence bucket is classifier-local metadata for baseline comparison. It is not reliability, not statistical confidence, and not final evidence status.
+
+Owner takeaway:
+
+```text
+Confidence bucket tells us how directly the toy classifier matched a pattern, not whether the diagnosis is truly correct.
+```
+
+---
+
+## train-test split
+
+Meaning: separating evaluation cases into training cases and testing cases so the model is tested on cases it did not train on.
+
+In this project: T034 splits by `case_family` so the same family is not present in both train and test. This prevents a simple leakage path in the baseline evaluation.
+
+Owner takeaway:
+
+```text
+Train-test split is the wall between practice examples and exam examples.
+```
+
+---
