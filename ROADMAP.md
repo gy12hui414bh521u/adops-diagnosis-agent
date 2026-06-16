@@ -1211,7 +1211,108 @@ git commit。
 
 ---
 
-## T041 — Final Repo Hygiene / Acceptance Packet
+## T041 — ROADMAP Patch: Add Optional Controlled Real LLM Demo Path
+
+目标：
+在 ROADMAP 中新增 T042 任务定义（Optional Controlled Real LLM Report Demo via DeepSeek Adapter），并将原 T041 Final Repo Hygiene 顺延为 T043。本任务只修改 ROADMAP，不写功能代码。
+
+允许修改：
+
+```text
+ROADMAP.md
+PROGRESS.md
+docs/session_reviews/T041_roadmap_patch_review.md
+```
+
+完成标准：
+
+```text
+ROADMAP 新增 T042 任务定义；
+原 T041 顺延为 T043；
+T042 边界写清楚（见下方边界要求）；
+Track B 编号顺延；
+推荐执行顺序更新；
+PROGRESS 更新；
+完成教学复盘；
+git commit。
+```
+
+不做：
+
+```text
+不写功能代码；
+不修改 src/adops_agent/；
+不修改 tests；
+不接真实 LLM / API；
+不实现 --llm-report；
+不修改 SPEC.md；
+不修改 DECISIONS.md。
+```
+
+---
+
+## T042 — Optional Controlled Real LLM Report Demo via DeepSeek Adapter
+
+目标：
+在现有 deterministic demo 命令基础上增加一个显式 opt-in 的 `--llm-report` flag，当 flag 存在且 `DEEPSEEK_API_KEY` 已设置时，对 T021 Controlled LLM Report Writer 做一次真实 provider 调用，展示 LLM 渲染报告后如何经过 schema validation、Report Verifier、bounded retry 和 deterministic fallback。
+
+边界要求：
+
+```text
+默认 python -m adops_agent.demo 不调用真实 LLM；
+只有显式 --llm-report 且 DEEPSEEK_API_KEY 存在时才允许真实 provider call；
+不建议使用笼统的 --llm，因为容易误解为 LLM 参与诊断；
+真实 LLM 只能用于 T021 Controlled LLM Report Writer 的 controlled report rendering；
+必须复用现有 T023.8 DeepSeekAdapter；
+LLM 输出必须经过 schema validation、Report Verifier、bounded retry、deterministic fallback；
+LLM 不能改变 diagnosis、workflow output、evidence_status、evidence、claims、safe_actions；
+LLM 不能调用 tools / runbooks / workflow；
+LLM 不能规划内部工具顺序；
+LLM 不能读取 hidden ground truth、scenario_id、injection_window；
+默认 tests 和默认 demo 不允许真实联网；
+真实 provider smoke/demo 必须显式 opt-in，且文档说明可能产生费用；
+缺少 API key 或 provider failure 时必须安全 fallback 到 deterministic report，并清楚打印 fallback reason。
+```
+
+允许修改：
+
+```text
+src/adops_agent/demo.py
+tests/test_demo_entrypoint.py
+docs/DEMO_GUIDE.md
+README.md
+PROGRESS.md
+docs/session_reviews/T042_llm_report_demo_review.md
+```
+
+完成标准：
+
+```text
+python -m adops_agent.demo --llm-report 在有 DEEPSEEK_API_KEY 时做一次真实调用；
+python -m adops_agent.demo 不加 --llm-report 时行为与 T040 完全一致，不联网；
+缺少 API key 或 provider failure 时安全 fallback 并打印 fallback reason；
+LLM 输出经过 T021 全链路验证；
+LLM 不改变 diagnosis、evidence_status、evidence、claims、safe_actions、workflow 结果；
+所有 tests 仍然不联网；
+完成教学复盘；
+git commit。
+```
+
+不做：
+
+```text
+不做 Streamlit / Web UI；
+不新增数据库或 persistence；
+不修改 workflow.py；
+不修改 tools / runbooks / analyst / rules / configs；
+不修改 SPEC.md 或 DECISIONS.md；
+不能用 LLM 改变 diagnostic kernel 的任何输出；
+不声称 LLM 已被真实业务验证。
+```
+
+---
+
+## T043 — Final Repo Hygiene / Acceptance Packet
 
 目标：
 做一次最终交付包检查：测试、git status、文档入口、demo 命令、边界声明。
@@ -1221,7 +1322,7 @@ git commit。
 ```text
 docs/FINAL_ACCEPTANCE_PACKET.md
 PROGRESS.md
-docs/session_reviews/T041_final_acceptance_packet_review.md
+docs/session_reviews/T043_final_acceptance_packet_review.md
 ```
 
 完成标准：
@@ -1241,7 +1342,7 @@ git commit。
 
 # Track B — MVP Polish / Low-risk Improvements
 
-## T042 — Integrate Ambiguity Explainer with Shared AnalystVerifier
+## T046 — Integrate Ambiguity Explainer with Shared AnalystVerifier
 
 目标：
 把 T036 的本地 verification helper 整理到共享 AnalystVerifier 体系中，减少重复验证逻辑。
@@ -1254,7 +1355,7 @@ src/adops_agent/analyst/ambiguity_explainer.py
 tests/test_ambiguity_explainer.py
 tests/test_analyst_verifier.py
 PROGRESS.md
-docs/session_reviews/T042_ambiguity_verifier_integration_review.md
+docs/session_reviews/T046_ambiguity_verifier_integration_review.md
 ```
 
 完成标准：
@@ -1272,7 +1373,7 @@ git commit。
 
 ---
 
-## T043 — Expand Golden / Eval Cases for M2
+## T047 — Expand Golden / Eval Cases for M2
 
 目标：
 增加更多 regression cases，覆盖 T031-T036 的关键边界。
@@ -1283,7 +1384,7 @@ git commit。
 src/adops_agent/evaluation/...
 tests/test_...
 PROGRESS.md
-docs/session_reviews/T043_expand_eval_cases_review.md
+docs/session_reviews/T047_expand_eval_cases_review.md
 ```
 
 建议覆盖：
@@ -1311,7 +1412,7 @@ git commit。
 
 ---
 
-## T044 — Ablation Result Report
+## T048 — Ablation Result Report
 
 目标：
 把 T030 和 T035 的实验结论整理成报告，讲清楚 A0/A1、M0/M0.5/M1 的结果。
@@ -1322,7 +1423,7 @@ git commit。
 docs/ABLATION_RESULT_REPORT.md
 README.md
 PROGRESS.md
-docs/session_reviews/T044_ablation_result_report_review.md
+docs/session_reviews/T048_ablation_result_report_review.md
 ```
 
 完成标准：
@@ -1339,7 +1440,7 @@ git commit。
 
 ---
 
-## T045 — Optional DeepSeek Smoke Test, Skipped by Default
+## T049 — Optional DeepSeek Smoke Test, Skipped by Default
 
 目标：
 给 optional DeepSeek adapter 增加一个明确跳过的 smoke test 或文档化测试入口，证明真实调用是可选的、默认不跑。
@@ -1351,7 +1452,7 @@ tests/test_deepseek_adapter_optional.py
 README.md
 docs/DEMO_GUIDE.md
 PROGRESS.md
-docs/session_reviews/T045_optional_deepseek_smoke_review.md
+docs/session_reviews/T049_optional_deepseek_smoke_review.md
 ```
 
 完成标准：
@@ -1600,15 +1701,15 @@ budget impact estimator with business-effect claims
 强烈推荐先执行：
 
 ```text
-T037 -> T038 -> T039 -> T040 -> T041
+T037 -> T038 -> T039 -> T040 -> T041 -> T042 -> T043
 ```
 
-完成后项目可以形成一个稳定的简历/demo 版本。
+完成后项目可以形成一个稳定的简历/demo 版本（含可选真实 LLM demo）。
 
 然后根据目标选择：
 
 ```text
-如果目标是面试展示：做 T042 / T043 / T044；
+如果目标是面试展示：做 T046 / T047 / T048；
 如果目标是产品化原型：做 T050 / T051 / T052；
 如果目标是技术深入：做 T053 / T054 / T055。
 ```

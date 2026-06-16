@@ -12,8 +12,8 @@
 项目名称：AdOps Diagnosis Agent
 当前权威规格：SPEC.md（Integrated DevReady）
 当前阶段：Post-M2 Project Closeout (Track A)
-当前任务：T040 CLI Demo Entrypoint completed
-当前主线：T001-T036 全部完成；T037-T040 Track A closeout 完成
+当前任务：T041 ROADMAP Patch completed
+当前主线：T001-T036 全部完成；T037-T041 Track A closeout 继续；T042 Optional Controlled Real LLM Report Demo 待做
 当前原则：不声称生产可用或真实业务提升；negative result 是有效结论；LLM 没有默认进入主线
 ```
 
@@ -45,6 +45,35 @@ M2：Semi-synthetic + Ablation + Ambiguity Explainer
 ---
 
 ## 2. 已完成任务
+### Session 2026-06-16 / T041
+
+Task: ROADMAP Patch: Add Optional Controlled Real LLM Demo Path
+Status: completed; ROADMAP documentation task; no code changes
+Stage: Track A — ROADMAP update only
+ROADMAP: T041 ROADMAP Patch
+
+Completed:
+- Inserted T042 (Optional Controlled Real LLM Report Demo via DeepSeek Adapter) task definition in ROADMAP.md
+- Defined clear boundaries for T042: default demo must not call real LLM; --llm-report flag required; DEEPSEEK_API_KEY required; LLM only for T021 controlled report; must reuse T023.8 DeepSeekAdapter; LLM cannot change diagnosis, workflow output, evidence_status, evidence, claims, safe_actions; fallback to deterministic on failure; documentation must note potential cost
+- Renumbered old T041 (Final Repo Hygiene / Acceptance Packet) to T043
+- Renumbered Track B tasks: T042→T046, T043→T047, T044→T048, T045→T049
+- Updated recommended execution order to include T041→T042→T043
+- Updated PROGRESS.md current status
+- No code changes; no SPEC.md, DECISIONS.md, src/, or tests/ modifications
+
+Changed files:
+- ROADMAP.md (updated)
+- PROGRESS.md (updated)
+
+Validation:
+- .\my-ad-optimizer\Scripts\python.exe -m pytest: 654 passed (no code changes)
+
+Session review: docs/session_reviews/T041_roadmap_patch_review.md
+Decisions: none; DECISIONS.md unchanged
+Next step: stop and wait for owner review; recommended next is T042 Optional Controlled Real LLM Report Demo per Track A sequence
+
+---
+
 ### Session 2026-06-16 / T040
 
 Task: CLI Demo Entrypoint
