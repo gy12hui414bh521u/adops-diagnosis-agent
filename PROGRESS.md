@@ -12,8 +12,8 @@
 项目名称：AdOps Diagnosis Agent
 当前权威规格：SPEC.md（Integrated DevReady）
 当前阶段：Post-M2 Project Closeout (Track A)
-当前任务：T041 ROADMAP Patch completed
-当前主线：T001-T036 全部完成；T037-T041 Track A closeout 继续；T042 Optional Controlled Real LLM Report Demo 待做
+当前任务：T042 Optional Controlled Real LLM Report Demo completed
+当前主线：T001-T036 全部完成；T037-T042 Track A closeout 完成；T043 Final Repo Hygiene 待做
 当前原则：不声称生产可用或真实业务提升；negative result 是有效结论；LLM 没有默认进入主线
 ```
 
@@ -24,6 +24,7 @@ M1.2：Rule Governance Foundation
 M1.5：Diagnosis Q&A + Investigation Planner
 M1.7：NL Intent Parser
 M2：Semi-synthetic + Ablation + Ambiguity Explainer
+T042：Optional Controlled Real LLM Report Demo via --llm-report flag
 ```
 
 ---
@@ -45,6 +46,49 @@ M2：Semi-synthetic + Ablation + Ambiguity Explainer
 ---
 
 ## 2. 已完成任务
+### Session 2026-06-16 / T042
+
+Task: Optional Controlled Real LLM Report Demo via DeepSeek Adapter
+Status: completed; focused tests and full suite passed; manual smoke tests passed
+Stage: Track A — Project Closeout / Demo Polish
+ROADMAP: T042 Optional Controlled Real LLM Report Demo
+
+Completed:
+- Added `--llm-report` CLI flag to demo.py that enables controlled LLM report rendering for the first golden case
+- Added `llm_client_factory` injectable parameter to `build_demo_summary()` for test dependency injection
+- Added `_run_llm_report_for_first_case()` helper that routes to T021 `write_controlled_llm_report()` with the DeepSeek adapter
+- Default demo (no `--llm-report`) makes no API key reads, no network requests, no provider calls
+- `--llm-report` without `DEEPSEEK_API_KEY` prints clear warning to stderr and falls back gracefully (disables the flag)
+- `--llm-report` with valid `DEEPSEEK_API_KEY` attempts LLM report via T021 safety chain: schema validation, Report Verifier, source-consistency, bounded retry, deterministic fallback
+- `llm_report_result` in summary contains: attempted, fallback_used, fallback_reason, verifier_errors, and optionally report (on success)
+- `format_demo_summary()` displays LLM report section with safety boundary footer
+- LLM cannot change diagnosis, evidence_status, evidence, claims, safe_actions, or workflow results
+- Fake success client in tests constructs a T021-schema-valid LLM response by reusing deterministic report field values
+- Fake failure client in tests raises DeepSeekAdapterError to exercise fallback path
+- Tests verify: no fallback on success, fallback on failure, fallback on bad schema, no workflow field changes, no hidden metadata, format with/without LLM report, main() warning without key, default demo never calls provider
+- Updated DEMO_GUIDE.md with --llm-report section and updated test count
+- Updated README.md with --llm-report command and safety explanation, updated test count
+- No new dependencies; no .env/dotenv; no real DeepSeek calls in tests
+
+Changed files:
+- src/adops_agent/demo.py (rewritten with --llm-report, llm_client_factory, _run_llm_report_for_first_case)
+- tests/test_demo_entrypoint.py (13 tests covering all LLM report paths)
+- docs/DEMO_GUIDE.md (added --llm-report section, updated test count)
+- README.md (added --llm-report command, updated test count)
+- PROGRESS.md (updated)
+
+Validation:
+- .\my-ad-optimizer\Scripts\python.exe -m pytest tests/test_demo_entrypoint.py: 28 passed (16 T040 baseline + 12 T042 new)
+- .\my-ad-optimizer\Scripts\python.exe -m pytest: 666 passed
+- .\my-ad-optimizer\Scripts\python.exe -m adops_agent.demo: all 3 cases passed, no LLM calls
+- .\my-ad-optimizer\Scripts\python.exe -m adops_agent.demo --llm-report: warning printed, no provider calls, falls back gracefully
+
+Session review: docs/session_reviews/T042_llm_report_demo_review.md
+Decisions: none; DECISIONS.md unchanged
+Next step: stop and wait for owner review; recommended next is T043 per Track A sequence
+
+---
+
 ### Session 2026-06-16 / T041
 
 Task: ROADMAP Patch: Add Optional Controlled Real LLM Demo Path

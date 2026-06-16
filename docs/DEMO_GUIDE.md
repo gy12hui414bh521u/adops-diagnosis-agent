@@ -34,6 +34,19 @@ This prints each golden case with `selected_runbook`, `evidence_status`, `safe_a
 
 This adds full evidence, claims, and workflow trace per case.
 
+### Optional LLM Report Rendering
+
+```powershell
+$env:DEEPSEEK_API_KEY = "<your-key>"
+.\my-ad-optimizer\Scripts\python.exe -m adops_agent.demo --llm-report
+```
+
+The `--llm-report` flag attempts controlled LLM report rendering for the first golden case through T021's safety chain (schema validation, Report Verifier, source-consistency, bounded retry, deterministic fallback). It requires `DEEPSEEK_API_KEY` in the environment. If the key is missing, the flag is silently ignored and the default deterministic demo runs.
+
+Without `DEEPSEEK_API_KEY`, the default `python -m adops_agent.demo` and `python -m adops_agent.demo --llm-report` both produce the same output: no real API calls, no real LLM calls, no action execution.
+
+With a valid key, the LLM attempts to render a report for the first golden case. If the LLM output passes all T021 safety checks, the output shows `Fallback used: False`. If any check fails, the system falls back to the deterministic report and shows the fallback reason. The LLM cannot change diagnosis, evidence_status, evidence, claims, safe_actions, or workflow results.
+
 ### Evaluation Harness (previous one-liner, still works)
 
 ```powershell
@@ -123,7 +136,7 @@ failures less clear.
 Expected milestone result:
 
 ```text
-654 passed
+666 passed
 ```
 
 The exact duration may differ by machine.

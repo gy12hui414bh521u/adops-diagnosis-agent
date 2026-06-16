@@ -56,9 +56,16 @@ For full evidence, claims, and workflow trace per case:
 .\my-ad-optimizer\Scripts\python.exe -m adops_agent.demo --verbose
 ```
 
-The demo command runs all golden cases through the M0 workflow and prints a structured summary. It does not connect to any real API or LLM.
+For optional controlled LLM report rendering (requires `DEEPSEEK_API_KEY`):
 
-Expected milestone results are `654 passed` and `3` of `3` golden cases passed.
+```powershell
+$env:DEEPSEEK_API_KEY = "<your-key>"
+.\my-ad-optimizer\Scripts\python.exe -m adops_agent.demo --llm-report
+```
+
+Without `DEEPSEEK_API_KEY`, `--llm-report` is silently ignored. The LLM cannot change diagnosis, evidence, claims, actions, or final `evidence_status`.
+
+Expected milestone results are `666 passed` and `3` of `3` golden cases passed.
 
 The previous PowerShell one-liner still works:
 

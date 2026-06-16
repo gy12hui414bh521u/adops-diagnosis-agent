@@ -3,15 +3,19 @@
 Usage:
     python -m adops_agent.demo
     python -m adops_agent.demo --verbose
+    python -m adops_agent.demo --llm-report   (requires DEEPSEEK_API_KEY)
 """
 
 from __future__ import annotations
 
+import os
 from argparse import ArgumentParser
 from copy import deepcopy
 import sys
-from typing import Any
+from typing import Any, Callable
 
+from adops_agent.agent.llm_report_writer import LLMClient, write_controlled_llm_report
+from adops_agent.agent.providers.deepseek_adapter import DeepSeekAdapter, DeepSeekAdapterError
 from adops_agent.evaluation.eval_workflow import (
     evaluate_golden_cases,
     load_golden_cases,
@@ -19,7 +23,39 @@ from adops_agent.evaluation.eval_workflow import (
 from adops_agent.workflow import run_m0_workflow
 
 
-def build_demo_summary(*, verbose: bool = False) -> dict[str, Any]:
+def _run_llm_report_for_first_case(
+    *,
+    llm_client: LLMClient,
+    workflow_output: dict[str, Any],
+) -> dict[str, Any]:
+    """Run T021 controlled LLM report writing for the first golden case.
+
+    Returns the write_controlled_llm_report result dict, which contains
+    ``fallback_used``, ``retry_count``, ``verifier_errors``, and ``report``.
+    The LLM cannot change diagnosis, evidence_status, evidence, claims,
+    safe_actions, or workflow results.  The returned report is the LLM-rendered
+    report if it passed verification, or the deterministic fallback report
+    otherwise.
+    """
+    return write_controlled_llm_report(
+        llm_client=llm_client,
+        evidence=workflow_output["evidence"],
+        claims=workflow_output["claims"],
+        safe_actions=workflow_output["safe_actions"],
+        runbook_trace=workflow_output.get("runbook_trace", []),
+        evidence_status=workflow_output.get("evidence_status"),
+        evidence_status_candidate=workflow_output.get(
+            "evidence_gate", {}
+        ).get("evidence_status_candidate"),
+    )
+
+
+def build_demo_summary(
+    *,
+    verbose: bool = False,
+    llm_report: bool = False,
+    llm_client_factory: Callable[[], LLMClient] | None = None,
+) -> dict[str, Any]:
     """Return a structured demo summary combining per-case workflow output
     and the golden case evaluation pass/fail result.
 
@@ -27,15 +63,24 @@ def build_demo_summary(*, verbose: bool = False) -> dict[str, Any]:
     ----------
     verbose : bool
         When True, include full evidence, claims, report, and workflow_trace
-        in each per-case detail.  When False, only include the fields most
-        useful in a demo (selected_runbook, evidence_status, safe_action_ids,
-        report_valid).
+        in each per-case detail.
+    llm_report : bool
+        When True, attempt a controlled LLM report render for the first case
+        using the T021 safety chain.  Requires DEEPSEEK_API_KEY in the
+        environment unless ``llm_client_factory`` is provided (for testing).
+    llm_client_factory : callable or None
+        Optional factory that returns an LLMClient callable.  Used for
+        dependency injection in tests.  When None and ``llm_report`` is True,
+        a DeepSeekAdapter is created from environment variables.
 
     Returns
     -------
     dict
         ``per_case``: list of per-case dicts with case_id and selected fields.
         ``evaluation``: the result of ``evaluate_golden_cases()``.
+        ``llm_report_result``: present only when ``llm_report`` is True.
+          Contains ``attempted``, ``fallback_used``, ``fallback_reason``,
+          ``verifier_errors``, and optionally ``report``.
     """
     cases = load_golden_cases()
     per_case: list[dict[str, Any]] = []
@@ -71,7 +116,7 @@ def build_demo_summary(*, verbose: bool = False) -> dict[str, Any]:
 
     evaluation = evaluate_golden_cases()
 
-    return {
+    result: dict[str, Any] = {
         "per_case": per_case,
         "total_cases": evaluation["total_cases"],
         "passed_cases": evaluation["passed_cases"],
@@ -86,6 +131,62 @@ def build_demo_summary(*, verbose: bool = False) -> dict[str, Any]:
             }
         ),
     }
+
+    if llm_report:
+        first_case = cases[0]
+        first_workflow_input = deepcopy(first_case["workflow_input"])
+        first_runtime_rows = first_workflow_input.pop("runtime_rows")
+        first_output = run_m0_workflow(first_runtime_rows, **first_workflow_input)
+
+        llm_report_result: dict[str, Any] = {
+            "attempted": True,
+            "fallback_used": True,
+            "fallback_reason": None,
+            "verifier_errors": [],
+        }
+
+        try:
+            if llm_client_factory is not None:
+                client = llm_client_factory()
+            else:
+                client = DeepSeekAdapter()
+
+            llm_result = _run_llm_report_for_first_case(
+                llm_client=client,
+                workflow_output=first_output,
+            )
+            llm_report_result["fallback_used"] = llm_result["fallback_used"]
+            llm_report_result["verifier_errors"] = llm_result.get(
+                "verifier_errors", []
+            )
+            if not llm_result["fallback_used"]:
+                llm_report_result["report"] = llm_result["report"]
+                llm_report_result["fallback_reason"] = None
+            else:
+                errors = llm_result.get("verifier_errors", [])
+                if errors:
+                    llm_report_result["fallback_reason"] = (
+                        "LLM output did not pass verification; "
+                        "deterministic fallback used. "
+                        f"Errors: {errors}"
+                    )
+                else:
+                    llm_report_result["fallback_reason"] = (
+                        "LLM call failed or returned unusable output; "
+                        "deterministic fallback used."
+                    )
+        except DeepSeekAdapterError as exc:
+            llm_report_result["fallback_reason"] = (
+                f"DeepSeek adapter error: {exc}"
+            )
+        except (TypeError, ValueError) as exc:
+            llm_report_result["fallback_reason"] = (
+                f"Configuration or input error: {exc}"
+            )
+
+        result["llm_report_result"] = llm_report_result
+
+    return result
 
 
 def format_demo_summary(summary: dict[str, Any]) -> str:
@@ -143,10 +244,36 @@ def format_demo_summary(summary: dict[str, Any]) -> str:
 
         lines.append("")
 
+    if "llm_report_result" in summary:
+        lr = summary["llm_report_result"]
+        lines.append("-" * 60)
+        lines.append("LLM Report Rendering (--llm-report):")
+        lines.append(f"  Attempted       : {lr['attempted']}")
+        lines.append(f"  Fallback used   : {lr['fallback_used']}")
+        if lr.get("fallback_reason"):
+            lines.append(f"  Fallback reason  : {lr['fallback_reason']}")
+        if lr.get("verifier_errors"):
+            lines.append(f"  Verifier errors  : {lr['verifier_errors']}")
+        lines.append("")
+
     lines.append("=" * 60)
-    lines.append(
-        "No real API calls, no real LLM calls, no action execution."
-    )
+    if "llm_report_result" in summary and not summary["llm_report_result"]["fallback_used"]:
+        lines.append(
+            "LLM report rendered successfully through T021 safety chain.\n"
+            "LLM did NOT change diagnosis, evidence_status, evidence,\n"
+            "claims, safe_actions, or workflow results.\n"
+            "May incur provider charges when DEEPSEEK_API_KEY is set."
+        )
+    elif "llm_report_result" in summary:
+        lines.append(
+            "LLM report fell back to deterministic template.\n"
+            "LLM did NOT change diagnosis, evidence_status, evidence,\n"
+            "claims, safe_actions, or workflow results."
+        )
+    else:
+        lines.append(
+            "No real API calls, no real LLM calls, no action execution."
+        )
     lines.append("=" * 60)
     return "\n".join(lines)
 
@@ -163,10 +290,32 @@ def main(argv: list[str] | None = None) -> int:
         default=False,
         help="Show full evidence, claims, report, and workflow trace per case",
     )
+    parser.add_argument(
+        "--llm-report",
+        action="store_true",
+        default=False,
+        help=(
+            "Attempt controlled LLM report rendering for the first golden "
+            "case via DeepSeek. Requires DEEPSEEK_API_KEY. May incur "
+            "provider charges. Falls back to deterministic report on failure."
+        ),
+    )
     args = parser.parse_args(argv)
 
+    if args.llm_report and not os.getenv("DEEPSEEK_API_KEY"):
+        print(
+            "Note: --llm-report specified but DEEPSEEK_API_KEY is not set.\n"
+            "Falling back to deterministic report. Set DEEPSEEK_API_KEY to "
+            "enable real provider calls.\n",
+            file=sys.stderr,
+        )
+        args.llm_report = False
+
     try:
-        summary = build_demo_summary(verbose=args.verbose)
+        summary = build_demo_summary(
+            verbose=args.verbose,
+            llm_report=args.llm_report,
+        )
     except Exception as exc:
         print(f"Error running demo: {exc}", file=sys.stderr)
         return 1
