@@ -56,7 +56,7 @@ Completed:
 - Inserted T042 (Optional Controlled Real LLM Report Demo via DeepSeek Adapter) task definition in ROADMAP.md
 - Defined clear boundaries for T042: default demo must not call real LLM; --llm-report flag required; DEEPSEEK_API_KEY required; LLM only for T021 controlled report; must reuse T023.8 DeepSeekAdapter; LLM cannot change diagnosis, workflow output, evidence_status, evidence, claims, safe_actions; fallback to deterministic on failure; documentation must note potential cost
 - Renumbered old T041 (Final Repo Hygiene / Acceptance Packet) to T043
-- Renumbered Track B tasks: T042→T046, T043→T047, T044→T048, T045→T049
+- Renumbered Track B tasks: T042→T044, T043→T045, T044→T046, T045→T047
 - Updated recommended execution order to include T041→T042→T043
 - Updated PROGRESS.md current status
 - No code changes; no SPEC.md, DECISIONS.md, src/, or tests/ modifications

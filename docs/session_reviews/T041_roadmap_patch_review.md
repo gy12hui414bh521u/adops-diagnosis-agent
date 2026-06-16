@@ -58,7 +58,7 @@ Owner 需要一个可展示的真实 LLM 调用路径。T040 的 CLI demo 是纯
 
 ### 2. 修改文件
 
-- `ROADMAP.md`：新增 T041 ROADMAP Patch 任务定义；新增 T042 Optional Controlled Real LLM Report Demo 任务定义（含 11 条边界要求）；原 T041 Final Repo Hygiene 重新编号为 T043；Track B T042-T045 重新编号为 T046-T049；更新推荐执行顺序
+- `ROADMAP.md`：新增 T041 ROADMAP Patch 任务定义；新增 T042 Optional Controlled Real LLM Report Demo 任务定义（含 11 条边界要求）；原 T041 Final Repo Hygiene 重新编号为 T043；原 Track B T042-T045 重新编号为 T044-T047；更新推荐执行顺序
 - `PROGRESS.md`：新增 T041 条目，更新当前状态
 
 ### 3. 没有改、也不应该改的文件
@@ -86,10 +86,10 @@ Owner 需要一个可展示的真实 LLM 调用路径。T040 的 CLI demo 是纯
 | T041 | T041 | （新增）ROADMAP Patch |
 | — | T042 | （新增）Optional Controlled Real LLM Report Demo via DeepSeek Adapter |
 | T041 | T043 | Final Repo Hygiene / Acceptance Packet |
-| T042 | T046 | Integrate Ambiguity Explainer with Shared AnalystVerifier |
-| T043 | T047 | Expand Golden / Eval Cases for M2 |
-| T044 | T048 | Ablation Result Report |
-| T045 | T049 | Optional DeepSeek Smoke Test, Skipped by Default |
+| T042 | T044 | Integrate Ambiguity Explainer with Shared AnalystVerifier |
+| T043 | T045 | Expand Golden / Eval Cases for M2 |
+| T044 | T046 | Ablation Result Report |
+| T045 | T047 | Optional DeepSeek Smoke Test, Skipped by Default |
 
 ### 2. T042 的 11 条边界要求
 
@@ -137,7 +137,7 @@ Owner 需要一个可展示的真实 LLM 调用路径。T040 的 CLI demo 是纯
 
 - 阅读 ROADMAP.md 中 T041、T042、T043 三个任务定义
 - 确认 T042 的 11 条边界要求与 owner 要求一致
-- 确认编号无冲突：T041→T042→T043 是 Track A 顺序，T046-T049 是 Track B
+- 确认编号无冲突：T041→T042→T043 是 Track A 顺序，T044-T047 是 Track B
 
 ---
 
@@ -146,7 +146,7 @@ Owner 需要一个可展示的真实 LLM 调用路径。T040 的 CLI demo 是纯
 ### 1. 本轮处理了哪些边界情况？
 
 - 编号冲突：明确 T041 为 ROADMAP patch，T042 为 LLM demo 实现，T043 为 Final Repo Hygiene
-- Track B 编号顺延：T042→T046, T043→T047, T044→T048, T045→T049
+- Track B 编号顺延：T042→T044, T043→T045, T044→T046, T045→T047
 - 推荐执行顺序更新为 T037→T038→T039→T040→T041→T042→T043
 
 ### 2. 本轮没有处理哪些情况？为什么？

@@ -1342,7 +1342,7 @@ git commit。
 
 # Track B — MVP Polish / Low-risk Improvements
 
-## T046 — Integrate Ambiguity Explainer with Shared AnalystVerifier
+## T044 — Integrate Ambiguity Explainer with Shared AnalystVerifier
 
 目标：
 把 T036 的本地 verification helper 整理到共享 AnalystVerifier 体系中，减少重复验证逻辑。
@@ -1355,7 +1355,7 @@ src/adops_agent/analyst/ambiguity_explainer.py
 tests/test_ambiguity_explainer.py
 tests/test_analyst_verifier.py
 PROGRESS.md
-docs/session_reviews/T046_ambiguity_verifier_integration_review.md
+docs/session_reviews/T044_ambiguity_verifier_integration_review.md
 ```
 
 完成标准：
@@ -1373,7 +1373,7 @@ git commit。
 
 ---
 
-## T047 — Expand Golden / Eval Cases for M2
+## T045 — Expand Golden / Eval Cases for M2
 
 目标：
 增加更多 regression cases，覆盖 T031-T036 的关键边界。
@@ -1384,7 +1384,7 @@ git commit。
 src/adops_agent/evaluation/...
 tests/test_...
 PROGRESS.md
-docs/session_reviews/T047_expand_eval_cases_review.md
+docs/session_reviews/T045_expand_eval_cases_review.md
 ```
 
 建议覆盖：
@@ -1412,7 +1412,7 @@ git commit。
 
 ---
 
-## T048 — Ablation Result Report
+## T046 — Ablation Result Report
 
 目标：
 把 T030 和 T035 的实验结论整理成报告，讲清楚 A0/A1、M0/M0.5/M1 的结果。
@@ -1423,7 +1423,7 @@ git commit。
 docs/ABLATION_RESULT_REPORT.md
 README.md
 PROGRESS.md
-docs/session_reviews/T048_ablation_result_report_review.md
+docs/session_reviews/T046_ablation_result_report_review.md
 ```
 
 完成标准：
@@ -1440,7 +1440,7 @@ git commit。
 
 ---
 
-## T049 — Optional DeepSeek Smoke Test, Skipped by Default
+## T047 — Optional DeepSeek Smoke Test, Skipped by Default
 
 目标：
 给 optional DeepSeek adapter 增加一个明确跳过的 smoke test 或文档化测试入口，证明真实调用是可选的、默认不跑。
@@ -1452,7 +1452,7 @@ tests/test_deepseek_adapter_optional.py
 README.md
 docs/DEMO_GUIDE.md
 PROGRESS.md
-docs/session_reviews/T049_optional_deepseek_smoke_review.md
+docs/session_reviews/T047_optional_deepseek_smoke_review.md
 ```
 
 完成标准：
@@ -1709,7 +1709,7 @@ T037 -> T038 -> T039 -> T040 -> T041 -> T042 -> T043
 然后根据目标选择：
 
 ```text
-如果目标是面试展示：做 T046 / T047 / T048；
+如果目标是面试展示：做 T044 / T045 / T046；
 如果目标是产品化原型：做 T050 / T051 / T052；
 如果目标是技术深入：做 T053 / T054 / T055。
 ```
