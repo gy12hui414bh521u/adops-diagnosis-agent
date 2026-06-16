@@ -12,9 +12,9 @@
 项目名称：AdOps Diagnosis Agent
 当前权威规格：SPEC.md（Integrated DevReady）
 当前阶段：Post-M2 Project Closeout (Track A)
-当前任务：T037 ROADMAP Refresh + SPEC Gap Audit completed
-当前主线：T001-T036 ROADMAP mainline 全部完成；进入收口/审计/演示阶段
-当前原则：不盲目继续加功能；先做审计、收口、demo polish，再决定是否进入第二阶段
+当前任务：T038 Final Milestone Review M0-M2 completed
+当前主线：T001-T036 全部完成；T037 SPEC gap audit 完成；T038 milestone review 完成
+当前原则：不声称生产可用或真实业务提升；negative result 是有效结论；LLM 没有默认进入主线
 ```
 
 本版 关键新增：
@@ -45,6 +45,42 @@ M2：Semi-synthetic + Ablation + Ambiguity Explainer
 ---
 
 ## 2. 已完成任务
+### Session 2026-06-16 / T038
+
+Task: Final Milestone Review M0-M2
+Status: completed; documentation task; no code changes
+Stage: Track A — Project Closeout / Audit / Demo Polish
+ROADMAP: T038 Final Milestone Review M0-M2
+
+Completed:
+- Generated comprehensive M0-M2 milestone review document (docs/MILESTONE_REVIEW_M0_M2.md)
+- Covered M0, M1, M1.2, M1.5, M1.7, M2 summaries with design principles
+- Documented rules-first mainline: all diagnostic conclusions from deterministic rules
+- Documented LLM boundary: LLM does not participate in runtime/mainline evidence_status/confidence/action decisions; M1 LLM-style variant is offline/mock ablation only
+- Documented ablation conclusion: A0 template mainline; A1 not sufficiently better in deterministic/mock evaluation; recommendation keep_A0; this does not mean real LLM provider would never have value
+- Documented safety boundaries: data leakage firewall, action allowlist, causal language prohibition
+- Documented limitations: not production-ready, no real business improvement claims, semi-synthetic evaluation not real-world benchmark
+- Listed conditionally skipped items (T024/T025) with ADR references
+- Listed all 638 tests passing
+- Updated README.md milestone section and test count
+- No code files modified; no SPEC.md modified; no workflow/tools/analyst/rules/configs modified
+
+Changed files:
+- docs/MILESTONE_REVIEW_M0_M2.md (new)
+- README.md (updated)
+- PROGRESS.md (updated)
+- docs/session_reviews/T038_final_milestone_review.md (new)
+
+Validation:
+- .\my-ad-optimizer\Scripts\python.exe -m pytest: 638 passed (no code changes)
+- docs-only checklist: milestone review generated; PROGRESS updated; README updated; no code modified
+
+Session review: docs/session_reviews/T038_final_milestone_review.md
+Decisions: none; DECISIONS.md unchanged
+Next step: stop and wait for owner review; recommended next is T039 per Track A sequence
+
+---
+
 ### Session 2026-06-16 / T037
 
 Task: ROADMAP Refresh + SPEC Gap Audit after T036

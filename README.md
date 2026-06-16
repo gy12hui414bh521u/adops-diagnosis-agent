@@ -6,13 +6,20 @@ A rules-first, evidence-grounded prototype for diagnosing advertising performanc
 
 Completed:
 
-- M0 Rules-only Core MVP
-- M1 Controlled LLM Report Writer
-- M1.2 RG1-lite Rule Governance Foundation
+- M0 Rules-only Core MVP (T001-T020)
+- M1 Controlled LLM Report Writer (T021)
+- M1.2 RG1-lite Rule Governance Foundation (T022-T023)
+- M1.5 Diagnosis Q&A + Investigation Planner (T026-T030, A0 mainline, A1 controlled experiment)
+- M1.7 NL Intent Parser (T031)
+- M2 Semi-synthetic Data + Classifier + Ablation + Ambiguity Explainer (T032-T036)
 
 The M0 workflow can process runtime-visible daily metrics, select a blind baseline, detect a CPA spike or data-quality risk, run a fixed diagnostic runbook, produce grounded claims and allowlisted recommendations, verify the report, and assign final `evidence_status` through EvidenceGate.
 
-RG2-full was not triggered. T024 Rule Registry / Rule Linter has not started.
+LLM does not participate in runtime/mainline evidence_status / confidence / action decisions. The M1 LLM-style variant in T035 is used only for offline/mock ablation comparison and is not wired into the mainline workflow.
+
+RG2-full was not triggered. T024 Rule Registry / Rule Linter has not started. This is a conditional skip, not an omission.
+
+See [M0-M2 milestone review](docs/MILESTONE_REVIEW_M0_M2.md) for the comprehensive review covering core design, ablation conclusions, and limitations.
 
 ## Recommended Demo Path
 
@@ -43,7 +50,7 @@ Run the deterministic M0 evaluation harness:
 .\my-ad-optimizer\Scripts\python.exe -c "from pprint import pprint; from adops_agent.evaluation.eval_workflow import evaluate_golden_cases; pprint(evaluate_golden_cases())"
 ```
 
-Expected milestone results are `360 passed` and `3` of `3` golden cases passed.
+Expected milestone results are `638 passed` and `3` of `3` golden cases passed.
 
 ## Optional Fresh Development Setup
 
@@ -87,7 +94,8 @@ The LLM cannot change diagnosis, evidence, claims, actions, or final
 
 ## Documentation
 
-- [Milestone review](docs/MILESTONE_REVIEW_M0_M1.md)
+- [M0-M2 milestone review](docs/MILESTONE_REVIEW_M0_M2.md)
+- [M0-M1 milestone review](docs/MILESTONE_REVIEW_M0_M1.md)
 - [Demo guide](docs/DEMO_GUIDE.md)
 - [Architecture overview](docs/ARCHITECTURE_OVERVIEW.md)
 - [Authoritative specification](SPEC.md)
