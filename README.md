@@ -65,7 +65,7 @@ $env:DEEPSEEK_API_KEY = "<your-key>"
 
 Without `DEEPSEEK_API_KEY`, `--llm-report` is silently ignored. The LLM cannot change diagnosis, evidence, claims, actions, or final `evidence_status`.
 
-Expected milestone results are `693 passed` and `3` of `3` golden cases passed.
+Expected milestone results are `696 passed, 6 skipped` and `3` of `3` golden cases passed.
 
 The previous PowerShell one-liner still works:
 
@@ -112,6 +112,23 @@ It is only a transport callable: returned content still passes through T021's
 schema validation, Report Verifier, bounded retry, and deterministic fallback.
 The LLM cannot change diagnosis, evidence, claims, actions, or final
 `evidence_status`.
+
+## Optional Real Provider Smoke Tests
+
+The project includes optional smoke tests that verify the DeepSeek adapter can
+make a real provider call and that the result enters the T021 controlled report
+path. These tests are **skipped by default** and require dual opt-in:
+
+```powershell
+$env:DEEPSEEK_API_KEY = "<your-key>"
+$env:ADOPS_RUN_REAL_LLM_SMOKE = "1"
+.\my-ad-optimizer\Scripts\python.exe -m pytest tests/test_deepseek_adapter_optional.py -v
+```
+
+Both environment variables must be set. If either is missing, all real-call
+tests are skipped. The default full suite never makes real network calls.
+Real calls may incur provider charges. This is a transport/controlled-path
+check only, not ablation evidence.
 
 ## Documentation
 

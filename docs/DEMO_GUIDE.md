@@ -136,10 +136,12 @@ failures less clear.
 Expected milestone result:
 
 ```text
-666 passed
+696 passed, 6 skipped
 ```
 
-The exact duration may differ by machine.
+The exact duration may differ by machine. The 6 skipped tests are real-provider
+smoke tests that require both `DEEPSEEK_API_KEY` and `ADOPS_RUN_REAL_LLM_SMOKE=1`
+environment variables.
 
 ## Run the M0 Evaluation Harness
 
@@ -202,6 +204,36 @@ the adapter is used through T021.
 
 The LLM remains a rendering layer. It cannot change diagnosis, evidence,
 claims, safe actions, or final `evidence_status`.
+
+## Optional Real Provider Smoke Tests
+
+The project includes optional smoke tests that verify the DeepSeek adapter can
+make a real provider call and that the result enters the T021 controlled report
+path. These tests do **not** verify LLM quality, diagnostic improvement, or
+business effect.
+
+They are **skipped by default** and require dual opt-in:
+
+```powershell
+$env:DEEPSEEK_API_KEY = "<your-key>"
+$env:ADOPS_RUN_REAL_LLM_SMOKE = "1"
+.\my-ad-optimizer\Scripts\python.exe -m pytest tests/test_deepseek_adapter_optional.py -v
+```
+
+Both environment variables must be set. If either is missing, all real-call
+tests are skipped with a clear reason message.
+
+Real calls may incur provider charges. The smoke tests only verify:
+1. The adapter can make one real provider call and return a non-empty string.
+2. The result enters the T021 controlled path (schema validation, Report Verifier,
+   bounded retry, deterministic fallback).
+3. Failure is reported as `DeepSeekAdapterError`, not as an unhandled crash.
+4. The real call does not change diagnosis, evidence, claims, actions, or
+   `evidence_status`.
+
+The real-call smoke test is a **transport and controlled-path check only**. It is
+not ablation evidence, and it does not claim that real LLM providers improve
+diagnostic quality or business outcomes.
 
 ## Explain the Three Golden Cases
 

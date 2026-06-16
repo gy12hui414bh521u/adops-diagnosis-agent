@@ -12,15 +12,15 @@
 项目名称：AdOps Diagnosis Agent
 当前权威规格：SPEC.md（Integrated DevReady）
 当前阶段：Track B — MVP Polish / Low-risk Improvements
-当前任务：T046 Ablation Result Report completed
-当前主线：T001-T036 全部完成；T037-T044 Track A closeout 全部完成；T045-T046 Track B 完成
+当前任务：T047 Optional DeepSeek Smoke Test, Skipped by Default completed
+当前主线：T001-T036 全部完成；T037-T044 Track A closeout 全部完成；T045-T047 Track B 完成
 当前原则：不声称生产可用或真实业务提升；negative result 是有效结论；LLM 没有默认进入主线
 ```
 
 本版 关键新增：
 
 ```text
-T046：Ablation Result Report — 总结 T030 和 T035 实验结论的文档
+T047：Optional DeepSeek real-provider smoke tests with dual opt-in (DEEPSEEK_API_KEY + ADOPS_RUN_REAL_LLM_SMOKE=1)
 ```
 
 ---
@@ -42,6 +42,41 @@ T046：Ablation Result Report — 总结 T030 和 T035 实验结论的文档
 ---
 
 ## 2. 已完成任务
+### Session 2026-06-16 / T047
+
+Task: Optional DeepSeek Smoke Test, Skipped by Default
+Status: completed; focused tests pass (6 skipped, 3 passed); full suite 696 passed, 6 skipped
+Stage: Track B — MVP Polish / Low-risk Improvements
+ROADMAP: T047 Optional DeepSeek Smoke Test, Skipped by Default
+
+Completed:
+- Created tests/test_deepseek_adapter_optional.py with dual opt-in requirement: both DEEPSEEK_API_KEY and ADOPS_RUN_REAL_LLM_SMOKE=1 must be set for real provider tests to run
+- 6 real-call tests in TestRealDeepSeekSmoke: test_adapter_can_make_one_real_call, test_real_call_enters_t021_controlled_path, test_real_call_does_not_change_diagnosis_fields, test_adapter_failure_reports_clearly, test_prompt_contains_no_hidden_metadata, test_real_provider_output_cannot_modify_workflow_fields
+- 3 default-skip verification tests in TestSmokeTestDefaultSkipBehavior: test_skip_condition_defaults_to_skip_without_env_vars, test_skip_reason_mentions_both_required_vars, test_this_module_does_not_import_network_or_dotenv
+- Without both env vars, all 6 real-call tests are skipped; default full suite never makes real network calls
+- Tests verify transport/controlled-path only: not LLM quality, not diagnostic improvement, not business effect
+- Updated README.md: added Optional Real Provider Smoke Tests section with dual opt-in command, cost warning, and "not ablation evidence" statement; updated test count
+- Updated docs/DEMO_GUIDE.md: updated milestone result from 666 passed to 696 passed 6 skipped; added full Optional Real Provider Smoke Tests section
+- Did NOT modify src/adops_agent/, existing tests/test_deepseek_adapter.py, SPEC.md, DECISIONS.md, or ROADMAP.md
+- Did NOT wire DeepSeek into diagnosis mainline
+- Did NOT claim real LLM improves diagnosis or business outcomes
+
+Changed files:
+- tests/test_deepseek_adapter_optional.py (new)
+- README.md (added smoke test section, updated test count)
+- docs/DEMO_GUIDE.md (added smoke test section, updated milestone result)
+- PROGRESS.md (updated)
+- docs/session_reviews/T047_optional_deepseek_smoke_review.md (new)
+
+Validation:
+- .\my-ad-optimizer\Scripts\python.exe -m pytest tests/test_deepseek_adapter_optional.py -v: 6 skipped, 3 passed
+- .\my-ad-optimizer\Scripts\python.exe -m pytest: 696 passed, 6 skipped in 3.95s
+
+Session review: docs/session_reviews/T047_optional_deepseek_smoke_review.md
+Decisions: none; DECISIONS.md unchanged
+Next step: stop and wait for owner review; Track B complete per ROADMAP recommended sequence
+
+---
 ### Session 2026-06-16 / T046
 
 Task: Ablation Result Report
