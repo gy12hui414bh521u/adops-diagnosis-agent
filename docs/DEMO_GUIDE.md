@@ -136,7 +136,7 @@ failures less clear.
 Expected milestone result:
 
 ```text
-696 passed, 6 skipped
+839 passed, 6 skipped
 ```
 
 The exact duration may differ by machine. The 6 skipped tests are real-provider
@@ -361,6 +361,41 @@ For architecture discussion, also show:
 6. Walk through low sample as safe degradation.
 7. Explain that LLM report generation is constrained and currently mock-only.
 8. Explain that RG1-lite exists, but RG2-full did not trigger.
+9. Show the static HTML review preview (`python -m adops_agent.ui`).
+10. Optionally show the attribution delay checker output (risk levels only, never "likely" or "confirmed").
+11. Optionally show the seasonality-aware baseline (weekday-aligned row selection, standalone prototype).
+
+## Track C Demo Additions
+
+### Static HTML Review Preview
+
+```powershell
+.\my-ad-optimizer\Scripts\python.exe -m adops_agent.ui
+```
+
+This creates `review_preview.html` in the current directory. Open it in any browser. No server needed. The preview is read-only — no actions are executed and no LLM calls are made.
+
+To display T051 diagnosis log records:
+
+```powershell
+.\my-ad-optimizer\Scripts\python.exe -m adops_agent.ui --log path/to/diagnosis_log.jsonl
+```
+
+### Attribution Delay Checker
+
+The attribution delay checker is a supplementary evidence tool. It outputs risk levels (`unlikely`/`possible`/`not_assessed`), never "likely" or "confirmed". "Possible" is a hypothesis, not a diagnosis.
+
+### Seasonality-aware Baseline
+
+The seasonal baseline selects weekday-aligned historical rows for comparison. It is a standalone prototype and does not replace the existing blind trailing baseline in the M0 workflow.
+
+### Public Dataset ETL Fixtures
+
+Criteo-style and Avazu-style synthetic local CSV fixtures test ETL column mapping. They are not real data downloads, not benchmarks, and do not contain real advertiser data.
+
+### Real DeepSeek Controlled Smoke (T047.5)
+
+T047.5 verified that the DeepSeek adapter can make one real provider call and the result enters the T021 controlled path. The LLM did not change diagnosis, evidence_status, evidence, claims, actions, or workflow results. This proves transport/controlled-path correctness only, not that LLM improves diagnosis quality. Do not require a real provider call in live demo unless explicitly planned.
 
 ## What Not to Claim
 
@@ -376,7 +411,12 @@ Do not claim:
 - real ROAS or CPA improvement;
 - that three golden cases constitute statistical evaluation;
 - that an LLM provider is currently integrated;
-- that Policy Engine Lite owns the M0 final status.
+- that Policy Engine Lite owns the M0 final status;
+- that Track C prototype tools are production systems;
+- that the attribution delay checker confirms real attribution delay;
+- that seasonal baseline replaces the existing workflow baseline;
+- that public dataset fixtures are real data or benchmarks;
+- that the real DeepSeek smoke proves LLM improves diagnosis quality.
 
 Accurate wording:
 
