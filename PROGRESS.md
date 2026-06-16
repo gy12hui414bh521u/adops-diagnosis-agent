@@ -11,16 +11,16 @@
 ```text
 项目名称：AdOps Diagnosis Agent
 当前权威规格：SPEC.md（Integrated DevReady）
-当前阶段：Track C — Second-stage Planning
-当前任务：T050 Second-stage Scope Planning completed
-当前主线：T001-T047 全部完成；T050 Track C 规划完成
+当前阶段：Track C — Second-stage Implementation
+当前任务：T051 Lightweight Diagnosis Log completed
+当前主线：T001-T047 全部完成；T050 规划完成；T051 Diagnosis Log 完成
 当前原则：不声称生产可用或真实业务提升；negative result 是有效结论；LLM 没有默认进入主线
 ```
 
 本版 关键新增：
 
 ```text
-T050：Second-stage 范围规划文档，明确了 P1-P5 优先级和 Do now / Do later / Defer / Track D 分类
+T051：Lightweight Diagnosis Log — JSONL 持久化 workflow 诊断摘要，allowlisted fields only，支持可注入 timestamp
 ```
 
 ---
@@ -42,6 +42,44 @@ T050：Second-stage 范围规划文档，明确了 P1-P5 优先级和 Do now / D
 ---
 
 ## 2. 已完成任务
+### Session 2026-06-16 / T051
+
+Task: Lightweight Diagnosis Log
+Status: completed; focused tests and full suite passed
+Stage: Track C — Second-stage Implementation
+ROADMAP: T051 Lightweight Diagnosis Log
+
+Completed:
+- Created src/adops_agent/storage/ package with __init__.py and diagnosis_log.py
+- Implemented sanitize_record: constructs allowlisted summary from workflow result, never saves hidden/eval metadata
+- Implemented save: appends sanitized JSONL entry to file, creates parent directories, does not overwrite
+- Implemented load: reads JSONL records, returns oldest-first order; limit=N returns most recent N records
+- JSONL lines use json.dumps(sort_keys=True) for stable, readable output
+- timestamp is injectable for deterministic tests; workflow_id uses provided ID or derives deterministic hash
+- load raises ValueError on malformed JSONL lines; returns [] for missing/empty files; blank lines are skipped
+- 31 focused tests covering: allowlisted fields only, forbidden metadata stripping, optional fields, deterministic output, save/load round-trip, append, limit, missing/empty files, malformed JSONL, sorted keys, no external dependencies
+- Did NOT wire diagnosis_log into workflow.py — save/load are called explicitly, not automatically
+- Did NOT modify workflow.py, tools, runbooks, analyst, rules, configs, SPEC.md, or DECISIONS.md
+- Did NOT use Postgres, SQLite, RAG, or case memory inference
+- Did NOT claim production persistence or real business improvement
+
+Changed files:
+- src/adops_agent/storage/__init__.py (new)
+- src/adops_agent/storage/diagnosis_log.py (new)
+- tests/test_diagnosis_log.py (new)
+- README.md (added Diagnosis Log section, updated test count)
+- PROGRESS.md (updated)
+- docs/session_reviews/T051_diagnosis_log_review.md (new)
+
+Validation:
+- .\my-ad-optimizer\Scripts\python.exe -m pytest tests/test_diagnosis_log.py -v: 31 passed in 0.18s
+- .\my-ad-optimizer\Scripts\python.exe -m pytest: 727 passed, 6 skipped in 3.88s
+
+Session review: docs/session_reviews/T051_diagnosis_log_review.md
+Decisions: none; DECISIONS.md unchanged
+Next step: stop and wait for owner review; recommended next is T053 per Track C sequence
+
+---
 ### Session 2026-06-16 / T050
 
 Task: Second-stage Scope Planning

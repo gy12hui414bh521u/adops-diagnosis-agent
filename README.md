@@ -65,7 +65,7 @@ $env:DEEPSEEK_API_KEY = "<your-key>"
 
 Without `DEEPSEEK_API_KEY`, `--llm-report` is silently ignored. The LLM cannot change diagnosis, evidence, claims, actions, or final `evidence_status`.
 
-Expected milestone results are `696 passed, 6 skipped` and `3` of `3` golden cases passed.
+Expected milestone results are `727 passed, 6 skipped` and `3` of `3` golden cases passed.
 
 The previous PowerShell one-liner still works:
 
@@ -112,6 +112,10 @@ It is only a transport callable: returned content still passes through T021's
 schema validation, Report Verifier, bounded retry, and deterministic fallback.
 The LLM cannot change diagnosis, evidence, claims, actions, or final
 `evidence_status`.
+
+## Diagnosis Log
+
+The project includes a lightweight JSONL diagnosis log (`adops_agent.storage.diagnosis_log`) for persisting workflow diagnosis summaries. It saves allowlisted summary fields only (workflow_id, timestamp, selected_runbook, evidence_status, safe_action_ids, report_valid) and strips all hidden/eval metadata. It does not use any external database. It is not auto-wired into the workflow; save/load are called explicitly.
 
 ## Optional Real Provider Smoke Tests
 
