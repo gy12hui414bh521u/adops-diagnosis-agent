@@ -11,16 +11,16 @@
 ```text
 项目名称：AdOps Diagnosis Agent
 当前权威规格：SPEC.md（Integrated DevReady）
-当前阶段：Post-Track-C — Final Review / Demo / Resume Refresh
-当前任务：T056 Post-Track-C Final Review completed
-当前主线：Track A closeout 完成；Track B polish 完成；Track C T051-T055 完成；T047.5 real smoke verified；T056 documentation refresh completed
+当前阶段：Post-Track-C — GitHub Release Pre-Check
+当前任务：T057 GitHub Release Pre-Check completed
+当前主线：Track A closeout 完成；Track B polish 完成；Track C T051-T055 完成；T047.5 real smoke verified；T056 documentation refresh completed；T057 release pre-check completed
 当前原则：不声称生产可用或真实业务提升；LLM 只用于 controlled report rendering 不进入诊断 mainline；Track C tools 是 standalone prototypes 不是 production systems；真实 LLM smoke 只证明 transport/controlled-path 不证明诊断质量提升
 ```
 
 本版 关键新增：
 
 ```text
-T056：Post-Track-C documentation refresh — README/DEMO_GUIDE/RESUME_POSITIONING/FINAL_ACCEPTANCE_PACKET updated, POST_TRACK_C_PROJECT_REVIEW created, test baseline 839 passed 6 skipped
+T057：GitHub Release Pre-Check — MIT LICENSE 创建 (Copyright 2026 Yanan Wang)；.gitignore 补充 review_preview.html/*.key/*.pem；secret scan 清洁（无真实 key 泄漏）；full suite 839/6 通过；demo 3/3 通过；HTML preview 通过；无生成物提交
 ```
 
 ---
@@ -42,6 +42,52 @@ T056：Post-Track-C documentation refresh — README/DEMO_GUIDE/RESUME_POSITIONI
 ---
 
 ## 2. 已完成任务
+### Session 2026-06-16 / T057
+
+Task: GitHub Release Pre-Check
+Status: completed; release safety verification, LICENSE created, .gitignore updated
+Stage: Post-Track-C — Release Pre-Check
+
+Completed:
+- Created MIT LICENSE with "Copyright (c) 2026 Yanan Wang"
+- Updated .gitignore: added review_preview.html, *.key, *.pem
+- Verified .gitignore now covers: my-ad-optimizer/, __pycache__/, *.egg-info/, .pytest_cache/, .env, .env.smoke, .codex/, review_preview.html, *.key, *.pem
+- Ran secret scan: git grep "sk-" — 1 match in MILESTONE_REVIEW text string, not a real key
+- Ran secret scan: git grep "DEEPSEEK_API_KEY" — all references are env var names/documentation, no real keys
+- Ran secret scan: git grep "OPENAI_API_KEY" — no matches
+- Ran secret scan: git log .env .env.smoke *.key *.pem — no matches, never committed
+- Verified .env, .env.smoke, review_preview.html not on disk
+- Verified full suite: 839 passed, 6 skipped
+- Verified deterministic demo: 3/3 golden cases passed
+- Verified HTML preview: generated successfully (2710 bytes), cleaned up
+- Verified pyproject.toml: license = {text = "MIT"}, version = "0.1.0", no metadata issues found
+- Did NOT modify src/, tests/, SPEC.md, DECISIONS.md, ROADMAP.md
+- Did NOT run real DeepSeek provider call
+- Did NOT push to GitHub
+- Did NOT create git tag
+- Did NOT claim production readiness
+
+Changed files:
+- LICENSE (new)
+- .gitignore (updated: added review_preview.html, *.key, *.pem)
+- PROGRESS.md (updated)
+- docs/session_reviews/T057_github_pre_check_review.md (new)
+
+Validation:
+- .\my-ad-optimizer\Scripts\python.exe -m pytest: 839 passed, 6 skipped in 4.09s
+- .\my-ad-optimizer\Scripts\python.exe -m adops_agent.demo: 3/3 golden cases passed, no API calls
+- .\my-ad-optimizer\Scripts\python.exe -m adops_agent.ui --output review_preview.html: HTML preview created (2710 bytes), cleaned up
+- git grep "sk-": 1 match — documentation text, not a real key
+- git grep "DEEPSEEK_API_KEY": env var names only, no real keys
+- git grep "OPENAI_API_KEY": no matches
+- git log .env .env.smoke *.key *.pem: no matches
+- git status after changes: M .gitignore, ?? LICENSE (expected)
+
+Session review: docs/session_reviews/T057_github_pre_check_review.md
+Decisions: none; DECISIONS.md unchanged
+Next step: stopped; owner may create git tag (suggested: adops-agent-track-c-final) and push to GitHub when ready
+
+---
 ### Session 2026-06-16 / T056
 
 Task: Post-Track-C Final Review + Demo / Resume Refresh

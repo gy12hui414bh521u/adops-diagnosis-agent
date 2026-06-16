@@ -5,3 +5,6 @@ __pycache__/
 .env
 .env.smoke
 .codex/
+review_preview.html
+*.key
+*.pem
