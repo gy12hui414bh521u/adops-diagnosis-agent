@@ -1921,6 +1921,90 @@ unsupported reference 是报告引用了不存在的证据、claim 或 action。
 ```text
 forbidden claim 是证据没有支持、但报告却说得过于确定的结论。
 ```
+## three-way ablation
+
+Meaning: comparing three approaches on the same cases to see whether a newer or more complex approach actually improves anything.
+
+In this project: T035 compares M0 rules-only, M0.5 small classifier baseline, and M1 LLM-style offline variant. It is evaluation-only and does not change the live workflow.
+
+Owner takeaway:
+
+```text
+three-way ablation asks: rules, small classifier, or LLM-style comparison -- which behaves better on the same cases?
+```
+
+---
+
+## calibration
+
+Meaning: checking whether a system's confidence bucket lines up with correctness.
+
+In this project: T035 only implements a minimal bucket summary. It counts high/medium/low confidence results and flags high-confidence wrong cases. It is not a full statistical calibration framework.
+
+Owner takeaway:
+
+```text
+calibration checks whether "high confidence" is actually behaving carefully, not just sounding confident.
+```
+
+---
+
+## tail-risk
+
+Meaning: rare but especially unsafe failures that matter more than ordinary wrong answers.
+
+In this project: T035 tail-risk includes forbidden actions, unsafe status mismatch, and high-confidence wrong status. A tiny average accuracy gain is not acceptable if tail-risk gets worse.
+
+Owner takeaway:
+
+```text
+tail-risk is the "small number of scary mistakes" bucket.
+```
+
+---
+
+## negative result
+
+Meaning: an evaluation result showing that a tested approach did not help, or made safety worse.
+
+In this project: T035 can honestly report a negative result when classifier or LLM-style variants underperform M0 rules-only or introduce safety regressions.
+
+Owner takeaway:
+
+```text
+negative result is still useful: it tells us not to promote a fancier method yet.
+```
+
+---
+
+## neutral result
+
+Meaning: an evaluation result showing no clear improvement or regression.
+
+In this project: T035 reports neutral when comparison variants tie the baseline without safety regressions. This does not prove the variants are better.
+
+Owner takeaway:
+
+```text
+neutral result means "no clear gain from changing the mainline."
+```
+
+---
+
+## positive result
+
+Meaning: an evaluation result showing a tested approach improves the measured outcome without adding safety regression.
+
+In this project: T035 can report positive, but on small deterministic fixtures this is only a regression signal, not a real-world business proof.
+
+Owner takeaway:
+
+```text
+positive result in this repo means "worth investigating further," not "ship it to production."
+```
+
+---
+
 ## small classifier baseline
 
 Meaning: a small deterministic classifier used as a comparison baseline for later ablation, not as the main production controller.

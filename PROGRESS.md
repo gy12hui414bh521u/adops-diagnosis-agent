@@ -45,6 +45,45 @@ M2：Semi-synthetic + Ablation + Ambiguity Explainer
 ---
 
 ## 2. 已完成任务
+### Session 2026-06-16 / T035
+
+Task: implement Three-way Ablation Runner
+Status: completed; focused tests and full suite passed; awaiting owner acceptance
+Stage: M2 Ablation / Semi-synthetic Evaluation
+ROADMAP: T035 three-way ablation runner
+
+Completed:
+- Added evaluation-only `run_three_way_ablation` for comparing the same runtime-visible case inputs across M0 rules-only, M0.5 classifier, and M1 LLM-style offline variants.
+- Added M0 rules-only comparator using existing `apply_m0_status_rules`; this does not call workflow and does not replace EvidenceGate.
+- Added classifier comparator by fitting the already-approved T034 classifier; T034 behavior was not modified.
+- Added injectable/mockable M1 LLM-style variant support, plus a conservative default offline fake variant; no real LLM, DeepSeek, API key, or network call is used.
+- Added lightweight deterministic statistical comparison helpers in `statistical_tests.py`.
+- Added minimal calibration summary by confidence bucket in `eval_calibration.py`; this is not a full statistical calibration framework.
+- Added tail-risk checks for forbidden actions, unsafe status mismatch, and high-confidence wrong status.
+- Added leakage checks so runtime variant execution rejects hidden/eval metadata before any variant runs.
+- Added focused tests for shared runtime input, hidden metadata blocking, status mismatch, forbidden action, calibration, tail-risk, deterministic output, and no workflow/network/API dependency.
+- Did not modify workflow, EvidenceGate, Policy Engine, tools, runbooks, Analyst modules, reports, configs/rules, SPEC, ROADMAP, or DECISIONS.
+
+Changed files:
+- src/adops_agent/evaluation/ablation_runner.py
+- src/adops_agent/evaluation/statistical_tests.py
+- src/adops_agent/evaluation/eval_calibration.py
+- tests/test_ablation_runner.py
+- PROGRESS.md
+- docs/session_reviews/T035_three_way_ablation_runner_review.md
+- GLOSSARY.md
+
+Validation:
+- `.\my-ad-optimizer\Scripts\python.exe -m pytest tests/test_ablation_runner.py`: 16 passed
+- `.\my-ad-optimizer\Scripts\python.exe -m pytest`: 577 passed
+
+Session review: docs/session_reviews/T035_three_way_ablation_runner_review.md
+Glossary: added three-way ablation, calibration, tail-risk, negative result, neutral result, positive result
+Decisions: none; DECISIONS.md unchanged because no mainline choice was approved in this task
+Next step: stop and wait for owner review; do not enter T036
+
+---
+
 ### Session 2026-06-16 / T034
 
 Task: implement M0.5 Small Classifier Baseline
