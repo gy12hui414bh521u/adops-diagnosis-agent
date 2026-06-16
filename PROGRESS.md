@@ -11,10 +11,10 @@
 ```text
 项目名称：AdOps Diagnosis Agent
 当前权威规格：SPEC.md（Integrated DevReady）
-当前阶段：M2 — Semi-synthetic Data Foundation
-当前任务：T033 semi-synthetic injection 已实现并通过专项与全量测试
-当前主线：T032 runtime public-data rows 可注入受控异常，同时 runtime rows 与 hidden ground truth 严格分离
-当前原则：公开数据提供代理分布与量级；注入配置提供可评测答案；runtime 仍不能读取任何 hidden/eval metadata
+当前阶段：M2 — Ambiguity Explainer
+当前任务：T036 ambiguity explainer 已实现并通过专项与全量测试
+当前主线：T036 在 conflicting/ambiguous/weak signal 证据下生成多假设解释
+当前原则：每个 hypothesis 必须有 supporting 和 counter evidence；禁止 confirmed root cause；next_check 来自 safe action allowlist
 ```
 
 本版 关键新增：
@@ -45,6 +45,47 @@ M2：Semi-synthetic + Ablation + Ambiguity Explainer
 ---
 
 ## 2. 已完成任务
+### Session 2026-06-16 / T036
+
+Task: implement Ambiguity Explainer
+Status: completed; focused tests and full suite passed; awaiting owner acceptance
+Stage: M2 Ambiguity Explainer
+ROADMAP: T036 ambiguity explainer
+
+Completed:
+- Implemented deterministic multi-hypothesis ambiguity explainer in `ambiguity_explainer.py`.
+- Supports four conflict patterns: tracking_vs_segment, driver_vs_data_quality, multi_driver, and weak_signal.
+- Each hypothesis has possible_cause, supporting_evidence_ids, counter_evidence_ids, confidence, and next_check.
+- All supporting and counter evidence IDs come from input conflicting_evidence.
+- All next_check action IDs come from input safe_actions or the approved action allowlist.
+- High-risk conflicts (tracking_vs_segment, driver_vs_data_quality, multi_driver) output recommended_status=needs_human_review.
+- Weak signals (insufficient_data, low_sample) output recommended_status=insufficient_data.
+- No confirmed root cause language in any output.
+- Implemented verify_ambiguity_output using shared analyst_verifier constants (FORBIDDEN_CAUSAL_PHRASES, FORBIDDEN_ACTION_IDS, FORBIDDEN_ACTION_PHRASES).
+- Verifier checks: hypothesis structure, evidence ID references, action ID references, forbidden causal language, forbidden action phrases, hidden/eval metadata, recommended_status, confidence levels.
+- Input validation rejects hidden/eval metadata recursively.
+- Deterministic output: same input always produces same output.
+- No LLM, DeepSeek, provider adapter, or network call.
+- Did not modify workflow, EvidenceGate, Policy Engine, tools, runbooks, Analyst schemas, analyst_verifier, reports, configs/rules, SPEC, ROADMAP, or DECISIONS.
+
+Changed files:
+- src/adops_agent/analyst/ambiguity_explainer.py
+- tests/test_ambiguity_explainer.py
+- PROGRESS.md
+- docs/session_reviews/T036_ambiguity_explainer_review.md
+- GLOSSARY.md
+
+Validation:
+- `.\my-ad-optimizer\Scripts\python.exe -m pytest tests/test_ambiguity_explainer.py`: 61 passed
+- `.\my-ad-optimizer\Scripts\python.exe -m pytest`: 638 passed
+
+Session review: docs/session_reviews/T036_ambiguity_explainer_review.md
+Glossary: added conflict pattern, possible cause, recommended status, verifier
+Decisions: none; DECISIONS.md unchanged because no mainline choice was approved in this task
+Next step: stop and wait for owner review; do not enter T037 or beyond M2 ROADMAP
+
+---
+
 ### Session 2026-06-16 / T035
 
 Task: implement Three-way Ablation Runner

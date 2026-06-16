@@ -2060,3 +2060,51 @@ Train-test split is the wall between practice examples and exam examples.
 ```
 
 ---
+
+## Conflict Pattern
+
+意思：冲突分类模式。
+
+本项目里：Ambiguity Explainer 根据证据来源自动判断冲突类型：tracking_vs_segment（数据质量可疑 vs 维度定位）、driver_vs_data_quality（指标驱动 vs 数据质量干扰）、multi_driver（多个驱动因素竞争）、weak_signal（低信号/低样本）。
+
+为什么重要：不同冲突类型对应不同假设组合和风险级别。
+
+我需要能复述：
+
+```text
+Conflict Pattern 是 Ambiguity Explainer 判断冲突类型的规则，决定生成什么假设。
+```
+
+---
+
+## Possible Cause
+
+意思：可能原因，不是确认原因。
+
+本项目里：Ambiguity Explainer 每个 hypothesis 输出 possible_cause，如 tracking_degradation、segment_level_performance_change、metric_driver_indicated。这些是可能解释，不是 confirmed root cause。
+
+为什么重要：SPEC 明确禁止输出 confirmed root cause；possible cause 表达不确定性。
+
+我需要能复述：
+
+```text
+Possible cause 是多假设解释中的"可能原因"，不是确认根因。系统永远不输出 confirmed root cause。
+```
+
+---
+
+## Recommended Status
+
+意思：Ambiguity Explainer 建议的后续处理状态。
+
+本项目里：高风险冲突输出 needs_human_review，弱信号输出 insufficient_data。这是建议，不是 EvidenceGate 的 final evidence_status。
+
+为什么重要：区分"需要人工复核"和"信号不足无法判断"是安全降级的关键。
+
+我需要能复述：
+
+```text
+Recommended status 告诉调用者这个冲突 case 应该走人工复核还是继续观察，不是最终诊断状态。
+```
+
+---
