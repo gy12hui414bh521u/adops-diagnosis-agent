@@ -1017,3 +1017,608 @@ Historical Case Adaptation；
 Batch Summary；
 Action Review Summarizer。
 ```
+
+# Post-T036 ROADMAP Draft — AdOps Diagnosis Agent
+
+> 目的：T001-T036 当前 ROADMAP 主线已经完成。下一阶段不应盲目继续加功能，而应先完成项目收口、差距审计、演示 polish，再选择是否进入第二阶段。
+
+---
+
+# Post-M2 总原则
+
+## 当前结论
+
+T001-T036 完成的是：
+
+* M0 Rules-only Core MVP
+* M1 Controlled LLM Report Writer
+* M1.2 RG1-lite Rule Governance
+* M1.5 Analyst Q&A / Planner A0 + A1 对照
+* M1.7 NL Intent Parser
+* M2 public dataset ETL / semi-synthetic / classifier / ablation / ambiguity explainer
+
+但这不等于完整 SPEC 全部完成。
+
+仍未完成或仅部分完成的长期内容包括：
+
+* review UI
+* action_log / action_review
+* SQLite / Postgres 持久化
+* attribution delay
+* seasonality-aware baseline
+* more public dataset realism
+* real read-only ad data
+* real long-tail validation
+* optional ClickHouse / Grafana / RAG / LangGraph
+* production-style operator workflow
+
+## 下一阶段策略
+
+优先级顺序：
+
+1. 先做 closeout / audit / demo / resume polish；
+2. 再做小范围 MVP polish；
+3. 再决定是否进入第二阶段；
+4. 暂不进入第三阶段和重基建。
+
+---
+
+# Track A — Project Closeout / Audit / Demo Polish
+
+## T037 — ROADMAP Refresh + SPEC Gap Audit after T036
+
+目标：
+对照 SPEC / ROADMAP / PROGRESS，确认 T001-T036 到底完成了什么、跳过了什么、哪些属于第二/第三阶段，并更新 ROADMAP 的 post-T036 章节。
+
+允许修改：
+
+```text
+ROADMAP.md
+PROGRESS.md
+docs/SPEC_GAP_AUDIT_POST_T036.md
+docs/session_reviews/T037_roadmap_refresh_review.md
+```
+
+完成标准：
+
+```text
+列出 Completed / Deferred / Partial / Not Yet / Follow-up polish；
+明确 T024/T025 是条件跳过，不是遗漏；
+明确 A1 LLM Analyst 没有进入主线；
+明确 DeepSeek adapter 只是 optional provider；
+明确不是“所有 SPEC 长期需求完成”；
+ROADMAP.md 新增 post-T036 路线；
+PROGRESS.md 更新当前阶段；
+完成教学复盘；
+git commit。
+```
+
+不做：
+
+```text
+不写新功能；
+不修改 SPEC.md；
+不修改 workflow / tools / runbooks / analyst / rules / configs；
+不进入第二阶段实现；
+不接真实 LLM/API。
+```
+
+---
+
+## T038 — Final Milestone Review M0-M2
+
+目标：
+生成一份面向 owner / 面试 / reviewer 的 M0-M2 总复盘，讲清楚项目完成范围、核心设计、实验结论和限制。
+
+允许修改：
+
+```text
+docs/MILESTONE_REVIEW_M0_M2.md
+README.md
+PROGRESS.md
+docs/session_reviews/T038_final_milestone_review.md
+```
+
+完成标准：
+
+```text
+总结 M0/M1/M1.2/M1.5/M1.7/M2；
+说明 rules-first 主线；
+说明 LLM 没有默认进入主线；
+说明 ablation 结论；
+说明安全边界；
+说明不能声称生产可用或真实业务提升；
+README 链接到最终 milestone review；
+完成教学复盘；
+git commit。
+```
+
+---
+
+## T039 — README / Resume / Interview Positioning Polish
+
+目标：
+把项目包装成适合简历和面试讲述的形式，但不夸大能力。
+
+允许修改：
+
+```text
+README.md
+docs/RESUME_POSITIONING.md
+PROGRESS.md
+docs/session_reviews/T039_resume_positioning_review.md
+```
+
+完成标准：
+
+```text
+给出项目一句话定位；
+给出简历 bullet 草案；
+给出面试讲解版本；
+给出 “What not to claim”；
+明确 no real API / no action execution / no production readiness；
+完成教学复盘；
+git commit。
+```
+
+不做：
+
+```text
+不改代码；
+不新增功能；
+不声称真实广告效果提升。
+```
+
+---
+
+## T040 — CLI Demo Entrypoint
+
+目标：
+增加一个简单 demo 命令，替代很长的 PowerShell one-liner，方便展示当前 golden cases / ablation summary。
+
+允许修改：
+
+```text
+src/adops_agent/demo.py
+tests/test_demo_entrypoint.py
+README.md
+docs/DEMO_GUIDE.md
+PROGRESS.md
+docs/session_reviews/T040_cli_demo_entrypoint_review.md
+```
+
+完成标准：
+
+```text
+能用 python -m adops_agent.demo 运行；
+输出 golden case summary；
+输出 selected_runbook / evidence_status / safe_action_ids / report_valid；
+不接真实 API；
+不调用真实 LLM；
+测试通过；
+完成教学复盘；
+git commit。
+```
+
+不做：
+
+```text
+不做 Streamlit；
+不做 Web UI；
+不新增数据库；
+不改 workflow 诊断逻辑。
+```
+
+---
+
+## T041 — Final Repo Hygiene / Acceptance Packet
+
+目标：
+做一次最终交付包检查：测试、git status、文档入口、demo 命令、边界声明。
+
+允许修改：
+
+```text
+docs/FINAL_ACCEPTANCE_PACKET.md
+PROGRESS.md
+docs/session_reviews/T041_final_acceptance_packet_review.md
+```
+
+完成标准：
+
+```text
+记录最终测试命令和结果；
+记录当前 commit；
+记录 demo path；
+记录 known limitations；
+记录 deferred items；
+确认 git status clean；
+完成教学复盘；
+git commit。
+```
+
+---
+
+# Track B — MVP Polish / Low-risk Improvements
+
+## T042 — Integrate Ambiguity Explainer with Shared AnalystVerifier
+
+目标：
+把 T036 的本地 verification helper 整理到共享 AnalystVerifier 体系中，减少重复验证逻辑。
+
+允许修改：
+
+```text
+src/adops_agent/analyst/analyst_verifier.py
+src/adops_agent/analyst/ambiguity_explainer.py
+tests/test_ambiguity_explainer.py
+tests/test_analyst_verifier.py
+PROGRESS.md
+docs/session_reviews/T042_ambiguity_verifier_integration_review.md
+```
+
+完成标准：
+
+```text
+Ambiguity output 可通过共享 AnalystVerifier 或共享 helper；
+保留 T036 原有行为；
+不改变 output schema；
+不接 workflow；
+不接 LLM；
+测试通过；
+完成教学复盘；
+git commit。
+```
+
+---
+
+## T043 — Expand Golden / Eval Cases for M2
+
+目标：
+增加更多 regression cases，覆盖 T031-T036 的关键边界。
+
+允许修改：
+
+```text
+src/adops_agent/evaluation/...
+tests/test_...
+PROGRESS.md
+docs/session_reviews/T043_expand_eval_cases_review.md
+```
+
+建议覆盖：
+
+```text
+weak signal case；
+multi-driver case；
+tracking_vs_segment conflict；
+driver_vs_data_quality conflict；
+unsupported NL request；
+A1 fallback case；
+semi-synthetic injection case。
+```
+
+完成标准：
+
+```text
+新增 cases 不改变主线结论；
+评测仍 deterministic；
+没有 hidden metadata 泄漏；
+测试通过；
+完成教学复盘；
+git commit。
+```
+
+---
+
+## T044 — Ablation Result Report
+
+目标：
+把 T030 和 T035 的实验结论整理成报告，讲清楚 A0/A1、M0/M0.5/M1 的结果。
+
+允许修改：
+
+```text
+docs/ABLATION_RESULT_REPORT.md
+README.md
+PROGRESS.md
+docs/session_reviews/T044_ablation_result_report_review.md
+```
+
+完成标准：
+
+```text
+说明 A1 LLM Analyst 未进入主线；
+说明 keep_A0；
+说明 M1 LLM-style variant 是 offline/mockable；
+说明 negative / neutral result 是有效结论；
+不声称 LLM 真实业务更好；
+完成教学复盘；
+git commit。
+```
+
+---
+
+## T045 — Optional DeepSeek Smoke Test, Skipped by Default
+
+目标：
+给 optional DeepSeek adapter 增加一个明确跳过的 smoke test 或文档化测试入口，证明真实调用是可选的、默认不跑。
+
+允许修改：
+
+```text
+tests/test_deepseek_adapter_optional.py
+README.md
+docs/DEMO_GUIDE.md
+PROGRESS.md
+docs/session_reviews/T045_optional_deepseek_smoke_review.md
+```
+
+完成标准：
+
+```text
+没有 API key 时默认 skip；
+不会在 full suite 中真实联网；
+文档明确可能产生费用；
+不把 DeepSeek 接入诊断主线；
+测试通过；
+完成教学复盘；
+git commit。
+```
+
+---
+
+# Track C — Second-stage Planning / Productization Candidates
+
+> 只有 Track A 完成后，才建议进入 Track C。
+> Track C 的目标是“更像产品”，不是盲目堆技术。
+
+## T050 — Second-stage Scope Planning
+
+目标：
+从 SPEC 第二阶段中选择最值得做的 3-5 个方向，不直接实现。
+
+允许修改：
+
+```text
+docs/SECOND_STAGE_PLAN.md
+ROADMAP.md
+PROGRESS.md
+docs/session_reviews/T050_second_stage_plan_review.md
+```
+
+候选方向：
+
+```text
+diagnosis_log；
+review UI；
+attribution delay；
+seasonality-aware baseline；
+more public dataset samples；
+action_review；
+SQLite / lightweight persistence。
+```
+
+完成标准：
+
+```text
+明确哪些做、哪些不做；
+明确每个方向的价值和风险；
+明确不进入真实 API / action execution；
+更新 ROADMAP 第二阶段任务；
+完成教学复盘；
+git commit。
+```
+
+---
+
+## T051 — Lightweight Diagnosis Log
+
+目标：
+记录每次 workflow/eval/demo 的诊断输出，先用 JSONL 或 SQLite，支持后续 review UI。
+
+允许修改：
+
+```text
+src/adops_agent/storage/diagnosis_log.py
+tests/test_diagnosis_log.py
+README.md
+PROGRESS.md
+docs/session_reviews/T051_diagnosis_log_review.md
+```
+
+完成标准：
+
+```text
+能保存 diagnosis_result summary；
+不保存 hidden ground truth 到 runtime log；
+支持读取历史 records；
+测试通过；
+完成教学复盘；
+git commit。
+```
+
+不做：
+
+```text
+不接 Postgres；
+不做 RAG；
+不做 case memory 推理。
+```
+
+---
+
+## T052 — Minimal Review UI
+
+目标：
+做一个最小只读 UI，展示 demo/eval 结果、evidence、claims、safe actions、ablation summary。
+
+允许修改：
+
+```text
+src/adops_agent/ui/...
+tests/test_...
+README.md
+docs/DEMO_GUIDE.md
+PROGRESS.md
+docs/session_reviews/T052_minimal_review_ui_review.md
+```
+
+完成标准：
+
+```text
+只读展示；
+不执行 action；
+不接真实广告 API；
+不改变诊断结果；
+能展示 evidence_id / claim / action / status；
+完成教学复盘；
+git commit。
+```
+
+---
+
+## T053 — Attribution Delay Checker Prototype
+
+目标：
+实现 attribution delay 的最小 deterministic checker，用于第二阶段更真实的 tracking/转化延迟场景。
+
+允许修改：
+
+```text
+src/adops_agent/tools/attribution_delay_checker.py
+tests/test_attribution_delay_checker.py
+GLOSSARY.md
+PROGRESS.md
+docs/session_reviews/T053_attribution_delay_checker_review.md
+```
+
+完成标准：
+
+```text
+只输出 attribution_delay_risk evidence；
+不声称真实归因结论；
+不改变 existing workflow 主线，除非另有任务批准；
+测试覆盖 delayed conversion / normal / insufficient data；
+完成教学复盘；
+git commit。
+```
+
+---
+
+## T054 — Seasonality-aware Baseline Prototype
+
+目标：
+探索 weekday / holiday / seasonality baseline 的最小版本，作为 blind baseline 的第二阶段替代候选。
+
+允许修改：
+
+```text
+src/adops_agent/data/seasonal_baseline.py
+tests/test_seasonal_baseline.py
+GLOSSARY.md
+PROGRESS.md
+docs/session_reviews/T054_seasonal_baseline_review.md
+```
+
+完成标准：
+
+```text
+baseline 仍然 blind；
+不使用 injection window / ground truth；
+能按 weekday 对齐 baseline；
+测试通过；
+不替换现有 workflow baseline，除非另有任务批准；
+完成教学复盘；
+git commit。
+```
+
+---
+
+## T055 — More Realistic Public Dataset Samples
+
+目标：
+扩展本地小样本和 ETL mapping，提升半合成数据底座的说服力。
+
+允许修改：
+
+```text
+configs/public_dataset_etl.yaml
+tests/fixtures/...
+tests/test_public_dataset_etl.py
+docs/PUBLIC_DATASET_NOTES.md
+PROGRESS.md
+docs/session_reviews/T055_public_dataset_samples_review.md
+```
+
+完成标准：
+
+```text
+只使用小型本地 fixture；
+不下载大数据集；
+不提交大型原始数据；
+不把匿名字段说成真实业务实体；
+测试通过；
+完成教学复盘；
+git commit。
+```
+
+---
+
+# Track D — Third-stage / Deferred / Not Now
+
+以下方向暂不建议现在做，除非 owner 明确改变目标：
+
+```text
+真实 Google / Meta / TikTok Ads API
+真实预算修改
+真实 campaign pause / bid change
+Postgres production schema
+ClickHouse / Grafana / Metabase / Superset
+LangGraph orchestration
+RAG / vector database / graph memory
+真实 long-tail case memory
+automatic action execution
+large public dataset download in repo
+creative generation / creative refresh brief
+budget impact estimator with business-effect claims
+```
+
+原因：
+
+```text
+这些方向会显著增加复杂度；
+很多需要真实数据或真实业务反馈；
+容易破坏当前 rules-first / evidence-grounded 的边界；
+对当前简历/demo 价值不一定高。
+```
+
+---
+
+# 推荐执行顺序
+
+强烈推荐先执行：
+
+```text
+T037 -> T038 -> T039 -> T040 -> T041
+```
+
+完成后项目可以形成一个稳定的简历/demo 版本。
+
+然后根据目标选择：
+
+```text
+如果目标是面试展示：做 T042 / T043 / T044；
+如果目标是产品化原型：做 T050 / T051 / T052；
+如果目标是技术深入：做 T053 / T054 / T055。
+```
+
+不建议现在直接进入：
+
+```text
+真实 API；
+重型数据库；
+RAG；
+LangGraph；
+自动执行动作。
+```

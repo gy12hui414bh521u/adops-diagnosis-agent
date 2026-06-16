@@ -11,10 +11,10 @@
 ```text
 项目名称：AdOps Diagnosis Agent
 当前权威规格：SPEC.md（Integrated DevReady）
-当前阶段：M2 — Ambiguity Explainer
-当前任务：T036 ambiguity explainer 已实现并通过专项与全量测试
-当前主线：T036 在 conflicting/ambiguous/weak signal 证据下生成多假设解释
-当前原则：每个 hypothesis 必须有 supporting 和 counter evidence；禁止 confirmed root cause；next_check 来自 safe action allowlist
+当前阶段：Post-M2 Project Closeout (Track A)
+当前任务：T037 ROADMAP Refresh + SPEC Gap Audit completed
+当前主线：T001-T036 ROADMAP mainline 全部完成；进入收口/审计/演示阶段
+当前原则：不盲目继续加功能；先做审计、收口、demo polish，再决定是否进入第二阶段
 ```
 
 本版 关键新增：
@@ -45,6 +45,41 @@ M2：Semi-synthetic + Ablation + Ambiguity Explainer
 ---
 
 ## 2. 已完成任务
+### Session 2026-06-16 / T037
+
+Task: ROADMAP Refresh + SPEC Gap Audit after T036
+Status: completed; documentation task; no code changes
+Stage: Track A — Project Closeout / Audit / Demo Polish
+ROADMAP: T037 ROADMAP Refresh + SPEC Gap Audit after T036
+
+Completed:
+- Generated SPEC gap audit document (docs/SPEC_GAP_AUDIT_POST_T036.md)
+- Audited all 36 mainline tasks (T001-T036) against SPEC
+- Confirmed T024/T025 as conditionally skipped (RG2-full trigger not met)
+- Confirmed A1 LLM Analyst not in mainline (keep_A0, ADR-016)
+- Confirmed DeepSeek adapter as optional provider, not in diagnosis mainline
+- Confirmed T036 Ambiguity Explainer completed but verifier not yet shared
+- Confirmed T001-T036 mainline complete ≠ all long-term SPEC complete
+- Listed second/third stage items not in current scope
+- Listed partial/caveat items with explanations
+- No code files modified; no SPEC.md modified; no workflow/tools/analyst/rules/configs modified
+- Post-T036 ROADMAP already written by owner; Track A/B/C/D structure preserved
+
+Changed files:
+- docs/SPEC_GAP_AUDIT_POST_T036.md (new)
+- PROGRESS.md (updated)
+- docs/session_reviews/T037_roadmap_refresh_review.md (new)
+
+Validation:
+- .\my-ad-optimizer\Scripts\python.exe -m pytest: all existing tests pass (no code changes)
+- docs-only checklist: ROADMAP post-T036 section preserved; SPEC gap audit generated; PROGRESS updated; no code modified
+
+Session review: docs/session_reviews/T037_roadmap_refresh_review.md
+Decisions: none; DECISIONS.md unchanged
+Next step: stop and wait for owner review; recommended next is T038 per Track A sequence
+
+---
+
 ### Session 2026-06-16 / T036
 
 Task: implement Ambiguity Explainer
