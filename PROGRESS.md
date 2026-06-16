@@ -11,9 +11,9 @@
 ```text
 项目名称：AdOps Diagnosis Agent
 当前权威规格：SPEC.md（Integrated DevReady）
-当前阶段：Post-M2 Project Closeout (Track A)
-当前任务：T042 Optional Controlled Real LLM Report Demo completed
-当前主线：T001-T036 全部完成；T037-T042 Track A closeout 完成；T043 Final Repo Hygiene 待做
+当前阶段：Post-M2 Project Closeout (Track A) — All Track A tasks complete
+当前任务：T043 Final Repo Hygiene / Acceptance Packet completed
+当前主线：T001-T036 全部完成；T037-T043 Track A closeout 全部完成
 当前原则：不声称生产可用或真实业务提升；negative result 是有效结论；LLM 没有默认进入主线
 ```
 
@@ -46,6 +46,44 @@ T042：Optional Controlled Real LLM Report Demo via --llm-report flag
 ---
 
 ## 2. 已完成任务
+### Session 2026-06-16 / T043
+
+Task: Final Repo Hygiene / Acceptance Packet
+Status: completed; documentation and verification task; no code changes
+Stage: Track A — Project Closeout / Acceptance
+ROADMAP: T043 Final Repo Hygiene / Acceptance Packet
+
+Completed:
+- Created docs/FINAL_ACCEPTANCE_PACKET.md recording final project state
+- Recorded pre-T043 HEAD commit (ae2b25b)
+- Recorded test results: 666 passed in 3.55s
+- Recorded default demo output: 3/3 golden cases passed, no API/LLM calls
+- Recorded --llm-report no-key fallback: safe fallback with clear warning, no crash
+- Recorded git status: only .codex/ untracked, no tracked changes
+- Documented all completed milestones (M0, M1, M1.2, M1.5, M1.7, M2, Track A)
+- Documented conditionally skipped items (T024/T025 per ADR-015)
+- Documented known limitations including T042 LLM demo caveat
+- Documented deferred items (Track B, C, D)
+- Documented what the project does not claim (production readiness, real business improvement, confirmed root cause, statistical significance, LLM improves diagnosis)
+- No code changes; no src/, tests/, SPEC.md, DECISIONS.md, ROADMAP.md modifications
+
+Changed files:
+- docs/FINAL_ACCEPTANCE_PACKET.md (new)
+- PROGRESS.md (updated)
+- docs/session_reviews/T043_final_acceptance_packet_review.md (new)
+
+Validation:
+- .\my-ad-optimizer\Scripts\python.exe -m pytest --tb=no -q: 666 passed in 3.55s
+- .\my-ad-optimizer\Scripts\python.exe -m adops_agent.demo: 3/3 golden cases passed, no API calls
+- .\my-ad-optimizer\Scripts\python.exe -m adops_agent.demo --llm-report: safe fallback, no crash, no provider call
+- git status --short: ?? .codex/ only
+
+Session review: docs/session_reviews/T043_final_acceptance_packet_review.md
+Decisions: none; DECISIONS.md unchanged
+Next step: Track A complete; owner decides whether to proceed to Track B, C, or D
+
+---
+
 ### Session 2026-06-16 / T042
 
 Task: Optional Controlled Real LLM Report Demo via DeepSeek Adapter
