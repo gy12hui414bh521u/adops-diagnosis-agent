@@ -11,20 +11,16 @@
 ```text
 项目名称：AdOps Diagnosis Agent
 当前权威规格：SPEC.md（Integrated DevReady）
-当前阶段：Post-M2 Project Closeout (Track A) — All Track A tasks complete
-当前任务：T043 Final Repo Hygiene / Acceptance Packet completed
-当前主线：T001-T036 全部完成；T037-T043 Track A closeout 全部完成
+当前阶段：Track B — MVP Polish / Low-risk Improvements
+当前任务：T044 Integrate Ambiguity Explainer with Shared AnalystVerifier completed
+当前主线：T001-T036 全部完成；T037-T043 Track A closeout 全部完成；T044 Track B polish 完成
 当前原则：不声称生产可用或真实业务提升；negative result 是有效结论；LLM 没有默认进入主线
 ```
 
 本版 关键新增：
 
 ```text
-M1.2：Rule Governance Foundation
-M1.5：Diagnosis Q&A + Investigation Planner
-M1.7：NL Intent Parser
-M2：Semi-synthetic + Ablation + Ambiguity Explainer
-T042：Optional Controlled Real LLM Report Demo via --llm-report flag
+T044：Ambiguity Explainer verifier 整合进 shared AnalystVerifier
 ```
 
 ---
@@ -46,6 +42,43 @@ T042：Optional Controlled Real LLM Report Demo via --llm-report flag
 ---
 
 ## 2. 已完成任务
+### Session 2026-06-16 / T044
+
+Task: Integrate Ambiguity Explainer with Shared AnalystVerifier
+Status: completed; focused tests and full suite passed
+Stage: Track B — MVP Polish / Low-risk Improvements
+ROADMAP: T044 Integrate Ambiguity Explainer with Shared AnalystVerifier
+
+Completed:
+- Moved verify_ambiguity_output logic from ambiguity_explainer.py to analyst_verifier.py
+- New shared verify_ambiguity_output reuses _find_forbidden_field, _check_common_safety, _check_exact_fields, _available_ids, _error, _result, _non_empty_string, _string_list from analyst_verifier
+- Removed duplicated _check_hidden_metadata from ambiguity_explainer.py; explain_ambiguity now uses shared _find_forbidden_field
+- Added backward-compatible re-export in ambiguity_explainer.py: verify_ambiguity_output delegates to analyst_verifier.verify_ambiguity_output
+- Existing test imports from ambiguity_explainer continue to work without changes
+- Added 4 import-path tests verifying legacy and shared imports produce identical results
+- Added 13 new tests in test_analyst_verifier.py for verify_ambiguity_output
+- Did not change explain_ambiguity() output logic, AmbiguityExplainerOutput schema, recommended_status semantics, confidence semantics, next_check semantics, safe action allowlist, or evidence/action ID source rules
+- Did not modify workflow.py, EvidenceGate, tools, runbooks, rules, configs, SPEC.md, or DECISIONS.md
+
+Changed files:
+- src/adops_agent/analyst/analyst_verifier.py (added AMBIGUITY constants and verify_ambiguity_output)
+- src/adops_agent/analyst/ambiguity_explainer.py (removed local verifier and _check_hidden_metadata, added re-export wrapper)
+- tests/test_ambiguity_explainer.py (added 4 import-path tests)
+- tests/test_analyst_verifier.py (added 13 shared verifier tests)
+- PROGRESS.md (updated)
+- docs/session_reviews/T044_ambiguity_verifier_integration_review.md (new)
+
+Validation:
+- .\my-ad-optimizer\Scripts\python.exe -m pytest tests/test_ambiguity_explainer.py: 65 passed (61 original + 4 import-path)
+- .\my-ad-optimizer\Scripts\python.exe -m pytest tests/test_analyst_verifier.py: 27 passed (14 original + 13 new)
+- .\my-ad-optimizer\Scripts\python.exe -m pytest: 683 passed in 3.76s
+
+Session review: docs/session_reviews/T044_ambiguity_verifier_integration_review.md
+Decisions: none; DECISIONS.md unchanged
+Next step: stop and wait for owner review; recommended next is T045 or T046 per Track B sequence
+
+---
+
 ### Session 2026-06-16 / T043
 
 Task: Final Repo Hygiene / Acceptance Packet

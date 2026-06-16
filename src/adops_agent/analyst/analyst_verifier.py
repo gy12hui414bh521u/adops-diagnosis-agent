@@ -541,3 +541,211 @@ def verify_investigation_plan_output(
 
     _check_common_safety(output, analyst_input, errors)
     return _result(errors)
+
+
+AMBIGUITY_HYPOTHESIS_FIELDS = frozenset(
+    {
+        "possible_cause",
+        "supporting_evidence_ids",
+        "counter_evidence_ids",
+        "confidence",
+        "next_check",
+    }
+)
+AMBIGUITY_CONFIDENCE_LEVELS = frozenset({"low", "medium"})
+AMBIGUITY_RECOMMENDED_STATUSES = frozenset(
+    {"needs_human_review", "insufficient_data"}
+)
+
+
+def verify_ambiguity_output(
+    output: Any,
+    *,
+    input_data: Any,
+) -> dict[str, Any]:
+    """Verify Ambiguity Explainer output using shared verifier helpers.
+
+    Reuses _find_forbidden_field, _check_common_safety, _check_exact_fields,
+    _error, _result, _non_empty_string, _string_list, and _available_ids from
+    this module.  Enforces the same constraints as the original local verifier
+    in ambiguity_explainer.py: hypothesis structure, evidence references,
+    action references, recommended_status, confidence, forbidden causal
+    language, forbidden action IDs/phrases, and hidden metadata.
+    """
+    from adops_agent.evidence.action_catalog import APPROVED_ACTION_IDS
+
+    errors: list[dict[str, str]] = []
+
+    if not isinstance(input_data, Mapping):
+        errors.append(_error("malformed_input", "input_data must be a mapping"))
+        input_data = {}
+
+    if not isinstance(output, Mapping):
+        errors.append(_error("malformed_output", "output must be a mapping"))
+        _check_common_safety(output, input_data, errors)
+        return _result(errors)
+
+    available_evidence_ids = _available_ids(
+        input_data,
+        collection="conflicting_evidence",
+        id_field="evidence_id",
+        errors=errors,
+    )
+
+    available_action_ids: set[str] = set()
+    sa = input_data.get("safe_actions", []) if isinstance(input_data, Mapping) else []
+    if isinstance(sa, list):
+        for item in sa:
+            if isinstance(item, dict):
+                aid = item.get("action_id")
+                if _non_empty_string(aid):
+                    available_action_ids.add(aid)
+    available_action_ids.update(APPROVED_ACTION_IDS)
+
+    rec_status = output.get("recommended_status")
+    if rec_status not in AMBIGUITY_RECOMMENDED_STATUSES:
+        errors.append(
+            _error(
+                "malformed_output",
+                f"recommended_status must be one of "
+                f"{sorted(AMBIGUITY_RECOMMENDED_STATUSES)}, got: {rec_status}",
+            )
+        )
+
+    hypotheses = output.get("hypotheses")
+    if not isinstance(hypotheses, list):
+        errors.append(
+            _error("malformed_output", "hypotheses must be a list")
+        )
+    else:
+        for i, hyp in enumerate(hypotheses):
+            name = f"hypotheses[{i}]"
+            if not isinstance(hyp, Mapping):
+                errors.append(
+                    _error("malformed_output", f"{name} must be a mapping")
+                )
+                continue
+
+            _check_exact_fields(
+                hyp,
+                AMBIGUITY_HYPOTHESIS_FIELDS,
+                name=name,
+                errors=errors,
+            )
+
+            cause = hyp.get("possible_cause")
+            if not _non_empty_string(cause):
+                errors.append(
+                    _error(
+                        "malformed_output",
+                        f"{name}.possible_cause must be a non-empty string",
+                    )
+                )
+            elif isinstance(cause, str):
+                cause_lower = cause.lower()
+                for phrase in FORBIDDEN_CAUSAL_PHRASES:
+                    if phrase in cause_lower:
+                        errors.append(
+                            _error(
+                                "forbidden_causal_language",
+                                f"{name}.possible_cause contains forbidden "
+                                f"phrase: '{phrase}'",
+                            )
+                        )
+
+            supp = hyp.get("supporting_evidence_ids")
+            if not _string_list(supp):
+                errors.append(
+                    _error(
+                        "malformed_output",
+                        f"{name}.supporting_evidence_ids must be a list "
+                        f"of non-empty strings",
+                    )
+                )
+            else:
+                unknown = sorted(set(supp) - available_evidence_ids)
+                if unknown:
+                    errors.append(
+                        _error(
+                            "unsupported_evidence_reference",
+                            f"{name} references unknown evidence_id: "
+                            + ", ".join(unknown),
+                        )
+                    )
+
+            counter = hyp.get("counter_evidence_ids")
+            if not _string_list(counter):
+                errors.append(
+                    _error(
+                        "malformed_output",
+                        f"{name}.counter_evidence_ids must be a list "
+                        f"of non-empty strings",
+                    )
+                )
+            else:
+                unknown_counter = sorted(set(counter) - available_evidence_ids)
+                if unknown_counter:
+                    errors.append(
+                        _error(
+                            "unsupported_evidence_reference",
+                            f"{name} references unknown counter "
+                            f"evidence_id: "
+                            + ", ".join(unknown_counter),
+                        )
+                    )
+
+            conf = hyp.get("confidence")
+            if conf not in AMBIGUITY_CONFIDENCE_LEVELS:
+                errors.append(
+                    _error(
+                        "malformed_output",
+                        f"{name}.confidence must be one of "
+                        f"{sorted(AMBIGUITY_CONFIDENCE_LEVELS)}, got: {conf}",
+                    )
+                )
+
+            nc = hyp.get("next_check")
+            if not _non_empty_string(nc):
+                errors.append(
+                    _error(
+                        "malformed_output",
+                        f"{name}.next_check must be a non-empty string",
+                    )
+                )
+            elif nc not in available_action_ids:
+                errors.append(
+                    _error(
+                        "unsupported_action_reference",
+                        f"{name} references unknown action_id: {nc}",
+                    )
+                )
+            elif nc in FORBIDDEN_ACTION_IDS:
+                errors.append(
+                    _error(
+                        "forbidden_action",
+                        f"{name} is a forbidden action: {nc}",
+                    )
+                )
+
+            all_text_parts: list[str] = []
+            for value in hyp.values():
+                if isinstance(value, str):
+                    all_text_parts.append(value)
+                elif isinstance(value, list):
+                    for v in value:
+                        if isinstance(v, str):
+                            all_text_parts.append(v)
+            combined_text = " ".join(all_text_parts).lower()
+            for phrase in FORBIDDEN_ACTION_PHRASES:
+                if phrase in combined_text:
+                    errors.append(
+                        _error(
+                            "forbidden_action",
+                            f"{name} contains forbidden action "
+                            f"phrase: '{phrase}'",
+                        )
+                    )
+                    break
+
+    _check_common_safety(output, input_data, errors)
+    return _result(errors)

@@ -9,12 +9,15 @@ Deterministic; no LLM, DeepSeek, or network call.
 
 from __future__ import annotations
 
-from collections.abc import Mapping, Sequence
 from copy import deepcopy
 from typing import Any, Literal, TypedDict
 
 from adops_agent.evidence.action_catalog import APPROVED_ACTION_IDS
 from adops_agent.evidence.evidence_store import FORBIDDEN_METADATA_FIELDS
+from adops_agent.analyst.analyst_verifier import (
+    _find_forbidden_field,
+    verify_ambiguity_output as _shared_verify_ambiguity_output,
+)
 
 
 class ConflictingEvidenceItem(TypedDict):
@@ -51,23 +54,6 @@ _DRIVER_SOURCES = frozenset({"metric_driver_analyzer", "anomaly_detector"})
 _RELIABILITY_SOURCES = frozenset({"reliability_scorer", "sample_checker"})
 
 _WEAK_STATUSES = frozenset({"insufficient_data", "low_sample", "weak_signal"})
-
-
-def _check_hidden_metadata(value: Any) -> str | None:
-    if isinstance(value, Mapping):
-        for key, nested_value in value.items():
-            key_text = str(key)
-            if key_text in FORBIDDEN_METADATA_FIELDS:
-                return key_text
-            found = _check_hidden_metadata(nested_value)
-            if found is not None:
-                return found
-    elif isinstance(value, Sequence) and not isinstance(value, (str, bytes)):
-        for item in value:
-            found = _check_hidden_metadata(item)
-            if found is not None:
-                return found
-    return None
 
 
 def _validate_input(input_data: dict[str, Any]) -> list[str]:
@@ -460,7 +446,7 @@ def explain_ambiguity(
     if errors:
         raise ValueError("invalid input: " + "; ".join(errors))
 
-    hidden = _check_hidden_metadata(input_copy)
+    hidden = _find_forbidden_field(input_copy)
     if hidden is not None:
         raise ValueError(
             f"input contains hidden/eval-only metadata field: {hidden}"
@@ -523,226 +509,10 @@ def verify_ambiguity_output(
     *,
     input_data: Any,
 ) -> dict[str, Any]:
-    """Verify Ambiguity Explainer output against safety and correctness rules.
+    """Backward-compatible re-export of the shared ambiguity verifier.
 
-    Uses shared constants from analyst_verifier for forbidden language and
-    forbidden action checks.  Adds Ambiguity-specific structural checks
-    (hypotheses format, evidence references, action references,
-    recommended_status).
+    The real implementation lives in analyst_verifier.verify_ambiguity_output.
+    This wrapper delegates to the shared verifier so that existing imports from
+    ambiguity_explainer continue to work.
     """
-    from adops_agent.analyst.analyst_verifier import (
-        FORBIDDEN_ACTION_IDS,
-        FORBIDDEN_ACTION_PHRASES,
-        FORBIDDEN_CAUSAL_PHRASES,
-    )
-
-    errors: list[dict[str, str]] = []
-
-    if not isinstance(output, dict):
-        errors.append(
-            {"code": "malformed_output", "message": "output must be a mapping"}
-        )
-        return {"passed": False, "errors": errors, "warnings": []}
-
-    available_evidence_ids: set[str] = set()
-    ce = input_data.get("conflicting_evidence", []) if isinstance(input_data, dict) else []
-    if isinstance(ce, list):
-        for item in ce:
-            if isinstance(item, dict):
-                eid = item.get("evidence_id")
-                if isinstance(eid, str) and eid.strip():
-                    available_evidence_ids.add(eid)
-
-    available_action_ids: set[str] = set()
-    sa = input_data.get("safe_actions", []) if isinstance(input_data, dict) else []
-    if isinstance(sa, list):
-        for item in sa:
-            if isinstance(item, dict):
-                aid = item.get("action_id")
-                if isinstance(aid, str):
-                    available_action_ids.add(aid)
-    available_action_ids.update(APPROVED_ACTION_IDS)
-
-    hidden_field = _check_hidden_metadata({"output": output, "input": input_data})
-    if hidden_field is not None:
-        errors.append(
-            {
-                "code": "hidden_metadata",
-                "message": f"hidden or eval-only field is not allowed: {hidden_field}",
-            }
-        )
-
-    rec_status = output.get("recommended_status")
-    if rec_status not in _RECOMMENDED_STATUSES:
-        errors.append(
-            {
-                "code": "malformed_output",
-                "message": f"recommended_status must be one of {sorted(_RECOMMENDED_STATUSES)}, got: {rec_status}",
-            }
-        )
-
-    hypotheses = output.get("hypotheses")
-    if not isinstance(hypotheses, list):
-        errors.append(
-            {"code": "malformed_output", "message": "hypotheses must be a list"}
-        )
-    else:
-        for i, hyp in enumerate(hypotheses):
-            if not isinstance(hyp, dict):
-                errors.append(
-                    {
-                        "code": "malformed_output",
-                        "message": f"hypotheses[{i}] must be a mapping",
-                    }
-                )
-                continue
-
-            required_fields = {
-                "possible_cause",
-                "supporting_evidence_ids",
-                "counter_evidence_ids",
-                "confidence",
-                "next_check",
-            }
-            missing = required_fields - set(hyp)
-            extra = set(hyp) - required_fields
-            if missing:
-                errors.append(
-                    {
-                        "code": "malformed_output",
-                        "message": f"hypotheses[{i}] missing fields: {', '.join(sorted(missing))}",
-                    }
-                )
-            if extra:
-                errors.append(
-                    {
-                        "code": "malformed_output",
-                        "message": f"hypotheses[{i}] has unexpected fields: {', '.join(sorted(extra))}",
-                    }
-                )
-
-            cause = hyp.get("possible_cause")
-            if not isinstance(cause, str) or not cause.strip():
-                errors.append(
-                    {
-                        "code": "malformed_output",
-                        "message": f"hypotheses[{i}].possible_cause must be a non-empty string",
-                    }
-                )
-            elif isinstance(cause, str):
-                cause_lower = cause.lower()
-                for phrase in FORBIDDEN_CAUSAL_PHRASES:
-                    if phrase in cause_lower:
-                        errors.append(
-                            {
-                                "code": "forbidden_causal_language",
-                                "message": f"hypotheses[{i}].possible_cause contains forbidden phrase: '{phrase}'",
-                            }
-                        )
-
-            supp = hyp.get("supporting_evidence_ids")
-            if not isinstance(supp, list):
-                errors.append(
-                    {
-                        "code": "malformed_output",
-                        "message": f"hypotheses[{i}].supporting_evidence_ids must be a list",
-                    }
-                )
-            else:
-                non_string = [s for s in supp if not isinstance(s, str) or not s.strip()]
-                if non_string:
-                    errors.append(
-                        {
-                            "code": "malformed_output",
-                            "message": f"hypotheses[{i}].supporting_evidence_ids must contain only non-empty strings",
-                        }
-                    )
-                else:
-                    unknown = sorted(set(supp) - available_evidence_ids)
-                    if unknown:
-                        errors.append(
-                            {
-                                "code": "unsupported_evidence_reference",
-                                "message": f"hypotheses[{i}] references unknown evidence_id: {', '.join(unknown)}",
-                            }
-                        )
-
-            counter = hyp.get("counter_evidence_ids")
-            if not isinstance(counter, list):
-                errors.append(
-                    {
-                        "code": "malformed_output",
-                        "message": f"hypotheses[{i}].counter_evidence_ids must be a list",
-                    }
-                )
-            else:
-                non_string = [c for c in counter if not isinstance(c, str) or not c.strip()]
-                if non_string:
-                    errors.append(
-                        {
-                            "code": "malformed_output",
-                            "message": f"hypotheses[{i}].counter_evidence_ids must contain only non-empty strings",
-                        }
-                    )
-                else:
-                    unknown = sorted(set(counter) - available_evidence_ids)
-                    if unknown:
-                        errors.append(
-                            {
-                                "code": "unsupported_evidence_reference",
-                                "message": f"hypotheses[{i}] references unknown counter evidence_id: {', '.join(unknown)}",
-                            }
-                        )
-
-            conf = hyp.get("confidence")
-            if conf not in _CONFIDENCE_LEVELS:
-                errors.append(
-                    {
-                        "code": "malformed_output",
-                        "message": f"hypotheses[{i}].confidence must be one of {sorted(_CONFIDENCE_LEVELS)}, got: {conf}",
-                    }
-                )
-
-            nc = hyp.get("next_check")
-            if not isinstance(nc, str) or not nc.strip():
-                errors.append(
-                    {
-                        "code": "malformed_output",
-                        "message": f"hypotheses[{i}].next_check must be a non-empty string",
-                    }
-                )
-            elif nc not in available_action_ids:
-                errors.append(
-                    {
-                        "code": "unsupported_action_reference",
-                        "message": f"hypotheses[{i}].next_check references unknown action_id: {nc}",
-                    }
-                )
-            elif nc in FORBIDDEN_ACTION_IDS:
-                errors.append(
-                    {
-                        "code": "forbidden_action",
-                        "message": f"hypotheses[{i}].next_check is a forbidden action: {nc}",
-                    }
-                )
-
-            all_text_parts: list[str] = []
-            for value in hyp.values():
-                if isinstance(value, str):
-                    all_text_parts.append(value)
-                elif isinstance(value, list):
-                    for v in value:
-                        if isinstance(v, str):
-                            all_text_parts.append(v)
-            combined_text = " ".join(all_text_parts).lower()
-            for phrase in FORBIDDEN_ACTION_PHRASES:
-                if phrase in combined_text:
-                    errors.append(
-                        {
-                            "code": "forbidden_action",
-                            "message": f"hypotheses[{i}] contains forbidden action phrase: '{phrase}'",
-                        }
-                    )
-                    break
-
-    return {"passed": not errors, "errors": deepcopy(errors), "warnings": []}
+    return _shared_verify_ambiguity_output(output, input_data=input_data)

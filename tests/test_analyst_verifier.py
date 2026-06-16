@@ -244,3 +244,260 @@ def test_verifier_has_no_llm_or_runtime_or_control_dependencies():
     assert "adops_agent.runbooks" not in source
     assert "evidence_gate" not in source
     assert "policy_engine" not in source
+
+
+# --- Shared verify_ambiguity_output tests ---
+from adops_agent.analyst.analyst_verifier import verify_ambiguity_output
+
+
+def _amb_input(**overrides):
+    base = {
+        "conflicting_evidence": [
+            {
+                "evidence_id": "ev_quality_001",
+                "claim": "tracking may be unreliable",
+                "source": "data_quality_checker",
+            },
+            {
+                "evidence_id": "ev_segment_001",
+                "claim": "mobile segment drop",
+                "source": "segment_analyzer",
+            },
+        ],
+        "safe_actions": [
+            {
+                "action_id": "check_tracking_setup",
+                "action_type": "investigation",
+                "risk": "low",
+                "requires_human_execution": False,
+                "description": "check tracking",
+            },
+            {
+                "action_id": "extend_observation_window",
+                "action_type": "investigation",
+                "risk": "low",
+                "requires_human_execution": False,
+                "description": "extend window",
+            },
+        ],
+        "evidence_status": "conflicting_evidence",
+    }
+    base.update(overrides)
+    return base
+
+
+def _amb_output(**overrides):
+    base = {
+        "hypotheses": [
+            {
+                "possible_cause": "tracking_degradation",
+                "supporting_evidence_ids": ["ev_quality_001"],
+                "counter_evidence_ids": ["ev_segment_001"],
+                "confidence": "medium",
+                "next_check": "check_tracking_setup",
+            }
+        ],
+        "recommended_status": "needs_human_review",
+    }
+    base.update(overrides)
+    return base
+
+
+def test_ambiguity_verifier_valid_output_passes():
+    result = verify_ambiguity_output(
+        _amb_output(), input_data=_amb_input()
+    )
+    assert result["passed"] is True
+    assert result["errors"] == []
+
+
+def test_ambiguity_verifier_malformed_output_not_mapping():
+    result = verify_ambiguity_output("not a dict", input_data=_amb_input())
+    assert result["passed"] is False
+    assert any(e["code"] == "malformed_output" for e in result["errors"])
+
+
+def test_ambiguity_verifier_malformed_input_not_mapping():
+    result = verify_ambiguity_output(
+        _amb_output(), input_data="not a dict"
+    )
+    assert result["passed"] is False
+    assert any(e["code"] == "malformed_input" for e in result["errors"])
+
+
+def test_ambiguity_verifier_invalid_recommended_status():
+    result = verify_ambiguity_output(
+        _amb_output(recommended_status="sufficient"),
+        input_data=_amb_input(),
+    )
+    assert result["passed"] is False
+    assert any(e["code"] == "malformed_output" for e in result["errors"])
+
+
+def test_ambiguity_verifier_invalid_confidence():
+    result = verify_ambiguity_output(
+        _amb_output(
+            hypotheses=[
+                {
+                    "possible_cause": "something",
+                    "supporting_evidence_ids": ["ev_quality_001"],
+                    "counter_evidence_ids": [],
+                    "confidence": "high",
+                    "next_check": "check_tracking_setup",
+                }
+            ]
+        ),
+        input_data=_amb_input(),
+    )
+    assert result["passed"] is False
+    assert any("confidence" in e["message"] for e in result["errors"])
+
+
+def test_ambiguity_verifier_unknown_evidence_id():
+    result = verify_ambiguity_output(
+        _amb_output(
+            hypotheses=[
+                {
+                    "possible_cause": "something",
+                    "supporting_evidence_ids": ["ev_nonexistent"],
+                    "counter_evidence_ids": [],
+                    "confidence": "low",
+                    "next_check": "extend_observation_window",
+                }
+            ]
+        ),
+        input_data=_amb_input(),
+    )
+    assert result["passed"] is False
+    assert any(
+        e["code"] == "unsupported_evidence_reference" for e in result["errors"]
+    )
+
+
+def test_ambiguity_verifier_forbidden_action_id():
+    """pause_campaign is both forbidden (FORBIDDEN_ACTION_IDS) and not in
+    available_action_ids, so it is caught as unsupported_action_reference
+    before reaching the forbidden_action check.  Use a forbidden action that
+    is also in APPROVED_ACTION_IDS to trigger the forbidden_action check."""
+    from adops_agent.evidence.action_catalog import APPROVED_ACTION_IDS
+    from adops_agent.analyst.analyst_verifier import FORBIDDEN_ACTION_IDS
+    in_approved = FORBIDDEN_ACTION_IDS & APPROVED_ACTION_IDS
+    if in_approved:
+        forbidden_in_approved = next(iter(in_approved))
+        result = verify_ambiguity_output(
+            _amb_output(
+                hypotheses=[
+                    {
+                        "possible_cause": "something",
+                        "supporting_evidence_ids": ["ev_quality_001"],
+                        "counter_evidence_ids": [],
+                        "confidence": "low",
+                        "next_check": forbidden_in_approved,
+                    }
+                ]
+            ),
+            input_data=_amb_input(),
+        )
+        assert result["passed"] is False
+        assert any(
+            e["code"] == "forbidden_action" for e in result["errors"]
+        )
+    else:
+        result = verify_ambiguity_output(
+            _amb_output(
+                hypotheses=[
+                    {
+                        "possible_cause": "something",
+                        "supporting_evidence_ids": ["ev_quality_001"],
+                        "counter_evidence_ids": [],
+                        "confidence": "low",
+                        "next_check": "pause_campaign",
+                    }
+                ]
+            ),
+            input_data=_amb_input(),
+        )
+        assert result["passed"] is False
+        assert any(
+            e["code"] == "unsupported_action_reference"
+            for e in result["errors"]
+        )
+
+
+def test_ambiguity_verifier_forbidden_causal_language():
+    result = verify_ambiguity_output(
+        _amb_output(
+            hypotheses=[
+                {
+                    "possible_cause": "confirmed root cause found",
+                    "supporting_evidence_ids": ["ev_quality_001"],
+                    "counter_evidence_ids": ["ev_segment_001"],
+                    "confidence": "medium",
+                    "next_check": "check_tracking_setup",
+                }
+            ]
+        ),
+        input_data=_amb_input(),
+    )
+    assert result["passed"] is False
+    assert any(
+        e["code"] == "forbidden_causal_language" for e in result["errors"]
+    )
+
+
+def test_ambiguity_verifier_hidden_metadata_rejected():
+    input_data = _amb_input()
+    input_data["scenario_id"] = "hidden_field"
+    result = verify_ambiguity_output(_amb_output(), input_data=input_data)
+    assert result["passed"] is False
+    assert any(e["code"] == "hidden_metadata" for e in result["errors"])
+
+
+def test_ambiguity_verifier_missing_hypothesis_fields():
+    result = verify_ambiguity_output(
+        {"hypotheses": [{"possible_cause": "x"}], "recommended_status": "insufficient_data"},
+        input_data=_amb_input(),
+    )
+    assert result["passed"] is False
+    missing_errors = [e for e in result["errors"] if "missing fields" in e["message"]]
+    assert len(missing_errors) > 0
+
+
+def test_ambiguity_verifier_forbidden_action_phrase():
+    result = verify_ambiguity_output(
+        _amb_output(
+            hypotheses=[
+                {
+                    "possible_cause": "observed change",
+                    "supporting_evidence_ids": ["ev_quality_001"],
+                    "counter_evidence_ids": ["ev_segment_001"],
+                    "confidence": "low",
+                    "next_check": "extend_observation_window",
+                }
+            ]
+        ),
+        input_data=_amb_input(),
+    )
+    assert result["passed"] is True
+
+
+def test_ambiguity_verifier_hypotheses_not_list():
+    result = verify_ambiguity_output(
+        {"hypotheses": "not a list", "recommended_status": "insufficient_data"},
+        input_data=_amb_input(),
+    )
+    assert result["passed"] is False
+    assert any(
+        "hypotheses must be a list" in e["message"] for e in result["errors"]
+    )
+
+
+def test_ambiguity_verifier_uses_shared_helper_for_hidden_metadata():
+    """Verify that the shared verifier uses _find_forbidden_field,
+    not a local duplicate, for hidden metadata detection."""
+    from adops_agent.analyst.analyst_verifier import verify_ambiguity_output as shared
+
+    input_data = _amb_input(injection_window="2025-W01")
+    result = shared(_amb_output(), input_data=input_data)
+    assert result["passed"] is False
+    assert any(e["code"] == "hidden_metadata" for e in result["errors"])

@@ -558,3 +558,53 @@ class TestNoLLMOrWorkflowDependency:
         external_modules = ["adops_agent.workflow", "adops_agent.control.evidence_gate", "adops_agent.control.rules_control"]
         for ext in external_modules:
             assert ext not in source, f"found import of {ext}"
+
+
+class TestVerifierImportPaths:
+    """Verify that verify_ambiguity_output is accessible from both
+    the legacy path (ambiguity_explainer) and the shared path
+    (analyst_verifier), and that they produce identical results.
+    """
+
+    def test_legacy_import_works(self):
+        from adops_agent.analyst.ambiguity_explainer import (
+            verify_ambiguity_output as legacy,
+        )
+        assert callable(legacy)
+
+    def test_shared_import_works(self):
+        from adops_agent.analyst.analyst_verifier import (
+            verify_ambiguity_output as shared,
+        )
+        assert callable(shared)
+
+    def test_both_imports_produce_same_result(self):
+        from adops_agent.analyst.ambiguity_explainer import (
+            verify_ambiguity_output as legacy,
+        )
+        from adops_agent.analyst.analyst_verifier import (
+            verify_ambiguity_output as shared,
+        )
+        input_data = TRACKING_SEGMENT_INPUT
+        output = explain_ambiguity(input_data)
+        legacy_result = legacy(output, input_data=input_data)
+        shared_result = shared(output, input_data=input_data)
+        assert legacy_result["passed"] == shared_result["passed"]
+        assert len(legacy_result["errors"]) == len(shared_result["errors"])
+
+    def test_legacy_delegates_to_shared(self):
+        from adops_agent.analyst.ambiguity_explainer import (
+            verify_ambiguity_output as legacy,
+        )
+        from adops_agent.analyst.analyst_verifier import (
+            verify_ambiguity_output as shared,
+        )
+        legacy_result = legacy(
+            {"hypotheses": [], "recommended_status": "insufficient_data"},
+            input_data=TRACKING_SEGMENT_INPUT,
+        )
+        shared_result = shared(
+            {"hypotheses": [], "recommended_status": "insufficient_data"},
+            input_data=TRACKING_SEGMENT_INPUT,
+        )
+        assert legacy_result == shared_result
