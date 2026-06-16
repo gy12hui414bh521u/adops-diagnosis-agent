@@ -12,15 +12,15 @@
 项目名称：AdOps Diagnosis Agent
 当前权威规格：SPEC.md（Integrated DevReady）
 当前阶段：Track C — Second-stage Implementation
-当前任务：T055 More Realistic Public Dataset Samples completed
-当前主线：T001-T047 全部完成；T050 规划完成；T051 Diagnosis Log 完成；T053 Attribution Delay Checker 完成；T054 Seasonal Baseline 完成；T052 Review UI Preview 完成；T055 Public Dataset Samples 完成
-当前原则：不声称生产可用或真实业务提升；negative result 是有效结论；LLM 没有默认进入主线；attribution delay 是风险假设不是确诊；seasonal baseline 是 prototype 不替换现有 workflow；review preview 是只读展示不是 production UI；public dataset fixtures 是 synthetic local samples 不是真实数据
+当前任务：T047.5 Real DeepSeek Controlled Smoke Verification completed
+当前主线：T001-T047 全部完成；T050 规划完成；T051-T055 Track C 完成；T047.5 Real DeepSeek smoke verified
+当前原则：不声称生产可用或真实业务提升；negative result 是有效结论；LLM 没有默认进入主线；真实 LLM smoke 只证明 transport/controlled-path 工作正常，不证明诊断质量提升；public dataset fixtures 是 synthetic 不是真实
 ```
 
 本版 关键新增：
 
 ```text
-T055：Criteo-style 和 Avazu-style synthetic local fixture + ETL config，不是真实数据下载，只用于 ETL shape/schema/leakage regression
+T047.5：Real DeepSeek Controlled Smoke 验证 — 9/9 passed，LLM report rendered (fallback_used=False)，LLM 没有改变 diagnosis/evidence_status/claims/actions，API key 已清除未提交
 ```
 
 ---
@@ -42,6 +42,38 @@ T055：Criteo-style 和 Avazu-style synthetic local fixture + ETL config，不�
 ---
 
 ## 2. 已完成任务
+### Session 2026-06-16 / T047.5
+
+Task: Real DeepSeek Controlled Smoke Verification
+Status: completed; 9/9 real smoke passed; demo --llm-report succeeded; API key cleared and not committed
+Stage: Track C — Post-T047 Verification
+
+Completed:
+- Ran test_deepseek_adapter_optional.py with DEEPSEEK_API_KEY + ADOPS_RUN_REAL_LLM_SMOKE=1
+- All 6 real-call tests passed (adapter call, controlled path, no diagnosis change, failure handling, no hidden metadata, no workflow field modification)
+- All 3 default-skip behavior tests passed
+- Ran demo --llm-report: 3/3 golden cases passed, LLM report rendered, fallback_used=False
+- LLM did NOT change diagnosis, evidence_status, evidence, claims, safe_actions, or workflow results
+- Cleared environment variables after testing
+- Deleted .env and .env.smoke files (contained API key, must not commit)
+- Verified default environment: 3 passed, 6 skipped (real-call tests correctly skipped)
+- Verified full suite without credentials: 839 passed, 6 skipped
+- No source code changes
+- No test code changes
+- No API key committed or logged
+
+Validation:
+- Real smoke: 9 passed in 70.34s
+- Demo --llm-report: successful, fallback_used=False
+- Default env: 3 passed, 6 skipped
+- Full suite: 839 passed, 6 skipped
+
+Session review: docs/session_reviews/T047_5_real_deepseek_smoke_review.md
+Decisions: none; DECISIONS.md unchanged
+This does NOT prove LLM improves diagnosis quality or business outcomes.
+Next step: Track C complete; stop and wait for owner direction
+
+---
 ### Session 2026-06-16 / T055
 
 Task: More Realistic Public Dataset Samples
