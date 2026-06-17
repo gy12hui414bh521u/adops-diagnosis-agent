@@ -550,3 +550,49 @@ A1 可以继续作为受控实验组件和后续真实 provider 评估对象；
 且安全/grounding 不退化并显示明确收益，可以新增 ADR 重新考虑启用；
 本决定不表示永久拒绝 A1。
 ```
+
+---
+
+## ADR-017：Adopt vNext SPEC as project direction
+
+### 日期
+
+```text
+2026-06-17
+```
+
+### 决定
+
+将项目根目录的 SPEC.md 和 ROADMAP.md 替换为 vNext 版本（AdOps Report-to-Insight Workbench）。vNext 方向从"重新计算广告平台已有指标"转向"导入报表/公开文本数据 → 诊断分诊 → 触发评论/文案/关键词洞察 → 生成 Review Pack / Creative Brief"。
+
+根目录旧 SPEC.md / ROADMAP.md 由 git history 保留，不在 T059 中额外归档。docs/archive/* 是历史备份，不具权威性。docs/vNext/* 保留为 staging/reference，不作执行入口。
+
+### 原因
+
+```text
+成熟广告平台已能提供大量指标和推荐，个人项目继续复刻平台指标计算价值有限；
+下一阶段价值在于：导入不同来源报表后统一结构化、审查平台建议是否高风险、
+判断哪些诊断结果应该触发评论/文案/关键词洞察、在合适场景使用 LLM 做文本语义分析、
+生成 evidence-grounded Review Pack 与 Creative Brief。
+vNext 文档已在 docs/vNext/ 下经过 owner 审查和修订，T059 将其提升为根目录权威位置。
+```
+
+### 后果
+
+```text
+根目录 SPEC.md 和 ROADMAP.md 成为 vNext 唯一执行入口；
+旧 Track A/B/C 架构保留在代码和 git history 中，不删除；
+vNext ROADMAP 的 P0-P7 任务成为后续开发依据；
+AGENTS.md 红线仍然适用，DEVELOPMENT_GUARDRAILS_VNEXT.md 补充但不替换 AGENTS.md；
+旧 ADR-001 到 ADR-016 不重写，仍记录历史决策。
+```
+
+### 不变项
+
+```text
+LLM 不进入诊断 mainline；
+LLM 不改变 evidence_status / evidence / claims / safe_actions；
+不接真实广告平台写 API；
+不执行预算、出价、暂停广告等动作；
+不声称生产可用、真实广告收益提升、真实诊断准确率。
+```

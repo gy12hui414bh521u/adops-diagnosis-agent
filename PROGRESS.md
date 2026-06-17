@@ -9,18 +9,24 @@
 ## 0. 当前状态摘要
 
 ```text
-项目名称：AdOps Diagnosis Agent
-当前权威规格：SPEC.md（Integrated DevReady）
-当前阶段：Post-Track-C — Example Gallery + Human-readable Demo Walkthrough
-当前任务：T058 Example Gallery + Human-readable Demo Walkthrough completed
-当前主线：Track A closeout 完成；Track B polish 完成；Track C T051-T055 完成；T047.5 real smoke verified；T056 documentation refresh completed；T057 release pre-check completed；T058 example gallery completed
-当前原则：不声称生产可用或真实业务提升；LLM 只用于 controlled report rendering 不进入诊断 mainline；Track C tools 是 standalone prototypes 不是 production systems；真实 LLM smoke 只证明 transport/controlled-path 不证明诊断质量提升
+项目名称：AdOps Report-to-Insight Workbench (vNext)
+当前权威规格：根目录 SPEC.md（vNext 版，AdOps Report-to-Insight Workbench）
+当前阶段：vNext P0 — Documentation and Architecture Adoption
+当前任务：T059 Adopt vNext SPEC / ROADMAP / Architecture Docs completed
+当前主线：Track A/B/C 完成；T058 example gallery 完成；T059 vNext 文档采纳完成
+当前原则：不声称生产可用或真实业务提升；LLM 不进入诊断 mainline；LLM 只在 Analyzer/Generator 层使用；docs/vNext/* 仅作 staging/reference，不作执行入口；docs/archive/* 仅作历史备份，不具权威性
+
+权威性声明（T059）：
+- 根目录 SPEC.md 和根目录 ROADMAP.md 是唯一执行入口。
+- docs/vNext/* 保留为原始 staging 参考，T059 之后不再作为执行依据。
+- docs/archive/* 是历史备份，不具权威性。
+- 旧 SPEC.md / ROADMAP.md 由 git history 保留，不在 T059 中额外归档。
 ```
 
 本版 关键新增：
 
 ```text
-T058：Example Gallery + Human-readable Demo Walkthrough — 4 runnable examples, 3 walkthrough docs, README Quick Examples section, DEMO_GUIDE examples-driven path
+T059：Adopt vNext SPEC / ROADMAP / Architecture Docs — 根目录 SPEC.md 和 ROADMAP.md 替换为 vNext 版本；7 个架构文档归位到 docs/；ADR-017 新增；vNext 术语追加到 GLOSSARY.md
 ```
 
 ---
@@ -28,13 +34,13 @@ T058：Example Gallery + Human-readable Demo Walkthrough — 4 runnable examples
 ## 1. 必读文件状态
 
 ```text
-[ ] SPEC.md 已放入项目根目录，并且内容为 Integrated DevReady
+[x] SPEC.md 已放入项目根目录，内容为 vNext Report-to-Insight Workbench 版
 [x] AGENTS.md 已放入项目根目录，并作为唯一 AI / Codex 工作规则文件
-[ ] ROADMAP.md 已放入项目根目录
-[ ] PROGRESS.md 已放入项目根目录
-[ ] DECISIONS.md 已放入项目根目录
-[ ] GLOSSARY.md 已放入项目根目录
-[ ] SESSION_REVIEW_TEMPLATE.md 已放入项目根目录
+[x] ROADMAP.md 已放入项目根目录，内容为 vNext P0-P7 可执行路线
+[x] PROGRESS.md 已放入项目根目录
+[x] DECISIONS.md 已放入项目根目录
+[x] GLOSSARY.md 已放入项目根目录
+[x] SESSION_REVIEW_TEMPLATE.md 已放入项目根目录
 ```
 
 > 新窗口必须先读以上 7 个文件，再提出计划。
@@ -42,6 +48,67 @@ T058：Example Gallery + Human-readable Demo Walkthrough — 4 runnable examples
 ---
 
 ## 2. 已完成任务
+### Session 2026-06-17 / T059
+
+Task: Adopt vNext SPEC / ROADMAP / Architecture Docs
+Status: completed; documentation-only adoption, no code changes
+Stage: vNext P0 — Documentation and Architecture Adoption
+
+Precondition verified:
+- T058 completed (commit 1e524fb)
+- T058 recorded in PROGRESS.md
+
+Completed:
+- Replaced root SPEC.md with docs/vNext/SPEC.md (AdOps Report-to-Insight Workbench vNext)
+- Replaced root ROADMAP.md with docs/vNext/ROADMAP.md (P0-P7 executable roadmap)
+- Copied 7 vNext architecture docs to docs/:
+  - docs/ARCHITECTURE_PACKET_AND_TRIGGER_SPEC.md
+  - docs/DATASET_SOURCE_CARDS.md
+  - docs/EXTERNAL_REUSE_AND_INTEGRATION.md
+  - docs/EVALUATION_PROTOCOL_VNEXT.md (renamed from EVALUATION_PROTOCOL.md to avoid conflict)
+  - docs/DEVELOPMENT_GUARDRAILS_VNEXT.md (renamed from DEVELOPMENT_GUARDRAILS.md to avoid conflict)
+  - docs/MODULE_RISKS_AND_OPTIMIZATION_GUIDE.md
+  - docs/EXAMPLE_TARGET_OUTPUTS.md
+- Kept docs/vNext/* in place as staging/reference material (not execution entry)
+- Did NOT modify docs/archive/* (historical backup only)
+- Did NOT create new archive files (old SPEC/ROADMAP preserved by git history)
+- Did NOT modify src/, tests/, configs/, examples/, AGENTS.md, README.md
+- Added ADR-017 to DECISIONS.md
+- Appended vNext terms to GLOSSARY.md
+- Updated PROGRESS.md current state and authority statement
+
+Authority statement:
+- Root SPEC.md and root ROADMAP.md are the only execution entry after T059.
+- docs/vNext/* is retained as source/staging reference only, not the execution entry.
+- docs/archive/* is historical backup only and not authoritative.
+
+Changed files:
+- SPEC.md (replaced with vNext version)
+- ROADMAP.md (replaced with vNext version)
+- docs/ARCHITECTURE_PACKET_AND_TRIGGER_SPEC.md (new)
+- docs/DATASET_SOURCE_CARDS.md (new)
+- docs/EXTERNAL_REUSE_AND_INTEGRATION.md (new)
+- docs/EVALUATION_PROTOCOL_VNEXT.md (new)
+- docs/DEVELOPMENT_GUARDRAILS_VNEXT.md (new)
+- docs/MODULE_RISKS_AND_OPTIMIZATION_GUIDE.md (new)
+- docs/EXAMPLE_TARGET_OUTPUTS.md (new)
+- DECISIONS.md (added ADR-017)
+- GLOSSARY.md (appended vNext terms)
+- PROGRESS.md (updated)
+- docs/session_reviews/T059_vnext_docs_adoption_review.md (new)
+
+Validation:
+- .\my-ad-optimizer\Scripts\python.exe -m pytest: 839 passed, 6 skipped (no source/test changes)
+- All 7 adopted docs exist and readable
+- Root SPEC.md contains "AdOps Report-to-Insight Workbench vNext"
+- Root ROADMAP.md contains "P0 — Documentation and Architecture Adoption"
+
+Session review: docs/session_reviews/T059_vnext_docs_adoption_review.md
+Decisions: ADR-017 added (Adopt vNext SPEC as project direction)
+Glossary: vNext terms appended (SourcePacket, PerformancePacket, ReviewCase, TriggerPlan, InsightResult, ReviewPack, Adapter, Analyzer, Generator, Router, InsightOrchestratorAgent, SafeActionReviewTool, content-side signal)
+Next step: stopped; next ROADMAP task is T060 — Dataset Source Cards with License / Usage Notes
+
+---
 ### Session 2026-06-17 / T058
 
 Task: Example Gallery + Human-readable Demo Walkthrough

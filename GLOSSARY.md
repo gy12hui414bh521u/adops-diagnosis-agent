@@ -2257,3 +2257,243 @@ Criteo-style / Avazu-style fixture 是手写 synthetic local sample，不是真�
 Avazu-style fixture 的 conversions / pay_price 是 synthetic proxy fields，适配 runtime schema，不代表真实 Avazu benchmark 语义。
 
 ---
+
+# G. vNext 术语（T059 采纳）
+
+## SourcePacket
+
+意思：输入数据经过 adapter 清洗后的标准结构。它不是诊断结果。
+
+本项目里：vNext 阶段的输入统一结构，分为 PerformancePacket、SearchTermPacket、ReviewPacket、CreativePacket 四类。
+
+我需要能复述：
+
+```text
+SourcePacket 是输入数据被清洗后的标准结构，不是诊断结果。
+```
+
+---
+
+## PerformancePacket
+
+意思：广告表现报表结构，来自 raw metrics 或 platform report。
+
+本项目里：包含 campaign_id、impressions、clicks、cost、reported_conversions、revenue 等字段，可能包含平台已计算的 ctr/cvr/cpa/roas。
+
+我需要能复述：
+
+```text
+PerformancePacket 是广告表现数据的标准化结构。
+```
+
+---
+
+## SearchTermPacket
+
+意思：搜索词或 query 数据结构。
+
+本项目里：只有包含 spend/click/conversion 时，才能做广告浪费类判断；只有 query/relevance 的公开数据集只能做 intent labeling。
+
+我需要能复述：
+
+```text
+SearchTermPacket 是搜索词数据结构。没有 spend/click/conversion 时不能做浪费判断。
+```
+
+---
+
+## ReviewPacket
+
+意思：评论数据结构，包含 review_text、rating、product/category 等字段。
+
+本项目里：只作为 content-side signal 来源，不能直接当作投放根因。
+
+我需要能复述：
+
+```text
+ReviewPacket 是评论数据结构，只作为内容侧信号，不是投放根因。
+```
+
+---
+
+## CreativePacket
+
+意思：广告文案或 creative text 数据结构。
+
+本项目里：包含 creative_id、ad_text、headline/body/cta、channel、product/category 等字段。第一版不做 OCR。
+
+我需要能复述：
+
+```text
+CreativePacket 是广告文案数据结构。
+```
+
+---
+
+## DiagnosisResult
+
+意思：诊断或审查后的结果，包含 case_type、evidence_status、signals、safe_action_ids 等。
+
+本项目里：raw metrics 走现有 M0 workflow 生成 DiagnosisResult；platform report 走 ImportedReportReviewRunbook 生成。
+
+我需要能复述：
+
+```text
+DiagnosisResult 是诊断后的结果，不是输入数据。
+```
+
+---
+
+## ReviewCase
+
+意思：比 DiagnosisResult 更宽的审查 case，用于平台报表、关键词、评论、文案等非传统诊断场景。
+
+本项目里：Search/Review/Creative 可以 standalone 生成 ReviewCase。
+
+我需要能复述：
+
+```text
+ReviewCase 是审查场景的结果，比 DiagnosisResult 更宽。
+```
+
+---
+
+## TriggerPlan
+
+意思：InsightTriggerRouter 输出的后续能力调用计划。
+
+本项目里：包含 allowed_triggers、blocked_triggers、trigger_reasons、blocked_reasons。tracking risk 阻断 content insight，low sample 阻断强结论。
+
+我需要能复述：
+
+```text
+TriggerPlan 是 router 决定调用哪些 analyzer 的计划。该触发的触发，不该触发的阻断。
+```
+
+---
+
+## InsightResult
+
+意思：LLM analyzer 的结构化输出。
+
+本项目里：分为 CommentInsightResult、AdCopyInsightResult、KeywordInsightResult、CreativeBriefResult。
+
+我需要能复述：
+
+```text
+InsightResult 是 LLM analyzer 的输出，不是诊断结论。
+```
+
+---
+
+## ReviewPack
+
+意思：最终给人看的审查包。
+
+本项目里：包含诊断摘要、触发原因、洞察卡片、创意 brief、安全动作和 caveats。
+
+我需要能复述：
+
+```text
+ReviewPack 是最终交付物，包含诊断、洞察和创意建议。
+```
+
+---
+
+## Adapter
+
+意思：不用 LLM 的导入模块，负责字段映射和结构化。
+
+本项目里：RawMetricsAdapter、PlatformReportAdapter、SearchTermAdapter、ReviewAdapter、CreativeTextAdapter。
+
+我需要能复述：
+
+```text
+Adapter 只做导入和字段映射，不用 LLM，不做诊断。
+```
+
+---
+
+## Analyzer
+
+意思：通常使用 LLM 的单一分析模块。
+
+本项目里：CommentInsightAnalyzer、AdCopyMessageAnalyzer、KeywordIntentAnalyzer。
+
+我需要能复述：
+
+```text
+Analyzer 是用 LLM 做单一语义分析的模块。
+```
+
+---
+
+## Generator
+
+意思：使用 LLM 生成结构化输出的模块。
+
+本项目里：CreativeBriefGenerator。
+
+我需要能复述：
+
+```text
+Generator 是用 LLM 生成结构化输出的模块，如 Creative Brief。
+```
+
+---
+
+## Router
+
+意思：不用 LLM 的触发模块，决定是否调用后续 analyzer。
+
+本项目里：InsightTriggerRouter。
+
+我需要能复述：
+
+```text
+Router 是不用 LLM 的触发判断模块，决定调用哪些 analyzer。
+```
+
+---
+
+## InsightOrchestratorAgent
+
+意思：真正的 Agent，读取诊断结果和 SourcePackets，调用 TriggerRouter，编排多个 analyzer，生成 ReviewPack。
+
+本项目里：vNext 第一版唯一可称为 Agent 的模块。不能绕过 TriggerRouter，不能在 tracking risk / low sample 场景强行调用 content insight。
+
+我需要能复述：
+
+```text
+InsightOrchestratorAgent 是编排诊断、触发、分析和生成 ReviewPack 的真正 Agent。
+```
+
+---
+
+## SafeActionReviewTool
+
+意思：审查平台建议或 LLM 输出是否包含高风险动作的 deterministic tool。
+
+本项目里：increase_budget / pause_campaign / bid_change 等高风险建议会被标记为 needs_human_review 或 block。
+
+我需要能复述：
+
+```text
+SafeActionReviewTool 审查高风险动作，不用 LLM，不让高风险建议自动执行。
+```
+
+---
+
+## content-side signal
+
+意思：评论、文案、搜索词中反映的用户顾虑或表达问题。
+
+本项目里：只能作为可能线索，不能被写成 confirmed root cause。
+
+我需要能复述：
+
+```text
+content-side signal 是内容侧的可能线索，不是确认根因。
+```
+
+---
