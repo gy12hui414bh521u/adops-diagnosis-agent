@@ -2,6 +2,32 @@
 
 A rules-first, evidence-grounded prototype for diagnosing advertising performance anomalies without executing changes in a real ad account.
 
+## Quick Examples
+
+Start here before reading the full documentation:
+
+```powershell
+.\my-ad-optimizer\Scripts\python.exe examples\01_run_builtin_demo.py
+.\my-ad-optimizer\Scripts\python.exe examples\02_run_single_case_with_evidence.py
+.\my-ad-optimizer\Scripts\python.exe examples\03_generate_html_preview.py --output review_preview.html
+.\my-ad-optimizer\Scripts\python.exe examples\04_optional_llm_report.py
+```
+
+| Example | What it shows |
+|---------|---------------|
+| `01_run_builtin_demo.py` | All 3 golden cases with human-readable summary |
+| `02_run_single_case_with_evidence.py` | One case with full evidence, claims, actions, and plain-language explanation |
+| `03_generate_html_preview.py` | Static HTML review preview (no server needed) |
+| `04_optional_llm_report.py` | LLM report boundary explanation (no real provider call) |
+
+Walkthrough documents explain each case in plain language:
+
+- [CPA Spike walkthrough](examples/sample_outputs/cpa_spike_walkthrough.md): metric-level evidence, CVR as driver
+- [Tracking Risk walkthrough](examples/sample_outputs/tracking_risk_walkthrough.md): data quality blocked, budget change denied
+- [Low Sample walkthrough](examples/sample_outputs/fallback_low_sample_walkthrough.md): insufficient data, safe degradation
+
+No real API calls, no real LLM calls, no action execution. See [examples/README.md](examples/README.md) for details.
+
 ## Current Milestone
 
 Completed:

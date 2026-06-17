@@ -11,16 +11,16 @@
 ```text
 项目名称：AdOps Diagnosis Agent
 当前权威规格：SPEC.md（Integrated DevReady）
-当前阶段：Post-Track-C — GitHub Release Pre-Check
-当前任务：T057 GitHub Release Pre-Check completed
-当前主线：Track A closeout 完成；Track B polish 完成；Track C T051-T055 完成；T047.5 real smoke verified；T056 documentation refresh completed；T057 release pre-check completed
+当前阶段：Post-Track-C — Example Gallery + Human-readable Demo Walkthrough
+当前任务：T058 Example Gallery + Human-readable Demo Walkthrough completed
+当前主线：Track A closeout 完成；Track B polish 完成；Track C T051-T055 完成；T047.5 real smoke verified；T056 documentation refresh completed；T057 release pre-check completed；T058 example gallery completed
 当前原则：不声称生产可用或真实业务提升；LLM 只用于 controlled report rendering 不进入诊断 mainline；Track C tools 是 standalone prototypes 不是 production systems；真实 LLM smoke 只证明 transport/controlled-path 不证明诊断质量提升
 ```
 
 本版 关键新增：
 
 ```text
-T057：GitHub Release Pre-Check — MIT LICENSE 创建 (Copyright 2026 Yanan Wang)；.gitignore 补充 review_preview.html/*.key/*.pem；secret scan 清洁（无真实 key 泄漏）；full suite 839/6 通过；demo 3/3 通过；HTML preview 通过；无生成物提交
+T058：Example Gallery + Human-readable Demo Walkthrough — 4 runnable examples, 3 walkthrough docs, README Quick Examples section, DEMO_GUIDE examples-driven path
 ```
 
 ---
@@ -42,6 +42,55 @@ T057：GitHub Release Pre-Check — MIT LICENSE 创建 (Copyright 2026 Yanan Wan
 ---
 
 ## 2. 已完成任务
+### Session 2026-06-17 / T058
+
+Task: Example Gallery + Human-readable Demo Walkthrough
+Status: completed; 4 runnable examples, 3 walkthrough docs, README and DEMO_GUIDE updated
+Stage: Post-Track-C — Usability / Example Packaging
+
+Completed:
+- Created examples/README.md with overview, quick start commands, and caveats
+- Created examples/01_run_builtin_demo.py: runs all 3 golden cases, prints human-readable summary
+- Created examples/02_run_single_case_with_evidence.py: walks through one case with input summary, key evidence, claims, safe actions, and plain-language explanation; --case flag selects case index
+- Created examples/03_generate_html_preview.py: generates static HTML review preview; --output flag for custom path; warns not to commit generated HTML
+- Created examples/04_optional_llm_report.py: explains LLM report boundary (what it can/cannot do); default deterministic mode only; no real provider call; --real-provider flag exists but disabled
+- Created examples/sample_outputs/cpa_spike_walkthrough.md: CPA spike case walkthrough with input, evidence, claim, safety explanation
+- Created examples/sample_outputs/tracking_risk_walkthrough.md: tracking risk case walkthrough explaining data_quality_blocked and budget protection
+- Created examples/sample_outputs/fallback_low_sample_walkthrough.md: low sample case walkthrough explaining insufficient_data and safe degradation
+- Updated README.md: added Quick Examples section near top with commands and links to walkthroughs
+- Updated docs/DEMO_GUIDE.md: added Examples-Driven Demo Path section at top with recommended order
+- Did NOT modify src/, tests/, SPEC.md, DECISIONS.md, ROADMAP.md, pyproject.toml
+- Did NOT make any real provider calls
+- Did NOT commit any generated HTML artifacts
+
+Changed files:
+- examples/README.md (new)
+- examples/01_run_builtin_demo.py (new)
+- examples/02_run_single_case_with_evidence.py (new)
+- examples/03_generate_html_preview.py (new)
+- examples/04_optional_llm_report.py (new)
+- examples/sample_outputs/cpa_spike_walkthrough.md (new)
+- examples/sample_outputs/tracking_risk_walkthrough.md (new)
+- examples/sample_outputs/fallback_low_sample_walkthrough.md (new)
+- README.md (updated — added Quick Examples section)
+- docs/DEMO_GUIDE.md (updated — added Examples-Driven Demo Path section)
+- PROGRESS.md (updated)
+- docs/session_reviews/T058_example_gallery_review.md (new)
+
+Validation:
+- .\my-ad-optimizer\Scripts\python.exe -m pytest: 839 passed, 6 skipped in 4.21s
+- .\my-ad-optimizer\Scripts\python.exe examples\01_run_builtin_demo.py: 3/3 cases passed, human-readable output
+- .\my-ad-optimizer\Scripts\python.exe examples\02_run_single_case_with_evidence.py: CPA spike case walkthrough with evidence, claims, explanation
+- .\my-ad-optimizer\Scripts\python.exe examples\02_run_single_case_with_evidence.py --case 1: tracking_risk case walkthrough
+- .\my-ad-optimizer\Scripts\python.exe examples\03_generate_html_preview.py --output review_preview.html: HTML preview created and cleaned up
+- .\my-ad-optimizer\Scripts\python.exe examples\04_optional_llm_report.py: boundary explanation printed, no real provider call
+- git status --short: only intended files modified (README.md, DEMO_GUIDE.md) and new (examples/)
+
+Session review: docs/session_reviews/T058_example_gallery_review.md
+Decisions: none; DECISIONS.md unchanged
+Next step: stopped; awaiting owner direction for next phase
+
+---
 ### Session 2026-06-16 / T057
 
 Task: GitHub Release Pre-Check

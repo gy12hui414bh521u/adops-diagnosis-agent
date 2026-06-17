@@ -1,5 +1,33 @@
 # Demo Guide
 
+## Examples-Driven Demo Path (Recommended First Path)
+
+Start here for a 5-minute walkthrough that explains what the system does:
+
+```powershell
+# 1. Run all 3 built-in golden cases with human-readable summary
+.\my-ad-optimizer\Scripts\python.exe examples\01_run_builtin_demo.py
+
+# 2. Walk through one case with full evidence, claims, and explanation
+.\my-ad-optimizer\Scripts\python.exe examples\02_run_single_case_with_evidence.py
+# Optional: select a different case
+.\my-ad-optimizer\Scripts\python.exe examples\02_run_single_case_with_evidence.py --case 1
+
+# 3. Generate a static HTML review preview (opens in browser)
+.\my-ad-optimizer\Scripts\python.exe examples\03_generate_html_preview.py --output review_preview.html
+
+# 4. Explain the LLM report boundary (no real provider call)
+.\my-ad-optimizer\Scripts\python.exe examples\04_optional_llm_report.py
+```
+
+For detailed plain-language explanations of each case, see:
+
+- [CPA Spike walkthrough](../examples/sample_outputs/cpa_spike_walkthrough.md)
+- [Tracking Risk walkthrough](../examples/sample_outputs/tracking_risk_walkthrough.md)
+- [Low Sample walkthrough](../examples/sample_outputs/fallback_low_sample_walkthrough.md)
+
+None of these examples require API keys or make network calls.
+
 ## Recommended Demo Commands
 
 ### Health Check
