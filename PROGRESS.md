@@ -12,8 +12,8 @@
 项目名称：AdOps Report-to-Insight Workbench (vNext)
 当前权威规格：根目录 SPEC.md（vNext 版，AdOps Report-to-Insight Workbench）
 当前阶段：vNext P0 — Documentation and Architecture Adoption
-当前任务：T059 Adopt vNext SPEC / ROADMAP / Architecture Docs completed
-当前主线：Track A/B/C 完成；T058 example gallery 完成；T059 vNext 文档采纳完成
+当前任务：T060 Dataset Source Cards with License / Usage Notes completed
+当前主线：Track A/B/C 完成；T058 example gallery 完成；T059 vNext 文档采纳完成；T060 dataset source cards 完成
 当前原则：不声称生产可用或真实业务提升；LLM 不进入诊断 mainline；LLM 只在 Analyzer/Generator 层使用；docs/vNext/* 仅作 staging/reference，不作执行入口；docs/archive/* 仅作历史备份，不具权威性
 
 权威性声明（T059）：
@@ -26,7 +26,7 @@
 本版 关键新增：
 
 ```text
-T059：Adopt vNext SPEC / ROADMAP / Architecture Docs — 根目录 SPEC.md 和 ROADMAP.md 替换为 vNext 版本；7 个架构文档归位到 docs/；ADR-017 新增；vNext 术语追加到 GLOSSARY.md
+T060：Dataset Source Cards with License / Usage Notes — 13 dataset cards 补全第一阶段推荐/license 状态；新增 license 汇总表和 fixture 创建流程；新建 data/fixtures/README.md
 ```
 
 ---
@@ -48,6 +48,46 @@ T059：Adopt vNext SPEC / ROADMAP / Architecture Docs — 根目录 SPEC.md 和 
 ---
 
 ## 2. 已完成任务
+### Session 2026-06-17 / T060
+
+Task: Dataset Source Cards with License / Usage Notes
+Status: completed; documentation-only, no code changes
+Stage: vNext P0 — Documentation and Architecture Adoption
+
+Completed:
+- Updated docs/DATASET_SOURCE_CARDS.md:
+  - Added "第一阶段推荐" field to all 13 dataset cards (推荐/不推荐/有条件推荐)
+  - Added "License / terms" field to all 13 dataset cards (all marked "needs owner/license check before use" or user-owned data)
+  - Added section 7: License 检查清单汇总表 (13 datasets with source link, license status, first-stage recommendation)
+  - Added section 8: Fixture 创建流程 (9-step standard flow from public dataset to fixture placement)
+- Created data/fixtures/README.md:
+  - Explains purpose of data/fixtures/ directory
+  - Explains difference between data/fixtures/, examples/fixtures/, and tests/fixtures/
+  - Summary table of three fixture directories
+  - Size limits, anonymization requirements, forbidden metadata rules
+- Did NOT create any actual CSV fixtures (fixtures will be created in T063-T067)
+- Did NOT download any datasets
+- Did NOT modify src/, tests/, configs/, examples/, SPEC.md, ROADMAP.md, AGENTS.md, DECISIONS.md
+- Did NOT modify docs/archive/* or docs/vNext/*
+
+Changed files:
+- docs/DATASET_SOURCE_CARDS.md (updated — 13 cards enhanced, 2 new sections)
+- data/fixtures/README.md (new)
+- PROGRESS.md (updated)
+- docs/session_reviews/T060_dataset_source_cards_review.md (new)
+
+Validation:
+- .\my-ad-optimizer\Scripts\python.exe -m pytest: 839 passed, 6 skipped in 4.14s
+- 14 "第一阶段推荐" fields confirmed across all dataset cards
+- 15 "License / terms" fields confirmed across all dataset cards
+- All 13 datasets have source links (verified URLs or user-owned data)
+- data/fixtures/README.md exists and explains three fixture directories
+
+Session review: docs/session_reviews/T060_dataset_source_cards_review.md
+Decisions: none; DECISIONS.md unchanged
+Next step: stopped; next ROADMAP task is T061 — External Project Reference and Reuse Review
+
+---
 ### Session 2026-06-17 / T059
 
 Task: Adopt vNext SPEC / ROADMAP / Architecture Docs
